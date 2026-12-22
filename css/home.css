@@ -1873,3 +1873,8 @@ body.is-warm #bestsellers { --bg-canvas: #f5efed; } /* size pickers and other pa
 
 /* category cards (16:12): only the letters on the photos, such as ( Д ), are 12px */
 .ccard__media > .t-caption { font-size: 12px !important; }
+/* the staircase is soft (16:17: it was instant): the old wave's "transition: none" no longer applies */
+@media (min-width: 768px) {
+  #categories.is-wave .ccard__media { transition: clip-path 700ms cubic-bezier(.22,1,.36,1) !important; }
+  #categories.is-wave .ccard .btn { transition: transform 700ms cubic-bezier(.22,1,.36,1) !important; }
+  #categories.is-wave .ccard .btn .ccard__t { transition: none !important; } }
