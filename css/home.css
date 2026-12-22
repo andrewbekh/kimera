@@ -1851,5 +1851,8 @@ html, body { overflow-x: clip; }
 .ccard { --lift: 0px !important; }
 .ccard__media { top: 0 !important; bottom: auto !important; height: calc(100% + 56px) !important; clip-path: none !important; }
 .ccard .btn { transform: translateY(80px) !important; }
+/* categories (15:48): a looping row of big cards, edge to edge, no 12px side fields */
+#categories { display: flex !important; overflow-x: auto !important; padding-left: 0 !important; padding-right: 0 !important; gap: 2px !important; align-items: flex-start; }
+#categories > .ccard { width: calc((100vw - 6px) / 3.5); flex: none; }
 .ccard .btn, .ccard .btn:hover, .ccard:hover .btn { background: #000 !important; color: #fff !important; }
 }
