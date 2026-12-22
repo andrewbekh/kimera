@@ -1841,3 +1841,8 @@ html, body { overflow-x: clip; }
 .collab__list li::before, .collab__list li:hover::before, .collab__list li[aria-selected="true"]::before { clip-path: var(--bc, inset(0 100% 0 0)); transition: none; }
 .collab__bar { position: absolute; left: 0; top: 0; background: #000; pointer-events: none; z-index: 0; will-change: transform; }
 .collab__list li { z-index: 1; }
+/* phone: the video time stands top right, clear of the white Kimera in the top left corner */
+@media (max-width: 767px) { .hero__slide .hero__time { display: none; }
+  .hero__xtime { display: block; position: absolute; top: 0; left: 50%; translate: -50% 0; color: #fff; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 450ms ease; }
+  .hero__xtime.is-on { opacity: 1; }
+  .hero__xtime i { display: inline-block; width: 1ch; text-align: center; font-style: normal; } } /* phone: in the counter row, between ( 1 ) and ( 6 ), clear of the logo and the menu icons */

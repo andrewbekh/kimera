@@ -607,7 +607,7 @@ const growInto = (o) => {
     const copy = [hero.querySelector(".hero__copy"), hero.querySelector(".hero__count")].filter(Boolean);
     copy.forEach((el) => {
       const r = el.getBoundingClientRect();
-      const top = Math.max(0, menuBottom - r.top), bottom = Math.max(0, r.bottom - (bigTop - 12)); // shut while still
+      const top = Math.min(r.height, Math.max(0, menuBottom - r.top)), bottom = Math.max(r.height - top, r.bottom - (bigTop - 12)); // fully shut while still, on any window height (the button peeked out)
       anims.push(el.animate([{ clipPath: `inset(${top}px 0 ${bottom}px 0)` }, { clipPath: "inset(0px 0 0px 0)" }], T));
     });
     // held on the first frame until the font, the wordmark and the first photo are ready; then the tall menu and the
