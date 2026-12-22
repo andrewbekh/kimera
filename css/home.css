@@ -1849,11 +1849,12 @@ html, body { overflow-x: clip; }
 /* categories: back to the earlier look. Equal tall narrow cards (the block keeps its full height, no wave), black name bar with white text, plain white letters on the photo. White-bar version: /tmp/home_white_plates.css */
 @media (min-width: 768px) {
 .ccard { --lift: 0px !important; }
-.ccard__media { top: 0 !important; bottom: auto !important; height: calc(100% + 56px) !important; clip-path: none !important; }
-.ccard .btn { transform: translateY(80px) !important; }
+.ccard__media { top: 0 !important; bottom: auto !important; height: 133.333cqw !important; clip-path: none !important; } /* Figma 713:14971: photo 339x452, bar 31 under it */
+.ccard .btn { transform: none !important; }
+.ccard { padding-bottom: 24px !important; } /* the 24px name bar sits right under the photo */
 /* categories (15:48): a looping row of big cards, edge to edge, no 12px side fields */
 #categories { display: flex !important; overflow-x: auto !important; padding-left: 0 !important; padding-right: 0 !important; gap: 2px !important; align-items: flex-start; }
-#categories > .ccard { width: calc((100vw - 6px) / 3.5); flex: none; }
+#categories > .ccard { width: calc(100vw * 339 / 1440); flex: none; } /* Figma card 339 of the 1440 frame */
 .ccard .btn, .ccard .btn:hover, .ccard:hover .btn { background: #000 !important; color: #fff !important; }
 }
 /* bestsellers (15:52): the row starts at the screen edge, no 12px field on the left */
