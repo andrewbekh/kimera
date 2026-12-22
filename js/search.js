@@ -23,7 +23,7 @@
       "keune-shine-therapy": "для волосся кене кьоне",
     };
     const norm = (s) => s.toLowerCase().normalize("NFD").replace(/(?![\u0306\u0308])[\u0300-\u036f]/g, "").normalize("NFC").replace(/[’'ʼ`«»".,]/g, "").replace(/\s+/g, " ").trim();
-    const key = (p) => p.img.split("/").pop().replace(/\.\w+$/, "");
+    const key = (p) => p.img.split("/").pop().replace(/\.\w+(\?.*)?$/, "");
     const thumb = (p) => (p.img.startsWith("assets/products/") ? "assets/_r/96/" + p.img.slice(7) : p.img);
     const goods = D.bestsellers.map((p) => ({ p, hay: " " + norm(p.brand + " " + p.name + " " + (ALSO[key(p)] || "")) }));
     const cats = D.categories.map((c) => ({ c, hay: " " + norm(c.name) }));
