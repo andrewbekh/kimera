@@ -1,0 +1,204 @@
+/* Base, typography styles and shared components (Button/CTA, Section header, Product card) */
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.16;
+  letter-spacing: var(--tracking-tight);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+p, h1, h2, h3, h4, ul { margin: 0; padding: 0; font-weight: 400; }
+ul { list-style: none; }
+:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Text styles (Figma: 06 — Типографіка) ---------- */
+.t-label-caps { font-size: var(--font-size-label); line-height: 1.24; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+.t-body-xs { font-size: var(--font-size-body-xs); line-height: 1.16; letter-spacing: -.01em; }
+.t-caption { font-size: var(--font-size-body-xs); line-height: 1.35; }
+.t-body-sm { font-size: var(--font-size-body-sm); line-height: 1.16; letter-spacing: -.01em; }
+.t-body-md { font-size: var(--font-size-body-md); line-height: 1.16; letter-spacing: -.01em; }
+.t-display-md { font-size: var(--font-size-display-md); line-height: 1.1; letter-spacing: -.02em; }
+.t-display-lg { font-size: var(--font-size-display-lg); line-height: 1; letter-spacing: -.01em; }
+.t-label-meta { font-size: var(--font-size-body-xs); line-height: 1; letter-spacing: 0; }
+.t-label-action { font-size: var(--font-size-body-sm); line-height: 1; letter-spacing: 0; }
+.t-display-xl { font-size: var(--font-size-display-xl); line-height: 1.1; letter-spacing: -0.03em; }
+.muted { color: var(--text-secondary); }
+
+/* ---------- Button/CTA + Button/Add to cart ---------- */
+.btn {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  height: var(--size-control-md); padding: 0 var(--space-3);
+  font-size: var(--font-size-body-sm); letter-spacing: 0; line-height: 1;
+  text-align: left; white-space: nowrap;
+  border: var(--border-width-hairline) solid transparent;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.btn--sm { height: var(--size-control-sm); }
+.btn--primary { background: var(--bg-black); color: var(--text-inverse); }
+.btn--primary:active { background: var(--bg-black-hover); }
+.btn--primary:active { background: var(--bg-black-pressed); }
+.btn--inverse { background: var(--bg-white); color: var(--text-primary); }
+.btn--inverse:active { background: var(--bg-white-hover); }
+.btn--inverse:active { background: var(--bg-white-pressed); }
+.btn--secondary { border-color: var(--border-strong); color: var(--text-primary); }
+.btn--secondary:active { background: var(--bg-black); color: var(--text-inverse); }
+.btn--full { width: 100%; }
+.btn--fit { width: fit-content; }
+.btn__meta { color: inherit; opacity: .6; }
+
+/* ---------- Navigation / Section header ---------- */
+.sec-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  min-height: 40px; padding: 0 var(--space-3);
+}
+.sec-head__right { display: flex; align-items: center; gap: var(--space-4); }
+.arrows { display: flex; gap: var(--space-3); }
+.arrows button { width: var(--size-icon-md); height: var(--size-icon-md); display: grid; place-items: center; }
+.arrows button:disabled { opacity: .3; cursor: default; }
+.arrows img { width: 18px; height: 18px; }
+.arrows .prev img { transform: scaleX(-1); }
+.link-u:active { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Horizontal scroller (carousels) ---------- */
+.rail {
+  display: flex; gap: var(--space-1);
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.rail::-webkit-scrollbar { display: none; }
+.rail > * { scroll-snap-align: start; flex: none; }
+
+/* ---------- Card / Product ---------- */
+.pcard { width: 322px; display: flex; flex-direction: column; height: 580px; background: transparent; }
+.pcard__media { position: relative; height: 429px; background: var(--bg-product); overflow: hidden; display: grid; place-items: center; }
+.pcard__media img.prod { width: 88%; height: 100%; object-fit: contain; object-position: center; mix-blend-mode: darken; transform: translate(var(--dx, 0px), var(--dy, 0px)); transition: transform var(--dur-slow) var(--ease-out); } /* --dx/--dy centre the visible product (main.js) */
+.pcard:active .pcard__media img.prod { transform: translate(var(--dx, 0px), var(--dy, 0px)); } /* no zoom: the instant swap is the hover */
+/* Favourite heart: bottom-left of the photo, shown on card hover (always shown once favourited) */
+.fav { position: absolute; left: 0; bottom: 0; width: 40px; height: 40px; display: grid; place-items: center;
+  opacity: 0; transition: opacity 250ms var(--ease-out); }
+.pcard:active .fav, .fav:focus-visible, .fav[aria-pressed="true"] { opacity: 1; }
+@media (min-width: 0px) { .fav { opacity: 1; } }
+.fav img { width: 20px; height: 20px; }
+.fav[aria-pressed="true"] svg .h { fill: #000; } /* chosen: filled black */
+.pcard__body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-3); }
+.pcard__brand { text-transform: uppercase; letter-spacing: .05em; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.24; }
+.pcard__name { overflow: hidden; line-height: 1.24; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+/* Rating continues the name's sentence ("…волосся ★ 4.8 16") and only shows on card hover */
+.pcard__rate { white-space: nowrap; opacity: 0; transition: opacity 300ms var(--ease-out); }
+.pcard:active .pcard__rate, .pcard:focus-within .pcard__rate { opacity: 1; }
+.star { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; margin-right: .25em; }
+/* Old price sits in the button right before the price, same size; it folds away on the hovered button/row */
+.buy__old { color: inherit; text-decoration: line-through; text-decoration-thickness: 1px;
+  display: inline-block; max-width: 8em; overflow: hidden; white-space: nowrap; vertical-align: bottom;
+  transition: max-width 380ms var(--ease-out), opacity 250ms var(--ease-out), margin 380ms var(--ease-out); }
+
+/* Buy button on cards: "+  price". Hover: black, "до кошика" unfolds right after the plus. */
+.buy__l { display: inline-flex; align-items: center; flex-direction: row-reverse; }
+.buy__to { display: grid; grid-template-columns: 0fr; transition: grid-template-columns 380ms var(--ease-out); }
+.buy__to > span { overflow: hidden; padding-right: 0; white-space: nowrap; opacity: 0; transition: opacity 260ms var(--ease-out), padding 380ms var(--ease-out); }
+.buy:active .buy__to, .buy:focus-visible .buy__to { grid-template-columns: 1fr; }
+.buy:active .buy__to > span, .buy:focus-visible .buy__to > span { opacity: 1; padding-right: 6px; }
+.buy__r { display: inline-flex; gap: var(--space-3); flex-direction: row-reverse; }
+/* Mirrored buy row: "price  old price ........ +". At rest it is plain text aligned with the name
+   (the button bleeds 12px each side so its padding puts the text on the text edge); on hover the
+   black button appears around the same row, nothing moves, and "до кошика" unfolds before the plus. */
+.buy { flex-direction: row-reverse; }
+.pcard__body > div > .buy, .pcard .vpick { margin: 0 calc(-1 * var(--space-3)); width: calc(100% + 2 * var(--space-3)); }
+.pcard .buy:not(.vpick__opt), .buy--plain { border-color: transparent; }
+.pcard .buy:active, .pcard .buy:focus-visible, .buy--plain:active, .buy--plain:focus-visible { background: var(--bg-black); border-color: var(--bg-black); color: var(--text-inverse); }
+
+/* Volume picker: the face sits exactly where option 1 is, so the switch is seamless; the list
+   unfolds downward (clip-path) over whatever is below. */
+.vpick { position: relative; height: var(--size-control-sm); z-index: 3; }
+.vpick__face { position: relative; z-index: 2; background: var(--bg-canvas); transition: opacity 220ms var(--ease-out), background var(--dur-fast) var(--ease-out); }
+.vpick__list { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column;
+  background: var(--bg-canvas); pointer-events: none;
+  clip-path: inset(0 0 calc(100% - var(--size-control-sm)) 0);
+  transition: clip-path 550ms var(--ease-move); }
+.vpick__opt + .vpick__opt { margin-top: -1px; }
+.vpick:active .vpick__face, .vpick:focus-within .vpick__face, .vpick.is-open .vpick__face { opacity: 0; pointer-events: none; }
+.vpick:active .vpick__list, .vpick:focus-within .vpick__list, .vpick.is-open .vpick__list { clip-path: inset(0 0 -1px 0); pointer-events: auto; }
+.badge { position: absolute; top: var(--space-3); left: var(--space-3); font-size: var(--font-size-label); background: var(--bg-white); padding: 3px 6px; letter-spacing: 0; }
+
+/* Optical centring: the font sits ~0.5px low in fixed-height controls, so lift the content 0.5px
+   (1px extra bottom padding in a centred flex box = 0.5px up). */
+.btn { padding-bottom: 1px; }
+/* "+" is hidden at rest too; it appears with the button on hover (stack rows keep theirs) */
+.pcard .buy:not(.vpick__opt) .buy__l, .buy--plain .buy__l { opacity: 0; transition: opacity 250ms ease; }
+.pcard .buy:not(.vpick__opt):active .buy__l, .pcard .buy:not(.vpick__opt):focus-visible .buy__l, .buy--plain:active .buy__l, .buy--plain:focus-visible .buy__l { opacity: 1; }
+/* Rhythm: brand -> name 8px, name -> price 48px (the price row's text sits ~8px inside
+   its 32px button box, hence 64px of margin). Content stacks from the top instead of spreading out. */
+.pcard__body { justify-content: flex-start; gap: 0; }
+.pcard__brand { margin-bottom: 8px; }
+.pcard__body > div + div { margin-top: 40px; } /* 48px to the price text, which sits ~8px inside its 32px button box */
+.pcard { height: auto; } /* card grows with the text; rows stay aligned because every card has the same structure */
+/* At rest the stack is fully hidden (its borders could bleed past the face on sub-pixel edges);
+   it shows instantly on open and hides only after the fold-up has finished. */
+.vpick__list { opacity: 0; transition: clip-path 550ms var(--ease-move), opacity 0s 550ms; }
+.vpick:active .vpick__list, .vpick:focus-within .vpick__list, .vpick.is-open .vpick__list { opacity: 1; transition: clip-path 550ms var(--ease-move), opacity 0s; }
+.pcard__name { min-height: 2.48em; } /* two lines reserved so prices line up across the row (the hidden rating already takes its space, so hover never shifts anything) */
+
+/* Product backdrop (Figma 2703:5928): soft lavender top melting into warm peach, a clean CSS gradient
+   sampled from the mock; many stops keep the blend smooth (no banding) */
+:root { --bg-product: linear-gradient(180deg, #e4e5f6 0%, #e5e5f5 22%, #e7e4f2 34%, #e9e3ee 44%, #ebe2ea 52%,
+  #ede1e5 59%, #efdfdf 66%, #f0ddd8 73%, #f1dcd3 80%, #f1ddd3 88%, #f0dfd6 100%); } /* softer: lighter, less saturated, long blend */
+
+/* Discount badge (Figma Catalog 2655:2130): orange, top-left 12px, 14px label; only where there is an old price */
+.pbadge { position: absolute; top: 12px; left: 12px; z-index: 1; background: #f4bf9b; color: var(--text-primary, #000);
+  font-size: 14px; line-height: normal; padding: 2px 6px 5px; letter-spacing: 0; pointer-events: none; }
+
+/* Prepared product cut-outs (assets/products/: 3:4, transparent, centred, floor at 80%, shadow in the file):
+   full card width, no blending, no shifting, so scale and floor line match in every card */
+.pcard__media img.prod[src*="/products/"] { width: 100%; mix-blend-mode: normal; --dx: 0px; --dy: 0px; }
+
+/* Hover: the backdrop "floats" (like the reference clip): a few big soft colour clouds, drawn once,
+   drift and turn slowly. Only transform/opacity animate, only on the hovered card, so the browser just
+   moves a ready layer on the GPU. Off for reduced motion. */
+/* Hover: a soft colour wave rolls across the card (the reference clip). Two wide layers of soft
+   colour bands, drawn once, slide at different speeds and angles; where they cross the colours swell
+   and ebb like silk. Each moves exactly one band period per loop, so the cycle has no seam.
+   Only transform/opacity animate, only on the hovered card. Off for reduced motion. */
+.pcard__media::before, .pcard__media::after { content: ""; position: absolute; top: -60%; bottom: -60%; left: -60%; width: 440%;
+  z-index: 0; pointer-events: none; opacity: 0; transition: opacity 700ms ease; will-change: transform;
+  background-size: 50% 100%; background-repeat: repeat-x; }
+.pcard__media::before { transform: rotate(-18deg);
+  background-image: linear-gradient(90deg, rgba(196, 202, 246, .95) 0%, rgba(246, 206, 228, .9) 25%, rgba(250, 200, 172, .95) 50%, rgba(212, 230, 250, .9) 75%, rgba(196, 202, 246, .95) 100%); }
+.pcard__media::after { transform: rotate(24deg); mix-blend-mode: soft-light;
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .85) 30%, rgba(255, 255, 255, 0) 55%, rgba(170, 160, 230, .55) 80%, rgba(255, 255, 255, 0) 100%); }
+.pcard__media > img.prod { grid-area: 1 / 1; position: relative; z-index: 1; }
+.pcard__media .fav, .pcard__media .pbadge { z-index: 2; }
+@media (max-width: 0px) and (prefers-reduced-motion: no-preference) {
+  .pcard:active .pcard__media::before { opacity: 1; animation: pwaveA 7s linear infinite; }
+  .pcard:active .pcard__media::after { opacity: 1; animation: pwaveB 4.6s linear infinite; }
+}
+@keyframes pwaveA { from { transform: rotate(-18deg) translateX(0); } to { transform: rotate(-18deg) translateX(-50%); } }
+@keyframes pwaveB { from { transform: rotate(24deg) translateX(-50%); } to { transform: rotate(24deg) translateX(0); } }
+/* Second angle on hover (p.img2): a quick cross-fade through blur (350ms), both ways; no zoom.
+   Both photos are half-visible and soft at the midpoint, so there is never an empty card or two sharp products */
+.pcard__media img.prod--alt, .pcard__media img.prod.has-alt { transition: opacity 600ms cubic-bezier(.45,0,.55,1), filter 600ms cubic-bezier(.45,0,.55,1) !important; }
+.pcard__media img.prod--alt { opacity: 0; filter: blur(10px); }
+.pcard:active .pcard__media img.prod--alt { opacity: 1; filter: blur(0); }
+.pcard:active .pcard__media img.prod.has-alt { opacity: 0; filter: blur(10px); }
+
+/* Bestseller card spacing: photo→brand 20, brand→name 5, name (2 lines reserved)→price text 40,
+   price→bottom 24 (8 inside the price button + 16 card padding), left 12, right 24 for text; the price button stays full width */
+.pcard__body { padding: 20px 24px 16px 12px; }
+.pcard__brand { margin-bottom: 5px; }
+.pcard__body > div + div { margin-top: 32px; } /* +8px inside the button = 40px to the price text */
+.pcard__body > div > .buy, .pcard .vpick { margin: 0 -24px 0 -12px; width: calc(100% + 36px); }
+/* Price never moves: the name always takes exactly two lines of space; a 3rd line (or the hover rating)
+   just runs into the gap above the price instead of pushing it down */
+.pcard__name { height: 2.48em; min-height: 0; overflow: visible; display: block; -webkit-line-clamp: unset; }
+.pcard__media img.prod--alt[src*="/products/"] { object-fit: cover; } /* brand shots with hands reach the card edges */
+/* Price and the struck-out old price sit 5px apart; the volume label in the options keeps its 12px */
+.buy__r { gap: 5px; }
+.vpick__opt .buy__r > span:first-child { margin-left: 7px; }

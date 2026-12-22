@@ -1260,7 +1260,7 @@ html, body { overflow-x: clip; }
 .buy__ink .buy__to { grid-template-columns: 1fr !important; }
 .buy__ink .buy__to > span { opacity: 1 !important; padding-right: 6px !important; }
 .spot__buy > .buy__ink { clip-path: inset(0 50% 0 50%); }
-/* Bundle text spacings (own numbers, Dec 22 night): thumbs→name 20, name→description 10, description→list 20,
+/* Bundle text spacings (the own numbers, Dec 22 night): thumbs→name 20, name→description 10, description→list 20,
    list rows 5 apart, letter→item name 40 start to start, list→price text 40, price→old price 5 */
 .bundle__name { margin-bottom: 10px !important; }
 .bundle__items { margin-top: 20px !important; }

@@ -160,7 +160,7 @@ const growInto = (o) => {
     $("#tabFav").textContent = favs.size || "";
   };
   const addToCart = (name) => {
-    cart += 1;
+    if (window.KShop) cart = window.KShop.add(name); else cart += 1;
     store.set("cart", cart);
     paintCounts(); nudge("cart");
     say(`«${name}» додано до кошика`, "cart");
@@ -719,6 +719,7 @@ const growInto = (o) => {
       return { left: x, right: x + el.offsetWidth, top: y, bottom: y + el.offsetHeight, width: el.offsetWidth, height: el.offsetHeight };
     };
     const measure = () => {
+      if (document.body.classList.contains("is-app")) return; // an inner page is open: nothing to measure
       if (document.documentElement.classList.contains("is-intro")) return;
       document.documentElement.classList.add("measuring"); // pinned blocks measured at their place in the flow
       try { measure0(); } finally { document.documentElement.classList.remove("measuring"); }
@@ -903,26 +904,28 @@ const growInto = (o) => {
   const volPick = (p) => { const n = p.variants.length, t = `<span>${range(p.variants.map((v) => v.price))}</span>`;
     return `<div class="vp" style="--n:${n}">
       <button class="vp__face" type="button" aria-haspopup="true" aria-expanded="false"><span class="vp__t">${t}</span><span class="vp__ink" aria-hidden="true"><span class="vp__t">${t}</span></span></button>
-      <div class="vp__list">${p.variants.map((v, k) => `<button class="vp__row" type="button" style="--k:${k}" data-add="${esc(p.name + ", " + v.v)}"><span class="vp__p"><span>${uah(v.price)}</span>${oldP(v.old)}</span><span class="vp__v">${esc(v.v)}</span><span class="vp__to"><span>до кошика</span> +</span></button>`).join("")}</div>
+      <div class="vp__list">${p.variants.map((v, k) => `<button class="vp__row" type="button" style="--k:${k}" data-add="${esc((p.addName || p.name) + ", " + v.v)}"><span class="vp__p"><span>${uah(v.price)}</span>${oldP(v.old)}</span><span class="vp__v">${esc(v.v)}</span><span class="vp__to"><span>до кошика</span> +</span></button>`).join("")}</div>
     </div>`; };
-  $("#bestsellers").innerHTML = D.bestsellers.map((p, i) => {
-    const id = "p" + i;
+  const card = (p, i) => {
+    const id = p.id || "p" + i;
     return `<article class="pcard">
-      <div class="pcard__media${p.instant ? " is-instant" : ""}">
+      <div class="pcard__media${p.instant ? " is-instant" : ""}${p.cover ? " is-cover" : ""}">
         <img class="prod${p.img2 ? " has-alt" : ""}" src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">${p.img2 ? `<img class="prod prod--alt" src="${esc(p.img2)}" alt="" decoding="sync">` : ""}${p.old ? `<span class="pbadge">Знижка (${Math.round((p.old - p.price) / p.old * 100)}%)</span>` : p.tag === "new" ? `<span class="pbadge pbadge--new"><svg class="pbadge__i" viewBox="0 0 10 10" aria-hidden="true"><path d="M5.00 0.00 L6.05 3.18 L9.33 2.50 L7.10 5.00 L9.33 7.50 L6.05 6.82 L5.00 10.00 L3.95 6.82 L0.67 7.50 L2.90 5.00 L0.67 2.50 L3.95 3.18Z"/></svg>Новинка</span>` : p.tag === "best" ? `<span class="pbadge pbadge--best"><svg class="pbadge__i" viewBox="0 0 10 10" aria-hidden="true"><path d="M6.2 0 1 5.9h3.7L3.6 10 9 3.9H5.3Z"/></svg>Бестселер</span>` : ""}
         <button class="fav" data-fav="${id}" aria-pressed="${favs.has(id)}" aria-label="До обраного">${heart}</button>
       </div>
       <div class="pcard__body">
         <div>
           <p class="t-body-sm pcard__brand">${esc(p.brand)}</p>
-          <p class="t-body-sm pcard__name">${esc(p.name)}<span class="pcard__rate"> ${STAR}${p.rating} (${p.reviews})</span></p>
+          <p class="t-body-sm pcard__name">${esc(p.name)}${p.rating ? `<span class="pcard__rate"> ${STAR}${p.rating} (${p.reviews})</span>` : ""}</p>
         </div>
         <div>
-          ${p.variants ? volPick(p) : addBtn(p.name, oldP(p.old) + `<span>${uah(p.price)}</span>`)}
+          ${p.soldOut || p.sizes ? `<button class="btn btn--sm btn--full kgo">${p.soldOut ? "Немає в наявності" : `<span>${uah(p.price)}</span><span>розмір</span>`}</button>` : p.variants ? volPick(p) : addBtn(p.addName || p.name, oldP(p.old) + `<span>${uah(p.price)}</span>`)}
         </div>
       </div>
     </article>`;
-  }).join("");
+  };
+  window.__K = { uah, esc, store, favs, say, nudge, card, setCart: (n) => { cart = n; store.set("cart", n); paintCounts(); } };
+  $("#bestsellers").innerHTML = D.bestsellers.map(card).join("");
 
   // Product photos: centre the visible product (not the photo frame) in the card. The product's box is
   // found from the pixels that differ clearly from the photo's own corner colour (soft shadows ignored).

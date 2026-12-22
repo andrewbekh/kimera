@@ -24,8 +24,8 @@
     };
     const norm = (s) => s.toLowerCase().normalize("NFD").replace(/(?![\u0306\u0308])[\u0300-\u036f]/g, "").normalize("NFC").replace(/[’'ʼ`«»".,]/g, "").replace(/\s+/g, " ").trim();
     const key = (p) => p.img.split("/").pop().replace(/\.\w+(\?.*)?$/, "");
-    const thumb = (p) => (p.img.startsWith("assets/products/") ? "assets/_r/96/" + p.img.slice(7) : p.img);
-    const goods = D.bestsellers.map((p) => ({ p, hay: " " + norm(p.brand + " " + p.name + " " + (ALSO[key(p)] || "")) }));
+    const thumb = (p) => (p.img.startsWith("assets/products/") ? "assets/_r/96/" + p.img.slice(7) : p.img.replace("assets/broq/", "assets/broq/sm/"));
+    const goods = (D.goods || D.bestsellers).map((p) => ({ p, hay: " " + norm([p.brand, p.name, ALSO[key(p)] || "", ...((D.cats || []).filter((c) => c.slug === p.cat).map((c) => [c.name, (c.subs.find((s) => s[0] === p.sub) || [])[1] || ""].join(" "))), p.scent || "", p.brand === "Keune" ? "кене кьоне" : p.brand === "broq" ? "брок срібло" : ""].join(" ")) }));
     const cats = D.categories.map((c) => ({ c, hay: " " + norm(c.name) }));
     const SMALL = /^(в|у|з|із|зі|до|від|на|за|для|і|й|та|по|при|під|the|for|and|of)$/;
     // every typed word must begin some word of the product
@@ -50,7 +50,7 @@
     // one node per product, made once: typing only moves nodes, photos never load again or blink
     const node = new Map();
     const itemOf = (p) => { let a = node.get(p); if (a) return a;
-      a = el("a", "sp__i"); a.href = "#"; a.id = "sp-" + key(p); a.setAttribute("role", "option");
+      a = el("a", "sp__i"); a.href = p.id ? "#product-" + p.id : "#"; a.id = "sp-" + key(p); a.setAttribute("role", "option");
       const m = el("span", "sp__m"), im = el("img"); im.alt = ""; im.width = 48; im.height = 64; im.decoding = "sync"; im.src = thumb(p);
       im.onerror = () => { im.onerror = null; im.src = p.img; }; m.append(im);
       const t = el("span", "sp__t"); t.append(el("span", "sp__b", p.brand), el("span", "sp__c", uah(p.price)), el("span", "sp__n", p.name));
@@ -142,9 +142,9 @@
     cross.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch" && window.__iconPlay) window.__iconPlay(cross.firstElementChild, [{ transform: "rotate(0)" }, { transform: "rotate(90deg)" }], { duration: 1100 }); });
     input.addEventListener("input", repaint);
     words.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.k === "cat") { hide(); return; } // category pages do not exist yet
+      if (b.dataset.k === "cat") { const c = (D.cats || []).find((x) => norm(x.name) === norm(b.textContent)); hide(); if (c) location.hash = "cat-" + c.slug; return; }
       input.value = b.textContent.replace(/\u00a0/g, " "); repaint(); input.focus({ preventScroll: true }); });
-    grid.addEventListener("click", (e) => { if (!e.target.closest(".sp__i")) return; e.preventDefault(); hide(); }); // product pages do not exist yet
+    grid.addEventListener("click", (e) => { const a = e.target.closest(".sp__i"); if (!a) return; e.preventDefault(); const h = a.getAttribute("href"); hide(); if (h.length > 1) location.hash = h.slice(1); });
     grid.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") setCur(shown.indexOf(e.target.closest(".sp__i"))); });
     grid.addEventListener("pointerleave", () => setCur(-1));
     sf.addEventListener("keydown", (e) => {
