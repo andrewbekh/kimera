@@ -2460,3 +2460,7 @@ document.addEventListener("pointerleave", (e) => { const v = e.target.closest &&
     card.addEventListener("pointerleave", () => { on = false; if (!raf && x) raf = requestAnimationFrame(frame); });
   });
 }
+
+/* bestsellers warm the page background while they are in view (15:52) */
+(() => { const s = document.querySelector("#bestsellers"); if (!s || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver((es) => es.forEach((e) => document.body.classList.toggle("is-warm", e.isIntersecting)), { rootMargin: "-35% 0px -35% 0px" }).observe(s); })();
