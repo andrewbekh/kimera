@@ -1846,3 +1846,10 @@ html, body { overflow-x: clip; }
   .hero__xtime { display: block; position: absolute; top: 0; left: 50%; translate: -50% 0; color: #fff; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 450ms ease; }
   .hero__xtime.is-on { opacity: 1; }
   .hero__xtime i { display: inline-block; width: 1ch; text-align: center; font-style: normal; } } /* phone: in the counter row, between ( 1 ) and ( 6 ), clear of the logo and the menu icons */
+/* categories: back to the earlier look. Equal tall narrow cards (the block keeps its full height, no wave), black name bar with white text, plain white letters on the photo. White-bar version: /tmp/home_white_plates.css */
+@media (min-width: 768px) {
+.ccard { --lift: 0px !important; }
+.ccard__media { top: 0 !important; bottom: auto !important; height: calc(100% + 56px) !important; clip-path: none !important; }
+.ccard .btn { transform: translateY(80px) !important; }
+.ccard .btn, .ccard .btn:hover, .ccard:hover .btn { background: #000 !important; color: #fff !important; }
+}
