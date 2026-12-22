@@ -1878,3 +1878,6 @@ body.is-warm #bestsellers { --bg-canvas: #f5efed; } /* size pickers and other pa
   #categories.is-wave .ccard__media { transition: clip-path 700ms cubic-bezier(.22,1,.36,1) !important; }
   #categories.is-wave .ccard .btn { transition: transform 700ms cubic-bezier(.22,1,.36,1) !important; }
   #categories.is-wave .ccard .btn .ccard__t { transition: none !important; } }
+/* seamless warming (16:28): the hero paints its own page colour; it warms with the page, same curve and time, so no line shows */
+.hero { transition: background-color 900ms cubic-bezier(.65,0,.35,1); }
+body.is-warm .hero { background-color: #f5efed !important; }
