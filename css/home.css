@@ -1849,8 +1849,8 @@ html, body { overflow-x: clip; }
 /* categories: back to the earlier look. Equal tall narrow cards (the block keeps its full height, no wave), black name bar with white text, plain white letters on the photo. White-bar version: /tmp/home_white_plates.css */
 @media (min-width: 768px) {
 .ccard { --lift: 0px !important; }
-.ccard__media { top: 0 !important; bottom: auto !important; height: 133.333cqw !important; clip-path: none !important; } /* Figma 713:14971: photo 339x452, bar 31 under it */
-.ccard .btn { transform: none !important; }
+.ccard__media { top: 0 !important; bottom: auto !important; height: calc(133.333cqw + 80px) !important; clip-path: inset(0 0 calc(80px - var(--lw, 0px)) 0) !important; transition: clip-path 700ms cubic-bezier(.22,1,.36,1) !important; } /* Figma 713:14971: photo 339x452, bar 31 under it */
+.ccard .btn { transform: translateY(var(--lw, 0px)) !important; transition: transform 700ms cubic-bezier(.22,1,.36,1), clip-path 900ms var(--ce) !important; } /* staircase down on hover (16:09): 80 / 48 / 24 / 10, JS sets --lw */
 .ccard { padding-bottom: 24px !important; } /* the 24px name bar sits right under the photo */
 /* categories (15:48): a looping row of big cards, edge to edge, no 12px side fields */
 #categories { display: flex !important; overflow-x: auto !important; padding-left: 0 !important; padding-right: 0 !important; gap: 2px !important; align-items: flex-start; }
@@ -1870,6 +1870,6 @@ body.is-warm #bestsellers { --bg-canvas: #f5efed; } /* size pickers and other pa
 #categories { padding-left: 0 !important; padding-right: 0 !important; scroll-padding-inline: 0 !important; }
 /* discount badge (15:57): pink in our colours instead of orange, same strength as the blue bestseller badge */
 .pbadge:not(.pbadge--new):not(.pbadge--best) { background: #f4bf9b !important; }
-/* price bars never touch the screen edge (16:05): the black is cut 12px in from either edge (JS sets --el / --er) */
-.buy:is(:hover, :focus-visible) > .buy__ink { clip-path: inset(0 var(--er, 0px) 0 var(--el, 0px)); }
-.buy__ink { padding-left: calc(var(--bpl, 12px) + 1px + var(--el, 0px)) !important; padding-right: calc(var(--bpr, 12px) + 1px + var(--er, 0px)) !important; } /* the resting label gets the same extra padding from JS, so nothing moves */
+
+/* category cards (16:12): only the letters on the photos, such as ( Д ), are 12px */
+.ccard__media > .t-caption { font-size: 12px !important; }

@@ -1634,6 +1634,9 @@ const growInto = (o) => {
         if (!en.isIntersecting) return;
         /* reveal the whole row together: cards scrolled off sideways in a rail would otherwise stay 20px low (a staircase) */
         const row = en.target.parentElement.querySelectorAll(":scope > .reveal:not(.is-in)");
+        /* a looping rail (categories): the staircase runs over the cards on screen, left to right; copies off screen just stand */
+        if (en.target.closest("#categories")) { let k = 0; [...row].concat(en.target).filter((v, i, x) => x.indexOf(v) === i).sort((p, q) => p.getBoundingClientRect().left - q.getBoundingClientRect().left)
+          .forEach((el) => { const r = el.getBoundingClientRect(); const on = r.right > 0 && r.left < innerWidth; el.style.setProperty("--d", on ? (k++ * 80) + "ms" : "0ms"); }); }
         [en.target, ...row].forEach((el) => { el.classList.add("is-in"); io.unobserve(el); });
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
@@ -1742,11 +1745,18 @@ const growInto = (o) => {
   // The file is only fetched on the first hover; on leave it stops and the picture with the logo comes back.
   $$(".story").forEach((st) => {
     const v = st.querySelector("video"); if (!v) return;
+    // (it sometimes stuck half-way) the play() promise can settle after the cursor has already left, so the
+    // class is only added while the cursor is really on the circle, and the stop checks that flag, not the class
+    let hov = false, stopT = 0;
+    const on = () => { if (hov && !v.paused) st.classList.add("is-playing"); };
+    v.addEventListener("playing", on);
     st.addEventListener("pointerenter", () => {
+      hov = true; clearTimeout(stopT);
       if (!v.src) v.src = v.dataset.src;
-      v.play().then(() => st.classList.add("is-playing"), () => {});
+      const pr = v.play(); if (pr) pr.then(on, () => {});
     });
-    st.addEventListener("pointerleave", () => { st.classList.remove("is-playing"); setTimeout(() => { if (!st.classList.contains("is-playing")) { v.pause(); v.currentTime = 0; } }, 350); });
+    st.addEventListener("pointerleave", () => { hov = false; st.classList.remove("is-playing"); clearTimeout(stopT);
+      stopT = setTimeout(() => { if (!hov) { v.pause(); v.currentTime = 0; } }, 350); });
   });
 
 
@@ -2465,14 +2475,27 @@ document.addEventListener("pointerleave", (e) => { const v = e.target.closest &&
 (() => { const s = document.querySelector("#bestsellers"); if (!s || !("IntersectionObserver" in window)) return;
   new IntersectionObserver((es) => es.forEach((e) => document.body.classList.toggle("is-warm", e.isIntersecting)), { rootMargin: "-35% 0px -35% 0px" }).observe(s); })();
 
-/* price bars: the black keeps 12px from the screen edges, also on a card that starts at the edge (16:05); the
-   label rests 12px inside that black already before hover, so it never moves sideways on hover */
-(() => { const set = (b) => { if (!b.dataset.bpl) { const cs = getComputedStyle(b); b.dataset.bpl = cs.paddingLeft; b.dataset.bpr = cs.paddingRight; }
-    const r = b.getBoundingClientRect(), W = document.documentElement.clientWidth;
+/* price bars: the black keeps 12px from the screen edges (16:05). A product card that touches a screen edge moves
+   its whole text column (brand, name, price bar) in by the missing amount, so the bar starts 12px from the edge, the
+   price stays in line with the name and nothing moves on hover (rules) */
+(() => { const set = (c) => { const body = c.querySelector(".pcard__body"); if (!body) return;
+    const r = c.getBoundingClientRect(), W = document.documentElement.clientWidth;
     const el = Math.min(12, Math.max(0, 12 - r.left)), er = Math.min(12, Math.max(0, r.right - (W - 12)));
-    b.style.setProperty("--el", el.toFixed(1) + "px"); b.style.setProperty("--er", er.toFixed(1) + "px");
-    b.style.paddingLeft = (parseFloat(b.dataset.bpl) + el).toFixed(1) + "px"; b.style.paddingRight = (parseFloat(b.dataset.bpr) + er).toFixed(1) + "px"; };
-  const all = (root) => root.querySelectorAll(".pcard .buy:not(.vpick__opt):not(.vpick__face)").forEach(set);
+    body.style.paddingLeft = (12 + el).toFixed(1) + "px"; body.style.paddingRight = (12 + er).toFixed(1) + "px";
+    c.querySelectorAll(".buy:not(.vpick__opt):not(.vpick__face)").forEach((b) => { if (el || er) b.style.setProperty("width", "calc(100% + 24px)", "important"); else b.style.removeProperty("width"); }); };
+  const all = (root) => root.querySelectorAll(".pcard").forEach(set);
   document.querySelectorAll(".rail").forEach((r) => { let q = 0; r.addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(() => { q = 0; all(r); }); }, { passive: true }); });
   const every = () => all(document); addEventListener("load", every); addEventListener("resize", every); setTimeout(every, 800);
-  document.addEventListener("pointerover", (e) => { const b = e.target.closest && e.target.closest(".buy"); if (b && !b.matches(".vpick__opt, .vpick__face")) set(b); }, true); })();
+  document.addEventListener("pointerover", (e) => { const c = e.target.closest && e.target.closest(".pcard"); if (c) set(c); }, true); })();
+
+/* categories carousel: hover staircase down (16:09). The card under the cursor grows 80px down, its neighbours
+   48 / 24 / 10, copies of the loop count too; the tops stay on one line. Clip-path and transform only (CSS). */
+(() => { const rail = document.querySelector("#categories"); if (!rail || !matchMedia("(hover: hover) and (min-width: 768px)").matches) return;
+  const T = [80, 48, 24, 10]; let mx = null, q = 0;
+  const paint = () => { q = 0; const cs = [...rail.querySelectorAll(".ccard")];
+    let k = -1; if (mx != null) k = cs.findIndex((c) => { const r = c.getBoundingClientRect(); return mx >= r.left && mx < r.right + 2; });
+    cs.forEach((c, j) => { const d = k < 0 ? 9 : Math.abs(j - k); c.style.setProperty("--lw", (T[d] || 0) + "px"); }); };
+  const go = () => { if (!q) q = requestAnimationFrame(paint); };
+  rail.addEventListener("pointermove", (e) => { mx = e.clientX; go(); });
+  rail.addEventListener("pointerleave", () => { mx = null; go(); });
+  rail.addEventListener("scroll", () => { if (mx != null) go(); }, { passive: true }); })();
