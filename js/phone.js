@@ -7,6 +7,7 @@ html, body { margin: 0; height: 100%; background: #eef1ed; overflow: hidden; }
 .pw iframe { box-sizing: content-box; width: 390px; height: min(844px, calc(100vh - 26px)); border: 1px solid #000; background: #eef1ed; display: block; }
 .pw p { position: absolute; margin: 0; width: 300px; font: 14px/1.3 sans-serif; color: #000; }
 </style><div class="pw"><p hidden>Вікно телефона тут не відкрилось. Звузь це вікно, і сайт сам стане мобільним</p><iframe src="phone.html" title="Kimera на телефоні"></iframe></div>`;
+  if (on() && small()) history.replaceState(null, "", location.pathname + location.search); // on a real phone the link opens the home page
   let ready = 0;
   const watch = () => {
     addEventListener("message", (e) => { if (e.data === "kimera-phone-ready") ready = 1; });
