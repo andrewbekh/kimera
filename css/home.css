@@ -1859,11 +1859,11 @@ html, body { overflow-x: clip; }
 /* bestsellers (15:52): the row starts at the screen edge, no 12px field on the left */
 #bestsellers { padding-left: 0 !important; scroll-padding-inline: 0 !important; }
 /* while the bestsellers are in view the page warms to the bottom tone of the card gradient, so the cards melt into it; cools back on leaving */
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #f0dfd6; opacity: 0; transition: opacity 900ms cubic-bezier(.65,0,.35,1); pointer-events: none; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #f5efed; opacity: 0; transition: opacity 900ms cubic-bezier(.65,0,.35,1); pointer-events: none; }
 body { isolation: isolate; }
 body.is-warm::before { opacity: 1; }
 @property --bg-canvas { syntax: "<color>"; inherits: true; initial-value: #eef1ed; }
 #bestsellers { transition: --bg-canvas 900ms cubic-bezier(.65,0,.35,1); }
-body.is-warm #bestsellers { --bg-canvas: #f0dfd6; } /* size pickers and other page-coloured bits in the row warm with the page */
+body.is-warm #bestsellers { --bg-canvas: #f5efed; } /* size pickers and other page-coloured bits in the row warm with the page */
 /* categories on phones too: from the screen edge, no 12px field (the looping row is cut at its padding line) */
 #categories { padding-left: 0 !important; padding-right: 0 !important; scroll-padding-inline: 0 !important; }
