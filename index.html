@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#eef1ed">
+<style>html, body { background: #eef1ed; } /* page colour from the very first paint, before any CSS file arrives (no white flash) */</style>
+<title>Kimera: магазин брендової косметики</title>
+<meta name="description" content="Kimera, простір краси на Паньківській і магазин брендової косметики: догляд за обличчям, волоссям і тілом, парфумерія, аксесуари та прикраси">
+<script>
+/* Intro state before the first paint: the page opens on the empty background, always from the top
+   (anchor links keep working); a failsafe shows the page even if a script breaks. */
+(function () {
+  var d = document.documentElement;
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+  // instant, never the smooth page scroll: no visible ride to the top; also on leaving and on return from cache
+  var top0 = function () { if (location.hash) return; var b = d.style.scrollBehavior; d.style.scrollBehavior = "auto"; try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); } d.style.scrollBehavior = b; };
+  top0(); addEventListener("DOMContentLoaded", top0); addEventListener("load", function () { if (d.classList.contains("is-intro") || d.classList.contains("pre-intro")) top0(); });
+  addEventListener("pagehide", top0); addEventListener("beforeunload", top0);
+  // no scrolling while the intro plays (listeners, not overflow: hidden, so the page never changes width)
+  var busy = function () { return d.classList.contains("pre-intro") || d.classList.contains("is-intro"); };
+  var stop = function (e) { if (busy()) e.preventDefault(); };
+  addEventListener("wheel", stop, { passive: false }); addEventListener("touchmove", stop, { passive: false });
+  addEventListener("keydown", function (e) { if (busy() && /^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) e.preventDefault(); });
+  addEventListener("pageshow", function (e) { if (e.persisted) { top0(); location.reload(); } });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  d.classList.add("pre-intro");
+  setTimeout(function () { d.classList.remove("pre-intro"); }, 5000);
+})();
+</script>
+<style>
+
+html.pre-intro body { opacity: 0; }
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css?v=1797929492">
+<link rel="stylesheet" href="css/base.css?v=1797929492">
+<link rel="stylesheet" href="css/home.css?v=1797929492">
+<link rel="stylesheet" href="css/promo-flowers.css?v=1797929492">
+<link rel="stylesheet" href="css/search.css?v=1797929492">
+<link rel="stylesheet" href="css/coins.css?v=1797929492">
+</head>
+<body>
+
+<!-- Navigation / Promo bar -->
+<div class="promo" id="promo"><span class="promo__wash promo__wash--l" aria-hidden="true"><i></i></span><span class="promo__wash promo__wash--r" aria-hidden="true"><i></i></span>
+  <p class="promo__t"><svg class="gift" viewBox="0 0 16 16" fill="none" aria-hidden="true"><g class="gift__box"><rect x="2.5" y="9" width="5" height="5.5" fill="currentColor"/><rect x="8.5" y="9" width="5" height="5.5" fill="currentColor"/></g><g class="gift__lid"><rect x="1.5" y="5.5" width="6" height="2.5" fill="currentColor"/><rect x="8.5" y="5.5" width="6" height="2.5" fill="currentColor"/><path d="M7.5 5C6.2 2.6 3.9 2.7 4.4 4.3 4.7 5 6.2 5 7.5 5ZM8.5 5c1.3-2.4 3.6-2.3 3.1-.7-.3.7-1.8.7-3.1.7Z" fill="currentColor"/></g></svg><span>Подарунок на&nbsp;вибір при&nbsp;покупці від&nbsp;3&nbsp;500&nbsp;₴</span></p>
+  <button class="promo__close" aria-label="Закрити"><img src="assets/icon-close.svg" alt=""></button>
+</div>
+
+<!-- Navigation / Header -->
+<header class="header" id="header">
+  <a href="#" class="header__logo"><svg class="logo" viewBox="0 0 372 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Kimera" role="img">
+<g id="kimeraLogo">
+<path id="Vector" d="M78.6364 0H99.3774V15.6913H78.6364V0ZM78.6364 22.4982H99.3774V78.4645H78.6364V22.4982Z" fill="currentColor"/>
+<path id="Vector_2" d="M107.088 22.4993H126.844V30.8418H127.172C131.122 24.3715 136.5 20.7422 144.949 20.7422C152.413 20.7422 158.005 24.3633 160.862 30.5133H161.191C166.019 23.0495 172.276 20.7422 179.518 20.7422C193.238 20.7422 199.158 30.3984 199.158 43.2404V78.4656H178.417V47.0831C178.417 41.3766 176.554 37.6487 171.282 37.6487C166.011 37.6487 163.49 42.2551 163.49 48.2902V78.4656H142.749V47.0831C142.749 41.3766 140.885 37.6487 135.613 37.6487C130.342 37.6487 127.821 42.2551 127.821 48.2902V78.4656H107.08V22.4993H107.088Z" fill="currentColor"/>
+<path id="Vector_3" d="M204.011 50.3761C204.011 33.4777 216.196 20.6357 233.858 20.6357C242.636 20.6357 249.327 23.485 254.484 28.2063C261.291 34.4632 264.469 44.4477 264.255 55.5326H224.309C225.516 62.0028 229.029 65.9607 235.287 65.9607C238.907 65.9607 241.544 64.5319 243.078 61.7894H263.164C261.956 66.8392 258.007 71.7741 252.522 75.2883C247.365 78.581 241.765 80.0097 234.629 80.0097C216.304 80.0097 204.011 67.4961 204.011 50.3761ZM224.309 44.5626H243.622C242.742 38.3059 239.227 34.5781 234.293 34.5781C228.587 34.5781 225.409 38.4208 224.309 44.5626Z" fill="currentColor"/>
+<path id="Vector_4" d="M289.004 30.9487H289.333C293.833 23.9283 299.211 21.2925 306.346 21.2925H309.745V40.9334H304.096C297.502 40.9334 289.989 42.9121 289.989 55.5325V78.4659H269.247V22.4996H289.004V30.9487Z" fill="currentColor"/>
+<path id="Vector_5" d="M346.242 72.3238H346.02C342.293 77.4804 336.364 79.8944 329.122 79.8944C318.365 79.8944 310.467 74.0809 310.467 63.1029C310.467 50.7042 320.016 47.0831 330.765 45.8762C342.622 44.5624 345.798 43.1336 345.798 39.6193C345.798 36.5484 344.371 34.2411 339.871 34.2411C335.371 34.2411 333.064 36.8769 332.513 40.9331H312.873C313.316 29.8482 321.873 20.7422 339.427 20.7422C347.991 20.7422 353.476 21.8426 357.755 24.47C363.567 28.0911 366.425 33.7976 366.425 41.2615V69.2447C366.425 73.966 367.6 77.1027 368.511 78.4656H348.098C347.325 77.1518 346.669 75.3947 346.235 72.3238H346.242ZM346.349 58.168V53.2333C344.378 54.2185 341.849 55.0971 338.335 55.8689C332.3 57.1827 330.436 58.9398 330.436 62.2326C330.436 65.9604 333.507 67.6107 336.915 67.6107C341.744 67.6107 346.349 64.8682 346.349 58.1762V58.168Z" fill="currentColor"/>
+<path id="Vector_6" d="M0 0H22.9335V25.6758L46.6385 0H72.9796L43.6744 31.6042L74.6218 78.4645H47.9524L27.9831 47.4104L22.9335 53.1171V78.4645H0V0Z" fill="currentColor"/>
+</g>
+<defs>
+<clipPath id="clip0_0_104">
+<rect width="372" height="80" fill="currentColor"/>
+</clipPath>
+</defs>
+<metadata></metadata></svg></a>
+  <nav class="header__nav" aria-label="Головне меню">
+    <a href="#" class="seg seg--cat"><svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect class="ic-sq" x="2" y="2" width="5.5" height="5.5" fill="currentColor"/><rect class="ic-sq" x="8.5" y="2" width="5.5" height="5.5" fill="currentColor"/><rect class="ic-sq" x="8.5" y="8.5" width="5.5" height="5.5" fill="currentColor"/><rect class="ic-sq" x="2" y="8.5" width="5.5" height="5.5" fill="currentColor"/></svg><span class="tt">Каталог</span></a>
+    <a href="#" class="seg"><span class="tt">Новинки</span></a>
+    <a href="#" class="seg"><span class="tt">Бренди</span></a>
+    <a href="#" class="seg"><span class="tt">Акції</span></a>
+    <a href="#" class="seg"><span class="tt">Вибір Кімера</span></a>
+  </nav>
+  <div class="header__tools">
+    <a href="#" class="seg seg--search" data-search aria-label="Пошук"><svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1"/><path d="m9.75 9.75 4.25 4.25" stroke="currentColor" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/></svg></a>
+    <a href="#" class="seg seg--fav"><svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 4.92412C5.53967 1.53214 1.5 3.0131 1.5 6.35715C1.5 9.62843 6.83189 11.6323 8 14C9.16801 11.6324 14.4999 9.62826 14.5 6.35715C14.5001 3.01377 10.4603 1.53214 8 4.92412Z" fill="currentColor"/></svg><span class="tt">Обране<span id="favCount"></span></span></a>
+    <a href="#" class="seg" id="cartBtn"><svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 6V4.5a2.5 2.5 0 0 1 5 0V6" stroke="currentColor" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/><rect x="2.5" y="6" width="11" height="8.5" fill="currentColor"/><path d="M5.5 10.5h5" stroke="var(--bg-white, #fff)" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/></svg><span class="tt">Корзина<span class="seg__c" id="cartCount"></span></span></a>
+    <div class="hmore seg">
+      <button class="hmore__btn" aria-expanded="false" aria-label="Ще"><svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect class="ic-dot" x="2" y="7" width="2" height="2" fill="currentColor"/><rect class="ic-dot" x="7" y="7" width="2" height="2" fill="currentColor"/><rect class="ic-dot" x="12" y="7" width="2" height="2" fill="currentColor"/></svg></button>
+      <div class="hmore__menu" role="menu">
+        
+        <a href="#" role="menuitem"><svg class="mi" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 2.5h13v9H7l-3.5 3v-3h-2z" fill="currentColor"/></svg>Підтримка</a>
+        <a href="#" role="menuitem"><svg class="mi" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="1.5" width="6" height="6" fill="currentColor"/><path d="M2 14.5c0-3.6 2.7-5.5 6-5.5s6 1.9 6 5.5z" fill="currentColor"/></svg>Аккаунт</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- Section / Hero -->
+<section class="hero" id="hero" aria-roledescription="carousel" aria-label="Головні пропозиції">
+  <div class="hero__slides" id="heroSlides"></div>
+  <div class="hero__text">
+    <a href="#" class="hero__logo" aria-label="Kimera"><svg class="logo" viewBox="0 0 368.6 80.1" aria-hidden="true"><use href="#kimeraLogo"/></svg></a>
+    <div class="hero__count t-body-xs"><span>( <span class="hero__num" id="heroCur">1</span> )</span><span class="hero__total" id="heroTotal">( 6 )</span></div>
+    <div class="hero__copy">
+    <h1 class="hero__title" id="heroTitle"></h1>
+    <div class="hero__dots" id="heroDots" role="tablist"></div>
+    <p class="hero__desc t-body-md" id="heroDesc"></p>
+    <a href="#" class="btn btn--inverse btn--sm btn--fit hero__cta"><span class="hero__cta-t" id="heroCta"></span></a>
+    </div>
+  </div>
+  <div class="hero__thumbs" id="heroThumbs"></div>
+</section>
+
+<!-- Section / Brand stories -->
+<section class="stories">
+  <div class="stories__head t-body-sm">
+    <h2>Сторіз від брендів</h2>
+    <p class="muted">Новинки та спеціальні пропозиції</p>
+  </div>
+  <ul class="stories__list" id="stories"></ul>
+</section>
+
+<!-- Section / Product carousel -->
+<section class="sec sec--carousel" data-carousel>
+  <div class="sec-head">
+    <h2 class="t-body-sm">Бестселери</h2>
+    <div class="sec-head__right">
+      <div class="arrows"><button class="prev" aria-label="Назад"><img src="assets/icon-arrow-right.svg" alt=""></button><button class="next" aria-label="Далі"><img src="assets/icon-arrow-right.svg" alt=""></button></div>
+      <a href="#" class="link-u t-body-sm">Усі товари</a>
+    </div>
+  </div>
+  <div class="rail" id="bestsellers"></div>
+</section>
+
+<!-- Section / Catalog promotion -->
+<section class="catalog-promo">
+  <div class="catalog-promo__inner">
+    <p class="t-display-md">₊✩‧₊˚౨ৎ˚₊✩‧₊<br>В нашому магазині понад 1000+ товарів у 8-ми категоріях</p>
+    <a href="#" class="btn btn--primary btn--sm btn--full">Перейти в каталог</a>
+  </div>
+</section>
+
+<!-- Section / Categories -->
+<section class="sec sec--gap">
+  <div class="sec-head">
+    <h2 class="t-body-sm">Обирай за категоріями</h2>
+  </div>
+  <div class="rail" id="categories"></div>
+</section>
+
+<!-- Section / Product bundle -->
+<section class="sec sec--gap">
+  <div class="sec-head">
+    <h2 class="t-body-sm">Зберігай (15%) з наборами</h2>
+    <a href="#" class="link-u t-body-sm">Усі набори</a>
+  </div>
+  <div class="bundle" id="bundle"></div>
+</section>
+
+<!-- Section / Care quiz -->
+<section class="quiz">
+  <div class="quiz__banner">
+    <video class="quiz__media" muted loop playsinline preload="none" poster="assets/quiz-poster2.webp" data-src="assets/quiz.mp4" aria-hidden="true"></video>
+    <div class="quiz__content">
+      <h2 class="t-display-md quiz__title">Допоможемо підібрати найкращий догляд, лише дай відповідь на декілька запитань</h2>
+      <div class="btn btn--sm quiz__btn"><a href="#" class="qb qb--go">Розпочати тест</a><span class="qb qb--time"><svg class="qclock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="1" y="1" width="14" height="14" fill="#000" stroke="none"/><path class="hh" d="M8 8V4.5" stroke="#fff"/><path class="hm" d="M8 8h4" stroke="#fff"/></svg>1 хвилина</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Section / Product spotlight (Figma 2692:4252): one product, sparkles glinting here and there on the chrome -->
+<section class="spot" aria-label="Фірмовий блиск для губ">
+  <div class="spot__media">
+    <img src="assets/spotlight-gloss.webp" alt="Фірмовий блиск для губ Kimera у хромованій кулі" loading="lazy">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="heartClip"><path d="M8 4.92412C5.53967 1.53214 1.5 3.0131 1.5 6.35715C1.5 9.62843 6.83189 11.6323 8 14C9.16801 11.6324 14.4999 9.62826 14.5 6.35715C14.5001 3.01377 10.4603 1.53214 8 4.92412Z"/></clipPath><filter id="sparkGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs></svg>
+  </div>
+  <div class="spot__info">
+    <p class="t-body-sm pcard__brand spot__brand">kimera</p>
+    <p class="t-body-sm spot__name">Фірмовий блиск для губ ₊˚⊹♡</p>
+    <button class="btn btn--secondary btn--sm buy buy--plain spot__buy" data-add="Фірмовий блиск для губ"><span class="buy__l">+<span class="buy__to"><span>до кошика</span></span></span><span class="buy__r"><span class="spot__vol">15 мл</span><span>250 ₴</span></span></button>
+  </div>
+</section>
+
+<!-- Section / About company -->
+<section class="about">
+  <div class="about__panel">
+    <div class="about__content">
+      <div class="about__stats">
+        <p>(&nbsp;5&nbsp;)&nbsp;років на ринку</p>
+        <p>(&nbsp;16&nbsp;)&nbsp;брендів у&nbsp;підбірці</p>
+      </div>
+      <div class="about__mid">
+      <p class="about__text">Магазин Kimera це селекція брендової косметики, догляду за волоссям і тілом, ароматів, аксесуарів та срібних прикрас.</p>
+      <p class="about__text">Кожен продукт проходить через руки наших майстрів і залишається в асортименті, якщо ми готові рекомендувати його особисто.</p>
+      <a href="#" class="btn btn--primary btn--sm btn--fit">Більше про нас</a>
+      </div>
+    </div>
+  </div>
+  <div class="about__media"><img src="assets/about-kimera.webp" alt="Модель із довгим білявим волоссям на тлі стрічок Kimera" loading="lazy"></div>
+</section>
+
+<!-- Section / Collaboration -->
+<section class="collab" id="collab">
+  <div class="collab__stage">
+  <div class="collab__logoslot" aria-hidden="true"><svg class="logo" viewBox="0 0 368.6 80.1"><use href="#kimeraLogo"/></svg></div>
+  <div class="collab__row">
+  <div class="collab__left">
+    <div class="t-body-sm collab__label"><h2>Колаборація з broq</h2></div>
+    <div class="collab__media">
+      <img src="assets/collab.webp" alt="Колаборація Kimera і broq" loading="lazy">
+      <img src="assets/collab-logo.webp" alt="broq" class="collab__logo" loading="lazy">
+    </div>
+  </div>
+  <ul class="collab__list" id="collabList" role="listbox" aria-label="Прикраси колаборації"></ul>
+  <div class="collab__main">
+    <div class="collab__preview"></div>
+    <div class="collab__info">
+      <div class="collab__desc" id="collabDesc"></div>
+      <div class="collab__opt" id="collabOpt"></div>
+      <div class="collab__buy"><button class="btn btn--secondary btn--sm btn--full buy buy--plain" id="collabBuy"><span class="buy__l">+<span class="buy__to"><span>до кошика</span></span></span><span class="buy__r"><span id="collabPrice"></span></span></button></div>
+    </div>
+  </div>
+  <div class="collab__angles" id="collabAngles"></div>
+  </div>
+  </div>
+</section>
+
+<!-- Row / Loyalty + Reviews -->
+<section class="loyal-row">
+  <div class="reviews" id="reviews"></div>
+  <div class="loyalty">
+    <img src="assets/coin.svg?v=1797929492" alt="" class="loyalty__coin">
+    <p class="loyalty__label">beauty coins</p>
+    <p class="t-display-md loyalty__text">Отримуй від 3 до 10% кешбеку beauty coins з кожної покупки й плати ними за наступні замовлення ₊˚౨ৎ˚₊</p>
+    <a href="#" class="btn btn--primary btn--sm btn--fit">Дізнайся більше</a>
+  </div>
+</section>
+
+<!-- Section / Journal -->
+<section class="sec journal" data-carousel>
+  <div class="sec-head">
+    <h2 class="t-body-sm">Журнал</h2>
+    <div class="sec-head__right">
+      <div class="arrows"><button class="prev" aria-label="Назад"><img src="assets/icon-arrow-right.svg" alt=""></button><button class="next" aria-label="Далі"><img src="assets/icon-arrow-right.svg" alt=""></button></div>
+      <a href="#" class="link-u t-body-sm">Архів</a>
+    </div>
+  </div>
+  <div class="rail journal__rail" id="journal"></div>
+</section>
+</main>
+
+<!-- Section / Shopping benefits -->
+<div class="benefits"><ul class="benefits__track" id="benefits"></ul></div>
+
+<footer class="footer">
+  <section class="newsletter">
+    <h2 class="t-display-md newsletter__title">Отримай знижку (10%) на перше замовлення ‧₊˚✩彡</h2>
+    <p class="t-body-md newsletter__sub">Підпишись на розсилку й отримуй ексклюзивні пропозиції та б’юті-поради</p>
+    <div class="newsletter__end">
+    <form class="newsletter__form" id="newsForm" novalidate>
+      <label class="sr-only" for="email">Email</label>
+      <input id="email" name="email" type="email" placeholder="Email" autocomplete="email" required>
+      <button class="btn btn--primary btn--sm btn--full" type="submit">Підписатися</button>
+      <p class="newsletter__msg t-body-xs" id="newsMsg" role="status"></p>
+    </form>
+    <p class="t-body-xs">Натискаючи «Підписатися», ти погоджуєшся з нашою <a href="#" class="u">Політикою конфіденційності</a></p>
+    </div>
+  </section>
+  <div class="footer__main">
+    <div class="footer__cols">
+      <div><ul class="t-body-xs" aria-label="Магазин"><li><a href="#">Обличчя</a></li><li><a href="#">Волосся</a></li><li><a href="#">Тіло</a></li><li><a href="#">Косметика</a></li><li><a href="#">Парфумерія</a></li><li><a href="#">Аксесуари</a></li><li><a href="#">Прикраси</a></li><li><a href="#">Мініатюри</a></li></ul></div>
+      <div><ul class="t-body-xs" aria-label="Кімера"><li><a href="#">Про нас</a></li><li><a href="#">Бренди</a></li><li><a href="#">Вакансії</a></li><li><a href="#">Поширені запитання</a></li><li><a href="#">Доставка та Оплата</a></li><li><a href="#">Договір оферти</a></li><li><a href="#">Політика конфіденційності</a></li></ul></div>
+      <div><ul class="t-body-xs"><li><a href="#">Instagram</a></li><li><a href="#">TikTok</a></li></ul></div>
+      <div><ul class="t-body-xs"><li>Пн–Нд&nbsp;9:00–20:00</li><li>Київ, вул. Паньківська, 1</li><li>+380 44 123 45 67</li><li><a href="mailto:hello@kimera.ua" class="u">hello@kimera.ua</a></li></ul></div>
+    </div>
+    <div class="seo">
+      <p class="t-body-sm seo__title">Kimera. Простір краси на Паньківській та магазин брендової косметики</p>
+      <p class="t-body-xs seo__text" id="seoText">Ми відбираємо догляд за обличчям, волоссям і тілом, декоративну косметику, парфумерію, аксесуари та прикраси зі срібла 925, лише оригінальну продукцію з сертифікатами. Замовляй онлайн із доставкою Новою Поштою чи Укрпоштою або забирай у магазині на Паньківській</p>
+      <button class="u t-body-xs" id="seoMore">Розгорнути</button>
+    </div>
+  </div>
+  <div class="footer__wordmark"><svg class="logo" viewBox="0 0 372 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Kimera" role="img">
+<g id="Base / Logo" clip-path="url(#clip0_0_104)">
+<path id="Vector" d="M78.6364 0H99.3774V15.6913H78.6364V0ZM78.6364 22.4982H99.3774V78.4645H78.6364V22.4982Z" fill="currentColor"/>
+<path id="Vector_2" d="M107.088 22.4993H126.844V30.8418H127.172C131.122 24.3715 136.5 20.7422 144.949 20.7422C152.413 20.7422 158.005 24.3633 160.862 30.5133H161.191C166.019 23.0495 172.276 20.7422 179.518 20.7422C193.238 20.7422 199.158 30.3984 199.158 43.2404V78.4656H178.417V47.0831C178.417 41.3766 176.554 37.6487 171.282 37.6487C166.011 37.6487 163.49 42.2551 163.49 48.2902V78.4656H142.749V47.0831C142.749 41.3766 140.885 37.6487 135.613 37.6487C130.342 37.6487 127.821 42.2551 127.821 48.2902V78.4656H107.08V22.4993H107.088Z" fill="currentColor"/>
+<path id="Vector_3" d="M204.011 50.3761C204.011 33.4777 216.196 20.6357 233.858 20.6357C242.636 20.6357 249.327 23.485 254.484 28.2063C261.291 34.4632 264.469 44.4477 264.255 55.5326H224.309C225.516 62.0028 229.029 65.9607 235.287 65.9607C238.907 65.9607 241.544 64.5319 243.078 61.7894H263.164C261.956 66.8392 258.007 71.7741 252.522 75.2883C247.365 78.581 241.765 80.0097 234.629 80.0097C216.304 80.0097 204.011 67.4961 204.011 50.3761ZM224.309 44.5626H243.622C242.742 38.3059 239.227 34.5781 234.293 34.5781C228.587 34.5781 225.409 38.4208 224.309 44.5626Z" fill="currentColor"/>
+<path id="Vector_4" d="M289.004 30.9487H289.333C293.833 23.9283 299.211 21.2925 306.346 21.2925H309.745V40.9334H304.096C297.502 40.9334 289.989 42.9121 289.989 55.5325V78.4659H269.247V22.4996H289.004V30.9487Z" fill="currentColor"/>
+<path id="Vector_5" d="M346.242 72.3238H346.02C342.293 77.4804 336.364 79.8944 329.122 79.8944C318.365 79.8944 310.467 74.0809 310.467 63.1029C310.467 50.7042 320.016 47.0831 330.765 45.8762C342.622 44.5624 345.798 43.1336 345.798 39.6193C345.798 36.5484 344.371 34.2411 339.871 34.2411C335.371 34.2411 333.064 36.8769 332.513 40.9331H312.873C313.316 29.8482 321.873 20.7422 339.427 20.7422C347.991 20.7422 353.476 21.8426 357.755 24.47C363.567 28.0911 366.425 33.7976 366.425 41.2615V69.2447C366.425 73.966 367.6 77.1027 368.511 78.4656H348.098C347.325 77.1518 346.669 75.3947 346.235 72.3238H346.242ZM346.349 58.168V53.2333C344.378 54.2185 341.849 55.0971 338.335 55.8689C332.3 57.1827 330.436 58.9398 330.436 62.2326C330.436 65.9604 333.507 67.6107 336.915 67.6107C341.744 67.6107 346.349 64.8682 346.349 58.1762V58.168Z" fill="currentColor"/>
+<path id="Vector_6" d="M0 0H22.9335V25.6758L46.6385 0H72.9796L43.6744 31.6042L74.6218 78.4645H47.9524L27.9831 47.4104L22.9335 53.1171V78.4645H0V0Z" fill="currentColor"/>
+</g>
+<defs>
+<clipPath id="clip0_0_104">
+<rect width="372" height="80" fill="currentColor"/>
+</clipPath>
+</defs>
+<metadata></metadata></svg></div>
+</footer>
+
+<!-- Navigation / Tab bar (mobile) -->
+<nav class="tabbar" aria-label="Швидка навігація">
+  <a href="#" aria-label="Пошук" data-search><svg viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1"/><path d="m9.75 9.75 4.25 4.25" stroke="currentColor" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/></svg></a>
+  <a href="#" aria-label="Каталог"><svg viewBox="0 0 16 16" fill="none"><path d="M2 2h5.5v5.5H2zM8.5 2H14v5.5H8.5zM2 8.5h5.5V14H2zM8.5 8.5H14V14H8.5z" fill="currentColor"/></svg></a>
+  <a href="#" aria-label="Обране"><svg viewBox="0 0 16 16" fill="none"><path d="M8 4.92412C5.53967 1.53214 1.5 3.0131 1.5 6.35715C1.5 9.62843 6.83189 11.6323 8 14C9.16801 11.6324 14.4999 9.62826 14.5 6.35715C14.5001 3.01377 10.4603 1.53214 8 4.92412Z" fill="currentColor"/></svg><b id="tabFav"></b></a>
+  <a href="#" aria-label="Кошик"><svg viewBox="0 0 16 16" fill="none"><path d="M5.5 6V4.5a2.5 2.5 0 0 1 5 0V6" stroke="currentColor" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/><rect x="2.5" y="6" width="11" height="8.5" fill="currentColor"/><path d="M5.5 10.5h5" stroke="#fff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"/></svg><b id="tabCart"></b></a>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js?v=1797929492"></script>
+<script src="js/main.js?v=1797929492"></script>
+<script src="js/promo-flowers.js?v=1797929492"></script>
+<script src="js/search.js?v=1797929492"></script>
+<script src="js/coins.js?v=1797929492"></script>
+</body>
+</html>

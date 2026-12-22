@@ -1,0 +1,8 @@
+/* Beauty coins card: living flowers behind the text.
+   The canvas sits at z-index -1 inside the card, so the card's own children need no changes. */
+.loyalty { position: relative; isolation: isolate; overflow: hidden; }
+.loyalty__flowers { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.loyalty__flowers canvas { display: block; width: 100%; height: 100%; }
+.loyalty__flowers.is-still { background: url("../assets/coins-poster.webp") center bottom / cover; }
+.loyalty__flowers.is-still canvas { display: none; }
+.loyalty__label { text-transform: uppercase; letter-spacing: .05em; } /* caps like the brands on product cards */

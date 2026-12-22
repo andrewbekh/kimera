@@ -1,0 +1,123 @@
+/* Kimera design tokens — mirrored from Figma "Documentation" page.
+   Names follow the code syntax currently set on the Figma variables.
+   Primitives -> semantic -> component. Never put raw hex in components. */
+
+/* EK Repro is a licensed font: drop the .woff2 files into /fonts and they load.
+   Until then the page falls back to Inter Tight. */
+@font-face {
+  font-family: "EK Repro";
+  src: local("EK Repro"), local("EKRepro-Regular"), url("../fonts/EKRepro-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  /* ---- Primitives (level 1) ---- */
+  --ink-0: #ffffff;
+  --ink-50: #f7f7f7;
+  --ink-100: #f4f4f4;
+  --ink-200: #ececec;
+  --ink-300: #e8e8e8;
+  --ink-400: #c8c8c8;
+  --ink-500: #9a9a9a;
+  --ink-600: #888888;
+  --ink-700: #6f6f6f;
+  --ink-800: #2b2929;
+  --ink-900: #000000; /* one true black, the same as the logo */
+  --ink-1000: #000000;
+  --blush-50: #fff8f6;
+  --blush-100: #fff4f0;
+  --blush-200: #ffebe5;
+  --blush-300: #ffdcd3;
+  --blush-400: #f4e0da;
+  --lilac-200: #ebc9f2;
+  --mist-100: #ebf1f5;
+  --sage-100: #e8eae3; /* warmed with the page (was #e9ece3) */
+  --sage-200: #dfe2d7; /* warmed (was #dfe3d6) */
+  --mist-sage-100: #eaefec; /* midpoint of #ebf1f5 and #e9ece3 */
+
+  /* ---- Semantic (level 2) ---- */
+  --warm-100: #eef1ed; /* midpoint of #eaefec and #f1f2ee (in between) */ /* Dec 22: lighter, a touch warmer */
+  --bg-canvas: var(--warm-100); /* was mist-sage-100 #eaefec; /* tried: #ebf1f5 (mist-100), #e9ece3 (sage-100), before that blush-100 */
+  --bg-surface: var(--blush-50);
+  --bg-surface-brand: var(--sage-100); /* product photo backdrop (was blush-200) */
+  --bg-surface-brand-hover: var(--sage-200);
+  --bg-accent: var(--lilac-200);
+  --bg-placeholder: var(--ink-200);
+  --bg-black: var(--ink-900);
+  --bg-black-hover: var(--ink-1000); /* black never lightens on hover */
+  --bg-black-pressed: var(--ink-1000);
+  --bg-white: var(--ink-0);
+  --bg-white-hover: var(--ink-100);
+  --bg-white-pressed: var(--ink-300);
+  --bg-disabled: var(--ink-300);
+  --scrim-12: #0000001f;
+  --scrim-24: #0000003d;
+
+  --text-primary: var(--ink-900);
+  --text-secondary: var(--ink-900); /* no grey text anywhere */
+  --text-subtle: var(--ink-900);
+  --text-tertiary: var(--ink-900);
+  --text-inverse: var(--ink-0);
+  --text-disabled: var(--ink-500);
+
+  --border-subtle: var(--ink-300);
+  --border-muted: var(--ink-700);
+  --border-strong: var(--ink-1000);
+  --border-inverse: var(--ink-0);
+  --border-focus: var(--ink-1000);
+  --border-width-hairline: 1px;
+
+  --icon-primary: var(--ink-900);
+  --icon-muted: var(--ink-700);
+  --icon-inverse: var(--ink-50);
+  --brand-wordmark: var(--ink-1000);
+
+  /* ---- Component (level 3) ---- */
+  --story-ring-width: 2px;
+  --story-ring-width-hover: 3px;
+  --story-ring-color-active: var(--ink-900);
+  --story-ring-color-seen: var(--blush-300);
+  --pagination-dot-bg: #c8c8c88f;
+  --header-height: 56px;
+  --header-height-mobile: 48px;
+
+  /* ---- Spacing ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-none: 0;
+  --radius-full: 100px;
+  --size-icon-xs: 12px;
+  --size-icon-sm: 16px;
+  --size-icon-md: 18px;
+  --size-icon-lg: 20px;
+  --size-control-sm: 32px;
+  --size-control-md: 40px;
+
+  /* ---- Typography ---- */
+  --font-family-sans: "EK Repro", "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-size-label: 14px; /* Dec 22: one small size, 14 (was 11) */
+  --font-size-body-xs: 14px; /* was 12 */
+  --font-size-body-sm: 14px; /* was 13 */
+  --font-size-body-md: 14px;
+  --font-size-display-md: 20px;
+  --font-size-display-lg: 24px;
+  --font-size-display-xl: 28px;
+  --font-size-display-lg-desktop: 28px;
+  --tracking-tight: -0.01em;
+  --tracking-caps: 0.02em;
+
+  /* ---- Motion (not tokenized in Figma yet) ---- */
+  --ease-out: cubic-bezier(.22, 1, .36, 1); /* easeOutQuint: fades, hovers, small reveals */
+  --ease-move: cubic-bezier(.76, 0, .24, 1); /* reference curve for anything that travels or resizes */
+  --dur-move: 650ms;
+  --dur-fast: 150ms;
+  --dur-slow: 400ms;
+}

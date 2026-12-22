@@ -1,0 +1,334 @@
+[
+ {
+  "name": "Кафф 1.0",
+  "price": 8950,
+  "desc": [
+   "Кафф на ліве вухо",
+   "Тримається за рахунок анатомії вуха"
+  ],
+  "images": [
+   {
+    "src": "assets/broq/earcuff-1-0.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/earcuff-1-0-2.webp",
+    "cutout": false
+   },
+   {
+    "src": "assets/broq/earcuff-1-0-3.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/earcuff-1-0-4.webp",
+    "cutout": false
+   }
+  ]
+ },
+ {
+  "name": "Каблучка BQ-X",
+  "price": 18500,
+  "desc": [
+   "Перероблене срібло 925 проби, ручна робота",
+   "На весь палець, із шарніром, кінці регулюються"
+  ],
+  "images": [
+   {
+    "src": "assets/broq/ring-bq-x.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/ring-bq-x-2.webp",
+    "cutout": false
+   },
+   {
+    "src": "assets/broq/ring-bq-x-3.webp",
+    "cutout": false
+   },
+   {
+    "src": "assets/broq/ring-bq-x-4.webp",
+    "cutout": false
+   }
+  ],
+  "sizes": [
+   "16",
+   "16,5",
+   "17",
+   "17,5",
+   "18",
+   "18,5",
+   "19",
+   "19,5",
+   "20",
+   "20,5",
+   "21",
+   "21,5",
+   "22",
+   "22,5"
+  ]
+ },
+ {
+  "name": "Сережки-гвоздики Pale Ale",
+  "price": 9350,
+  "desc": [
+   "Перероблене срібло 925 проби, полірування",
+   "Фіаніт в огранці Swarovski, пара"
+  ],
+  "images": [
+   {
+    "src": "assets/broq/earrings-pale-ale.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/earrings-pale-ale-2.webp",
+    "cutout": false
+   },
+   {
+    "src": "assets/broq/earrings-pale-ale-3.webp",
+    "cutout": false
+   }
+  ]
+ },
+ {
+  "name": "Сережки What Is Love?",
+  "price": 11500,
+  "desc": [
+   "Перероблене срібло 925 проби, позолота й чорний родій",
+   "Висота 15 мм, близько 4 г, пара"
+  ],
+  "images": [
+   {
+    "src": "assets/broq/earrings-what-is-love.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/earrings-what-is-love-2.webp",
+    "cutout": false
+   },
+   {
+    "src": "assets/broq/earrings-what-is-love-3.webp",
+    "cutout": false
+   }
+  ],
+  "soldOut": true
+ },
+ {
+  "name": "Срібна сережка 2.0",
+  "price": 6800,
+  "desc": [
+   "Матова й оксидована зсередини",
+   "Глянцева ззовні"
+  ],
+  "images": [
+   {
+    "src": "assets/broq/earring-2-0.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/earring-2-0-2.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/earring-2-0-3.webp",
+    "cutout": false
+   }
+  ],
+  "variants": [
+   {
+    "label": "Одна",
+    "price": 6800
+   },
+   {
+    "label": "Пара",
+    "price": 10200
+   }
+  ]
+ },
+ {
+  "name": "Каблучка BQ-2",
+  "price": 8100,
+  "desc": [
+   "Перероблене срібло 925 проби, полірування",
+   "Три відкриті арки, близько 8,3 г"
+  ],
+  "images": [
+   {
+    "src": "assets/broq/ring-bq-2.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/ring-bq-2-2.webp",
+    "cutout": false
+   }
+  ],
+  "sizes": [
+   "16",
+   "16,5",
+   "17",
+   "17,5",
+   "18",
+   "18,5",
+   "19",
+   "19,5",
+   "20",
+   "20,5",
+   "21",
+   "21,5",
+   "22",
+   "22,5"
+  ]
+ },
+ {
+  "name": "Кафф Infante",
+  "price": 9350,
+  "desc": [
+   "Перероблене срібло 925 проби, прозорий топаз 8 мм",
+   "Без проколу, регулюється, близько 3,5 г"
+  ],
+  "images": [
+   {
+    "src": "assets/broq/earcuff-infante.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/earcuff-infante-2.webp",
+    "cutout": false
+   },
+   {
+    "src": "assets/broq/earcuff-infante-3.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/earcuff-infante-4.webp",
+    "cutout": false
+   }
+  ]
+ },
+ {
+  "name": "Каблучка Coin",
+  "price": 10800,
+  "desc": [
+   "Перероблене срібло 925 проби",
+   "Ручна робота, унісекс"
+  ],
+  "images": [
+   {
+    "src": "assets/broq/ring-coin.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/ring-coin-2.webp",
+    "cutout": false
+   },
+   {
+    "src": "assets/broq/ring-coin-3.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/ring-coin-4.webp",
+    "cutout": true
+   }
+  ],
+  "sizes": [
+   "16",
+   "16,5",
+   "17",
+   "17,5",
+   "18",
+   "18,5",
+   "19",
+   "19,5",
+   "20",
+   "20,5"
+  ]
+ },
+ {
+  "name": "Каблучка BQ-1",
+  "price": 11700,
+  "desc": [
+   "Перероблене срібло 925 проби, полірування",
+   "Широка, з органічними прорізами, близько 10 г"
+  ],
+  "images": [
+   {
+    "src": "assets/broq/ring-bq-1.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/ring-bq-1-2.webp",
+    "cutout": false
+   }
+  ],
+  "sizes": [
+   "16",
+   "16,5",
+   "17",
+   "17,5",
+   "18",
+   "18,5",
+   "19",
+   "19,5",
+   "20",
+   "20,5",
+   "21",
+   "21,5",
+   "22",
+   "22,5"
+  ]
+ },
+ {
+  "name": "Каблучка-печатка BQ-11",
+  "price": 14400,
+  "desc": [
+   "Перероблене срібло 925 проби, полірування",
+   "Широка, з рельєфною поверхнею, близько 15 г"
+  ],
+  "images": [
+   {
+    "src": "assets/broq/ring-bq-11.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/ring-bq-11-2.webp",
+    "cutout": false
+   },
+   {
+    "src": "assets/broq/ring-bq-11-3.webp",
+    "cutout": false
+   }
+  ],
+  "sizes": [
+   "16",
+   "16,5",
+   "17",
+   "17,5",
+   "18",
+   "18,5",
+   "19",
+   "19,5",
+   "20",
+   "20,5",
+   "21",
+   "21,5",
+   "22"
+  ]
+ },
+ {
+  "name": "Сережка 4.0",
+  "price": 5350,
+  "desc": [
+   "Перероблене срібло 925 проби, ручна робота",
+   "Кільце з «хвостиком», продається парою"
+  ],
+  "images": [
+   {
+    "src": "assets/broq/earring-4-0.webp",
+    "cutout": true
+   },
+   {
+    "src": "assets/broq/earring-4-0-2.webp",
+    "cutout": false
+   }
+  ]
+ }
+]
