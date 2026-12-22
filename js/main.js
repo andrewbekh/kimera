@@ -1973,7 +1973,7 @@ addEventListener("load", () => {
   const ink = (b) => {
     let k = b.querySelector(":scope > .buy__ink");
     if (!k) { k = document.createElement("span"); k.className = "buy__ink"; k.setAttribute("aria-hidden", "true"); b.appendChild(k); }
-    const cs = getComputedStyle(b); b.style.setProperty("--bpl", cs.paddingLeft); b.style.setProperty("--bpr", cs.paddingRight);
+    if (!b.dataset.bpl) { const cs = getComputedStyle(b); b.dataset.bpl = cs.paddingLeft; b.dataset.bpr = cs.paddingRight; } b.style.setProperty("--bpl", b.dataset.bpl); b.style.setProperty("--bpr", b.dataset.bpr);
     const parts = [...b.childNodes].filter((n) => n !== k).map((n) => n.cloneNode(true));
     parts.forEach((n) => n.nodeType === 1 && [n, ...n.querySelectorAll("[id]")].forEach((e) => e.removeAttribute && e.removeAttribute("id")));
     k.replaceChildren(...parts);
@@ -2465,8 +2465,14 @@ document.addEventListener("pointerleave", (e) => { const v = e.target.closest &&
 (() => { const s = document.querySelector("#bestsellers"); if (!s || !("IntersectionObserver" in window)) return;
   new IntersectionObserver((es) => es.forEach((e) => document.body.classList.toggle("is-warm", e.isIntersecting)), { rootMargin: "-35% 0px -35% 0px" }).observe(s); })();
 
-/* price bars: the black keeps 12px from the screen edges, also on a card that starts at the edge (16:05) */
-(() => { const set = (b) => { const r = b.getBoundingClientRect(), W = document.documentElement.clientWidth;
-    b.style.setProperty("--el", Math.max(0, 12 - r.left).toFixed(1) + "px"); b.style.setProperty("--er", Math.max(0, r.right - (W - 12)).toFixed(1) + "px"); };
-  document.addEventListener("pointerover", (e) => { const b = e.target.closest && e.target.closest(".buy"); if (b) set(b); }, true);
-  document.addEventListener("focusin", (e) => { const b = e.target.closest && e.target.closest(".buy"); if (b) set(b); }, true); })();
+/* price bars: the black keeps 12px from the screen edges, also on a card that starts at the edge (16:05); the
+   label rests 12px inside that black already before hover, so it never moves sideways on hover */
+(() => { const set = (b) => { if (!b.dataset.bpl) { const cs = getComputedStyle(b); b.dataset.bpl = cs.paddingLeft; b.dataset.bpr = cs.paddingRight; }
+    const r = b.getBoundingClientRect(), W = document.documentElement.clientWidth;
+    const el = Math.min(12, Math.max(0, 12 - r.left)), er = Math.min(12, Math.max(0, r.right - (W - 12)));
+    b.style.setProperty("--el", el.toFixed(1) + "px"); b.style.setProperty("--er", er.toFixed(1) + "px");
+    b.style.paddingLeft = (parseFloat(b.dataset.bpl) + el).toFixed(1) + "px"; b.style.paddingRight = (parseFloat(b.dataset.bpr) + er).toFixed(1) + "px"; };
+  const all = (root) => root.querySelectorAll(".pcard .buy:not(.vpick__opt):not(.vpick__face)").forEach(set);
+  document.querySelectorAll(".rail").forEach((r) => { let q = 0; r.addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(() => { q = 0; all(r); }); }, { passive: true }); });
+  const every = () => all(document); addEventListener("load", every); addEventListener("resize", every); setTimeout(every, 800);
+  document.addEventListener("pointerover", (e) => { const b = e.target.closest && e.target.closest(".buy"); if (b && !b.matches(".vpick__opt, .vpick__face")) set(b); }, true); })();

@@ -1872,4 +1872,4 @@ body.is-warm #bestsellers { --bg-canvas: #f5efed; } /* size pickers and other pa
 .pbadge:not(.pbadge--new):not(.pbadge--best) { background: #f4bf9b !important; }
 /* price bars never touch the screen edge (16:05): the black is cut 12px in from either edge (JS sets --el / --er) */
 .buy:is(:hover, :focus-visible) > .buy__ink { clip-path: inset(0 var(--er, 0px) 0 var(--el, 0px)); }
-.buy__ink { padding-left: calc(var(--bpl, 12px) + 1px + var(--el, 0px)) !important; padding-right: calc(var(--bpr, 12px) + 1px + var(--er, 0px)) !important; }
+.buy__ink { padding-left: calc(var(--bpl, 12px) + 1px + var(--el, 0px)) !important; padding-right: calc(var(--bpr, 12px) + 1px + var(--er, 0px)) !important; } /* the resting label gets the same extra padding from JS, so nothing moves */
