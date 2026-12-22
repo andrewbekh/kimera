@@ -2464,3 +2464,9 @@ document.addEventListener("pointerleave", (e) => { const v = e.target.closest &&
 /* bestsellers warm the page background while they are in view (15:52) */
 (() => { const s = document.querySelector("#bestsellers"); if (!s || !("IntersectionObserver" in window)) return;
   new IntersectionObserver((es) => es.forEach((e) => document.body.classList.toggle("is-warm", e.isIntersecting)), { rootMargin: "-35% 0px -35% 0px" }).observe(s); })();
+
+/* price bars: the black keeps 12px from the screen edges, also on a card that starts at the edge (16:05) */
+(() => { const set = (b) => { const r = b.getBoundingClientRect(), W = document.documentElement.clientWidth;
+    b.style.setProperty("--el", Math.max(0, 12 - r.left).toFixed(1) + "px"); b.style.setProperty("--er", Math.max(0, r.right - (W - 12)).toFixed(1) + "px"); };
+  document.addEventListener("pointerover", (e) => { const b = e.target.closest && e.target.closest(".buy"); if (b) set(b); }, true);
+  document.addEventListener("focusin", (e) => { const b = e.target.closest && e.target.closest(".buy"); if (b) set(b); }, true); })();

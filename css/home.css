@@ -1869,4 +1869,7 @@ body.is-warm #bestsellers { --bg-canvas: #f5efed; } /* size pickers and other pa
 /* categories on phones too: from the screen edge, no 12px field (the looping row is cut at its padding line) */
 #categories { padding-left: 0 !important; padding-right: 0 !important; scroll-padding-inline: 0 !important; }
 /* discount badge (15:57): pink in our colours instead of orange, same strength as the blue bestseller badge */
-.pbadge:not(.pbadge--new):not(.pbadge--best) { background: #f9c9dc !important; }
+.pbadge:not(.pbadge--new):not(.pbadge--best) { background: #f4bf9b !important; }
+/* price bars never touch the screen edge (16:05): the black is cut 12px in from either edge (JS sets --el / --er) */
+.buy:is(:hover, :focus-visible) > .buy__ink { clip-path: inset(0 var(--er, 0px) 0 var(--el, 0px)); }
+.buy__ink { padding-left: calc(var(--bpl, 12px) + 1px + var(--el, 0px)) !important; padding-right: calc(var(--bpr, 12px) + 1px + var(--er, 0px)) !important; }
