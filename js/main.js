@@ -59,9 +59,10 @@ const growInto = (o) => {
   const pad = (n) => `( ${n} )`;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  const KEY = new URLSearchParams(location.search).has("demo") ? "kimera-demo:" : "kimera:"; // show.html has a cart of its own
   const store = {
-    get(k, d) { try { return JSON.parse(localStorage.getItem("kimera:" + k)) ?? d; } catch { return d; } },
-    set(k, v) { try { localStorage.setItem("kimera:" + k, JSON.stringify(v)); } catch {} },
+    get(k, d) { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} },
   };
 
   // ---------- Toast ----------
