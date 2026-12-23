@@ -153,7 +153,7 @@ ul { list-style: none; }
   #ede1e5 59%, #efdfdf 66%, #f0ddd8 73%, #f1dcd3 80%, #f1ddd3 88%, #f0dfd6 100%); } /* softer: lighter, less saturated, long blend */
 
 /* Discount badge (Figma Catalog 2655:2130): orange, top-left 12px, 14px label; only where there is an old price */
-.pbadge { position: absolute; top: 12px; left: 12px; z-index: 1; background: #f4bf9b; color: var(--text-primary, #000);
+.pbadge { position: absolute; top: 12px; left: 12px; z-index: 1; background: #ffcba4; color: var(--text-primary, #000);
   font-size: 14px; line-height: normal; padding: 2px 6px 5px; letter-spacing: 0; pointer-events: none; }
 
 /* Prepared product cut-outs (assets/products/: 3:4, transparent, centred, floor at 80%, shadow in the file):

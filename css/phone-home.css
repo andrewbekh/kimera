@@ -1444,8 +1444,8 @@ html, body { overflow-x: clip; }
 .bundle__items { margin-top: 32px !important; }
 .bundle__buy.btn { margin-top: 41.75px !important; }
 /* other badges from the catalog design (Figma 2285:1621): new = pale yellow, bestseller = lavender */
-.pbadge--new { background: #ffffe9 !important; }
-.pbadge--best { background: #bfe4f8 !important; } /* Figma lavender #f0e1f2 melts into the card gradient, so a little deeper */
+.pbadge--new { background: #fffde0 !important; }
+.pbadge--best { background: #c6ecff !important; } /* Figma lavender #f0e1f2 melts into the card gradient, so a little deeper */
 
 /* Bundle list rows on hover = the price bar's system: the black starts on the column line and ends on the bar's right
    edge, the copy slides in by the same 13px with the same curve; the black is a white copy revealed by clip-path
@@ -1869,7 +1869,7 @@ body.is-warm #bestsellers { --bg-canvas: #f5efed; } /* size pickers and other pa
 /* categories on phones too: from the screen edge, no 12px field (the looping row is cut at its padding line) */
 #categories { padding-left: 0 !important; padding-right: 0 !important; scroll-padding-inline: 0 !important; }
 /* discount badge (15:57): pink in our colours instead of orange, same strength as the blue bestseller badge */
-.pbadge:not(.pbadge--new):not(.pbadge--best) { background: #f4bf9b !important; }
+.pbadge:not(.pbadge--new):not(.pbadge--best) { background: #ffcba4 !important; }
 
 /* category cards (16:12): only the letters on the photos, such as ( Д ), are 12px */
 .ccard__media > .t-caption { font-size: 12px !important; }
@@ -1896,9 +1896,11 @@ html.m-still .buy.is-pop .buy__ok path { stroke-dashoffset: 0; }
 /* the strip of benefits no longer runs by itself: it is moved with a finger */
 html.m-still .benefits__track { width: 100%; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; } html.m-still .benefits__track > * { flex: none; } html.m-still .benefits__track::-webkit-scrollbar { display: none; }
 
+/* the price tag of the discount badge: phones only */
+.pbadge__tag { display: none; } @media (max-width: 767px) { .pbadge__tag { display: block; flex: none; width: 12px; height: 12px; margin-right: 4px; position: relative; top: var(--pbi-y, 0px); } }
 /* ---------- Phones: whatever you tap is at least 44px tall ---------- */
 @media (max-width: 767px) {
-  .btn.btn--sm, .btn.btn--sm.btn--primary, .btn.btn--sm.btn--fit, .hero .hero__cta { height: 44px !important; min-height: 44px; padding-inline: 12px !important; }
+  .btn.btn--sm:not(.ccard .btn), .btn.btn--sm.btn--primary:not(.ccard .btn), .btn.btn--sm.btn--fit, .hero .hero__cta { height: 44px !important; min-height: 44px; padding-inline: 12px !important; }
   .quiz__btn.btn { height: 44px; padding-inline: 0 !important; }
   .promo__close::after, .header__logo::after, .hmore__btn::after, .sec-head__right .link-u::after, .hero__dots .dot::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
   .header__logo, .hmore__btn, .sec-head__right .link-u, .hero__dots .dot { position: relative; } .hero__dots .dot::before { width: 100%; }

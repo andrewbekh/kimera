@@ -542,13 +542,19 @@
     const get = GROUPS.find((g) => g[0] === "sub")[2]; $$('[data-qf^="sub|"]', s).forEach((b) => { const v = b.dataset.qf.slice(4); b.setAttribute("aria-pressed", !!c.f.sub?.includes(v)); $("em", b).textContent = br(c.goods.filter((p) => pass(p, c.f, "sub") && get(p).includes(v)).length); });
     $$('[data-qf]:not([data-qf^="sub|"])', s).forEach((b) => b.remove()); s.insertAdjacentHTML("afterbegin", Object.entries(c.f).filter(([g]) => g !== "sub").flatMap(([g, l]) => l.map((v) => chip(g, v, lbl(g, v), 1))).join("")); if (n > (dock.__n || 0)) s.scrollLeft = 0; dock.__n = n; if (n) fold(true); }
 
-  // ---------- All filters: buttons in a few rows instead of a long list of ticks ----------
+  // ---------- All filters: a short list of questions, one open at a time; a closed one shows what is chosen in it ----------
+  const SHORT = { poshkodzhennia: "Пошкоджене", chutlyvist: "Чутлива шкіра", blond: "Освітлене" };
   const mFilters = () => { const c = cur, order = ["cat", "need", "price", "brand", "is"], get = (g) => GROUPS.find((x) => x[0] === g)[2], num = (g, v) => c.goods.filter((p) => get(g)(p).includes(v)).length;
     // only what really narrows this list; needs go from the most common one
     const rows = (g) => { const a = (g === "brand" ? [...new Set(c.goods.map((p) => p.brand))].sort().map((x) => [x, x]) : OPT[g]).filter(([v]) => num(g, v) && num(g, v) < c.goods.length); return g === "need" ? [...a].sort((x, y) => num(g, y[0]) - num(g, x[0])) : a; };
-    const html = order.map((g) => { const a = rows(g); if (!a.length) return ""; return `<fieldset class="kfg"><legend>${GROUPS.find((x) => x[0] === g)[1]}</legend>${a.map(([v, t]) => `<label><input type="checkbox" data-g="${g}" value="${esc(v)}"${c.f[g]?.includes(v) ? " checked" : ""}><span>${esc(t)} <em></em></span></label>`).join("")}</fieldset>`; }).join("");
-    openSheet({ title: "Фільтри", cls: "ks--f", html, foot: '<button type="button" class="kbar kbar--w" data-act="clear"><span>Скинути</span></button><button type="button" class="kbar" data-act="close"><span id="fS"></span></button>', ready: (p) => { let was = -1;
+    const groups = order.map((g) => [g, rows(g)]).filter((x) => x[1].length), all = groups.reduce((n, x) => n + x[1].length, 0) < 9; // a handful of options needs no folding
+    const html = groups.map(([g, a], i) => { const t = GROUPS.find((x) => x[0] === g)[1]; return `<details class="kfo" data-fo="${g}"${all || !i ? " open" : ""}><summary><span>${t}</span><b></b>${I.down}</summary><div class="kfg" role="group" aria-label="${t}">${a.map(([v, t]) => `<label><input type="checkbox" data-g="${g}" value="${esc(v)}"${c.f[g]?.includes(v) ? " checked" : ""}><span>${esc(SHORT[v] || t)} <em></em></span></label>`).join("")}</div></details>`; }).join("");
+    openSheet({ title: "Фільтри", cls: "ks--f", html, foot: '<button type="button" class="kbar kbar--w" data-act="clear"><span>Скинути</span></button><button type="button" class="kbar" data-act="close"><span id="fS"></span></button>', ready: (p) => { let was = -1; const ds = $$(".kfo", p), body = $(".ks__b", p);
+      if (!all) { // the sheet is as tall as its tallest state, so it never jumps under the finger
+        const h = ds.map((d) => { ds.forEach((x) => { x.open = x === d; }); return body.scrollHeight; }); ds.forEach((x, i) => { x.open = !i; }); body.style.height = Math.max(...h) + "px";
+        p.addEventListener("click", (e) => { const s = e.target.closest("summary"); if (!s) return; e.preventDefault(); const d = s.parentNode, on = !d.open; ds.forEach((x) => { x.open = x === d && on; }); if (on) d.scrollIntoView({ block: "nearest" }); }); }
       const sync = () => { $$("[data-g]", p).forEach((i) => { const g = i.dataset.g, on = !!c.f[g]?.includes(i.value), n = c.goods.filter((x) => pass(x, c.f, g) && get(g)(x).includes(i.value)).length; i.checked = on; i.disabled = !n && !on; $("em", i.parentNode).textContent = br(n); });
+        ds.forEach((d) => { $("summary b", d).textContent = (c.f[d.dataset.fo] || []).map((v) => SHORT[v] || lbl(d.dataset.fo, v)).join(", "); });
         const n = shown(c).length, s = $("#fS", p); s.textContent = n ? `Показати ${goodsN(n)}` : "Нічого не знайшли"; if (was >= 0 && was !== n) roll(s, n > was); was = n; $(".kbar--w", p).disabled = !nF(c); };
       p.__sync = sync; sync(); p.addEventListener("change", (e) => { const i = e.target, g = i.dataset.g; if (!g) return; const a = (c.f[g] ||= []); i.checked ? a.push(i.value) : a.splice(a.indexOf(i.value), 1); sync(); paintList(); }); } }); };
 
@@ -579,14 +585,15 @@
     new: [[{ transform: "scale(1) rotate(0)" }, { transform: "scale(.5) rotate(45deg)" }, { transform: "scale(1) rotate(90deg)" }], 900], choice: [[{ transform: "rotate(0)" }, { transform: "rotate(45deg)" }], 900], brands: [[{ transform: "none" }, { transform: "translateY(-2px)" }, { transform: "none" }], 700], mini: [[{ transform: "scale(1)" }, { transform: "scale(.8)" }, { transform: "scale(1)" }], 700] };
   const tilePlay = (a) => { const k = a && a.getAttribute("href").slice(1), s = a && $("svg", a), m = TPLAY[k]; if (m && window.__iconPlay) window.__iconPlay(k === "gifts" ? $(".lid", s) : k === "new" ? $(".tw", s) : s, m[0], { duration: m[1] }); };
   document.addEventListener("pointerdown", (e) => tilePlay(e.target.closest && e.target.closest(".ktl a")), { passive: true });
-  setInterval(() => { if (document.hidden) return; const s = $('.ktl__i--sale', app), r = s && s.getBoundingClientRect(); if (r && r.width && r.bottom < innerHeight && r.top > 0 && window.__iconPlay) window.__iconPlay(s, TPLAY.sale[0], { duration: TPLAY.sale[1] }); }, 4000); // only the sale tag swings by itself, now and then
+  setInterval(() => { if (document.hidden) return; if (!phone.matches || !window.__iconPlay) return; document.querySelectorAll(".ktl__i--sale, .pbadge__tag").forEach((s) => { const r = s.getBoundingClientRect(); if (r.width && r.bottom < innerHeight && r.top > 0 && r.left > -r.width && r.left < innerWidth) window.__iconPlay(s, TPLAY.sale[0], { duration: TPLAY.sale[1] }); }); }, 4000); // only the sale tag swings by itself, now and then
 
   const TOP = () => [["Новинки", "#new"], ["Акції", "#sale"], ["Вибір Кімера", "#choice"], ["Бренди", "#brands"], ["Подарунки", "#gifts"]];
+  const NINK = ["suhist", "obiem", "pukhnastist", "kucheri"]; // light photos: a black letter
   const probs = () => D.problems.map(([k, t]) => [k, { poshkodzhennia: "Пошкоджене", chutlyvist: "Чутлива шкіра" }[k] || t, nOf((p) => p.problems?.includes(k))]).filter((x) => x[2]);
   const mCatalog = () => `<h1 class="sr-only">Каталог</h1>
       <div class="kcg">${liveCats.map((c, i) => `<a href="#cat-${c.slug}" class="is-${c.slug}"><img src="${BIG[c.slug] || c.img}" alt=""${i > 3 ? ' loading="lazy"' : ""}><i class="${(INK[c.slug] || "")[0] === "k" ? "is-k" : ""}">${br(inCat(c.slug).length)}</i><b class="${(INK[c.slug] || "")[1] === "k" ? "is-k" : ""}">${c.short}</b></a>`).join("")}</div>
       <section class="ksec"><div class="ksec__h"><h2>Добірки</h2></div><nav class="ktl" aria-label="Добірки">${[...TOP(), ["Малі формати", "#mini"]].map(([t, h]) => `<a href="${h}">${TILE[h.slice(1)]}<span>${t}</span></a>`).join("")}</nav></section>
-      <section class="ksec"><div class="ksec__h"><h2>З чим допомогти</h2></div><nav class="kln2" aria-label="З чим допомогти">${probs().map(([k, t, n]) => `<a href="#problem-${k}">${t} ${br(n)}</a>`).join("")}<a class="is-q" href="#quiz">Пройти тест ${star()}</a></nav></section>
+      <section class="ksec"><div class="ksec__h"><h2>З чим допомогти</h2></div><nav class="knd" aria-label="З чим допомогти">${probs().map(([k, t]) => `<a href="#problem-${k}"${NINK.includes(k) ? ' class="is-k"' : ""}><i><img src="assets/needs/${k}.webp" alt="" loading="lazy"></i><em aria-hidden="true">( ${t[0]} )</em><b>${t}</b></a>`).join("")}<a href="#quiz"><i><video data-src="assets/quiz.mp4" poster="assets/quiz-poster2.webp" muted loop playsinline preload="none" aria-hidden="true"></video></i><em aria-hidden="true">( Т )</em><b>Пройти тест ${star()}</b></a></nav></section>
       ${rail("Бестселери", D.bestsellers, "#best")}
       ${gloss().outerHTML}`;
 
