@@ -1591,8 +1591,8 @@ const growInto = (o) => {
   $("#newsForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const input = $("#email"), msg = $("#newsMsg");
-    if (!input.checkValidity() || !input.value) { msg.textContent = "Перевір, будь ласка, email."; input.focus(); return; }
-    msg.textContent = "Дякуємо! Промокод на –10% чекає у твоїй пошті ✩";
+    if (!input.checkValidity() || !input.value) { msg.textContent = "Перевір, будь ласка, email"; input.focus(); return; }
+    msg.textContent = "Дякуємо! Промокод HELLO-10 дає знижку ( 10% ) на перше замовлення ✩";
     e.target.reset();
   });
 

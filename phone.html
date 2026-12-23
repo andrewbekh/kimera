@@ -2,13 +2,14 @@
 <html lang="uk">
 <head>
 <style>html { scrollbar-width: none; } * { scrollbar-width: none; } body { -webkit-user-select: none; user-select: none; } input, textarea { -webkit-user-select: text; user-select: text; }</style>
-<script src="js/finger.js?v=1797964119"></script>
+<script src="js/finger.js?v=1798023461"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#eef1ed">
-<style>html, body { background: #eef1ed; } /* page colour from the very first paint, before any CSS file arrives (no white flash) */</style>
+<style>html, body { background: #eef1ed; } /* page colour from the very first paint, before any CSS file arrives (user: no white flash) */</style>
 <title>Kimera: магазин брендової косметики</title>
+<meta name="claude:search" content="Kimera beauty shop, full clickable storefront: home page, catalogue with filters, product pages, cart, checkout, account, loyalty coins, brands, journal, care quiz and info pages. In Ukrainian, phone first.">
 <meta name="description" content="Kimera, простір краси на Паньківській і магазин брендової косметики: догляд за обличчям, волоссям і тілом, парфумерія, аксесуари та прикраси">
 <script>
 /* Intro state before the first paint: the page opens on the empty background, always from the top
@@ -16,7 +17,7 @@
 (function () {
   var d = document.documentElement;
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
-  // instant, never the smooth page scroll: no visible ride to the top; also on leaving and on return from cache
+  // instant, never the smooth page scroll: no visible ride to the top (user); also on leaving and on return from cache
   var top0 = function () { if (location.hash) return; var b = d.style.scrollBehavior; d.style.scrollBehavior = "auto"; try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); } d.style.scrollBehavior = b; };
   top0(); addEventListener("DOMContentLoaded", top0); addEventListener("load", function () { if (d.classList.contains("is-intro") || d.classList.contains("pre-intro")) top0(); });
   addEventListener("pagehide", top0); addEventListener("beforeunload", top0);
@@ -45,7 +46,18 @@ html.pre-intro body { opacity: 0; }
 <link rel="stylesheet" href="css/phone-promo-flowers.css?v=1797957011">
 <link rel="stylesheet" href="css/phone-search.css?v=1797957011">
 <link rel="stylesheet" href="css/phone-coins.css?v=1797957011">
-<link rel="stylesheet" href="css/phone-app.css?v=1797964119">
+<link rel="stylesheet" href="css/phone-app.css?v=1798023461">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kimera">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="Kimera: магазин брендової косметики">
+<meta property="og:description" content="Догляд за обличчям, волоссям і тілом, парфумерія та прикраси, які радять майстри салону на Паньківській">
+<meta property="og:image" content="https://andrewbekh.github.io/kimera/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 
@@ -88,7 +100,7 @@ html.pre-intro body { opacity: 0; }
       <div class="hmore__menu" role="menu">
         
         <a href="#" role="menuitem"><svg class="mi" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 2.5h13v9H7l-3.5 3v-3h-2z" fill="currentColor"/></svg>Підтримка</a>
-        <a href="#" role="menuitem"><svg class="mi" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="1.5" width="6" height="6" fill="currentColor"/><path d="M2 14.5c0-3.6 2.7-5.5 6-5.5s6 1.9 6 5.5z" fill="currentColor"/></svg>Аккаунт</a>
+        <a href="#" role="menuitem"><svg class="mi" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="1.5" width="6" height="6" fill="currentColor"/><path d="M2 14.5c0-3.6 2.7-5.5 6-5.5s6 1.9 6 5.5z" fill="currentColor"/></svg>Акаунт</a>
       </div>
     </div>
   </div>
@@ -310,10 +322,10 @@ html.pre-intro body { opacity: 0; }
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/data.js?v=1797957011"></script>
-<script src="js/shop-data.js?v=1797964119"></script>
-<script src="js/legal.js?v=1797964119"></script>
+<script src="js/shop-data.js?v=1798023461"></script>
+<script src="js/legal.js?v=1798023461"></script>
 <script src="js/main.js?v=1797957011"></script>
-<script src="js/app.js?v=1797964119"></script>
+<script src="js/app.js?v=1798023461"></script>
 <script src="js/promo-flowers.js?v=1797957011"></script>
 <script src="js/search.js?v=1797957011"></script>
 <script src="js/coins.js?v=1797957011"></script>
