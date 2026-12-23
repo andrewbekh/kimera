@@ -141,6 +141,7 @@
     cross.addEventListener("click", (e) => hide(e.detail === 0));
     cross.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch" && window.__iconPlay) window.__iconPlay(cross.firstElementChild, [{ transform: "rotate(0)" }, { transform: "rotate(90deg)" }], { duration: 1100 }); });
     input.addEventListener("input", repaint);
+    sf.addEventListener("click", (e) => { if (e.target === sf && phone.matches) hide(); }); // the dark page behind the field
     words.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.k === "cat") { const c = (D.cats || []).find((x) => norm(x.name) === norm(b.textContent)); hide(); if (c) location.hash = "cat-" + c.slug; return; }
       input.value = b.textContent.replace(/\u00a0/g, " "); repaint(); input.focus({ preventScroll: true }); });
