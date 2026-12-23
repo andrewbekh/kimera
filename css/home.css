@@ -1887,7 +1887,7 @@ body.is-warm .hero { background-color: #f5efed !important; }
    with its black box and its turn into the search field, and the logo in the top bar (js). */
 html.m-still { scroll-behavior: auto; }
 html.m-still *:not(.tabbar, .tabbar *, .sf, .sf__row, .sf__glass, .sf__in, .kic) { transition: none !important; }
-html.m-still *:not(.promo__wash i, .qclock *, .kmoon, .tabbar *) { animation: none !important; }
+html.m-still *:not(.promo__wash i, .qclock *, .kmoon, .tabbar *, .hot *) { animation: none !important; }
 html.m-still *::before, html.m-still *::after, html.m-still *::details-content { transition: none !important; }
 html.m-still *:not(.pcard__media, .story, .kmoon)::before, html.m-still *:not(.pcard__media, .kmoon)::after { animation: none !important; }
 /* the page warms softly by the products: it is a gradient too */
