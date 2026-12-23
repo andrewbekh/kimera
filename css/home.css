@@ -1491,7 +1491,7 @@ html, body { overflow-x: clip; }
 .bundle__name, .bundle__desc { padding-left: 13px; }
 .bundle__items .bundle__line, .bundle__items li.is-on .bundle__line { transform: none !important; padding-left: 13px !important; }
 .bundle__buy .buy__r, .bundle__buy:is(:hover, :focus-visible) .buy__r { transform: none !important; }
-@media (min-width: 768px) { .about__stats { margin-bottom: 24px; } } /* facts -> first paragraph 48 (24 gap + 24), user */
+@media (min-width: 768px) { .about__stats { margin-bottom: 24px; } } /* facts -> first paragraph 48 (24 gap + 24) */
 
 /* About: facts -> paragraph 72, paragraph indent 72 */
 @media (min-width: 768px) { .about__stats { margin-bottom: 48px !important; } .about__text { text-indent: 72px !important; } }
