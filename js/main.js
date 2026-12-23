@@ -629,6 +629,8 @@ const growInto = (o) => {
   startVid(cur); restart();
   slideEls.forEach((el, k) => { const v = el.querySelector("video"); if (v) v.addEventListener("loadeddata", () => { if (k === cur && v.paused && v.classList.contains("is-ready")) { startVid(k); restart(); } }); });
 
+  window.__hot = '<svg class="hot" viewBox="0 0 16 16" aria-hidden="true"><g class="hot__o"><path d="M7 0C7.500 3.500 12.500 5.500 12.500 10.500 12.500 14 10 16 7 16 4 16 1.500 14 1.500 10.500 1.500 8 3 6.800 3.500 4.500L5.400 6.600C6.700 5 7.300 3 7 0Z"/></g><path class="hot__i" d="M7.200 8.200C7.600 10 9.700 10.700 9.700 12.800 9.700 14.200 8.500 15 7 15 5.500 15 4.300 14.200 4.300 12.800 4.300 11.200 6.700 10.500 7.200 8.200Z"/><path class="hot__s" d="M14.200-.500 14.900 1.800 17.200 2.500 14.900 3.200 14.200 5.500 13.500 3.200 11.200 2.500 13.500 1.800Z"/></svg>'; // the burning flame: search on phones, the sale tile, the phone menu
+
   // ---------- Living unicode ornaments (₊✩‧₊˚౨ৎ˚ ♡ 彡) ----------
   // Every ornament glyph gets its own little move (stars turn, pluses and dots blink, the heart beats,
   // the bow wiggles), each on its own uneven loop, so most of the time everything is still and now and

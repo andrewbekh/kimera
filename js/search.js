@@ -39,12 +39,17 @@
     const sf = el("div", "sf");
     sf.innerHTML = `<form class="sf__row" role="search">
       <svg class="sf__glass" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor"/><path d="m9.75 9.75 4.25 4.25" stroke="currentColor"/></svg>
-      <div class="sf__in"><input type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="spList" aria-autocomplete="list" aria-label="Пошук: бренд, засіб або категорія"></div>
+      <div class="sf__in"><div class="sf__tags"></div><input type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="spList" aria-autocomplete="list" aria-label="Пошук: бренд, засіб або категорія"></div>
       <button type="button" class="sf__x" aria-label="Закрити пошук"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor"/></svg></button>
     </form>
     <div class="sp"><div class="sp__p"><div class="sp__s"><div><p class="sp__h"></p><div class="sp__w"></div></div><div><p class="sp__h" aria-live="polite"></p><p class="sp__0" hidden></p><div class="sp__g" id="spList" role="listbox" aria-label="Товари"></div></div></div></div></div>`;
     const $ = (s) => sf.querySelector(s);
-    const input = $("input"), cross = $(".sf__x"), sp = $(".sp"), panel = $(".sp__p"), scroll = $(".sp__s"), words = $(".sp__w"), grid = $(".sp__g"), none = $(".sp__0");
+    const input = $("input"), cross = $(".sf__x"), sp = $(".sp"), panel = $(".sp__p"), scroll = $(".sp__s"), words = $(".sp__w"), grid = $(".sp__g"), none = $(".sp__0"), tagBox = $(".sf__tags");
+    // phones: a tapped word becomes a tag in the field, with a cross; brands add up, a brand and a kind of goods narrow each other
+    let tags = []; const BRAND = /^(Kerastase|Olaplex)$/;
+    const tagged = (list, t = tags) => [true, false].reduce((l, k) => { const g = t.filter((x) => BRAND.test(x) === k); return g.length ? l.filter((x) => g.some((w) => match([x], norm(w.replace(/\u00a0/g, " "))).length)) : l; }, list);
+    const paintTags = () => { tagBox.replaceChildren(...tags.map((t) => { const b = el("button", "", t); b.type = "button"; b.dataset.t = t; b.setAttribute("aria-label", "Прибрати " + t); b.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor"/></svg>'); return b; })); sf.classList.toggle("has-tags", !!tags.length); tagBox.scrollLeft = 9999; sf.style.setProperty("--tg", tags.length ? tagBox.offsetWidth + 12 + "px" : "0px"); };
+    const setTags = (t) => { tags = t; paintTags(); };
     const [leftH, rightH] = sf.querySelectorAll(".sp__h"), leftBox = words.parentElement;
     const phone = matchMedia("(max-width: 767px)"), MQ = matchMedia("(prefers-reduced-motion: reduce)"), calm = { get matches() { return MQ.matches || document.documentElement.classList.contains("m-still"); } };
 
@@ -74,7 +79,7 @@
         bottom = h.top + 32;
         input.placeholder = s.width < 230 ? "Бренд або\u00a0засіб" : "Бренд, засіб або\u00a0категорія";
       }
-      if (phone.matches) input.placeholder = "Бренд, засіб або\u00a0категорія";
+      if (phone.matches) input.placeholder = tags.length ? "Уточни" : "Бренд, засіб або\u00a0категорія";
       const lw = W > 1000 ? 240 : 200;
       side = W >= 560; const room = W - 24 - (side ? lw + 12 : 0);
       cols = Math.max(1, Math.min(3, Math.floor((room + 2) / 262)));
@@ -84,22 +89,22 @@
 
     // ---------- Content ----------
     // phones: a small flame after "Популярне зараз", it burns all the time and throws a spark
-    const HOT = '<svg class="hot" viewBox="0 0 16 16" aria-hidden="true"><g class="hot__o"><path d="M7 0C7.500 3.500 12.500 5.500 12.500 10.500 12.500 14 10 16 7 16 4 16 1.500 14 1.500 10.500 1.500 8 3 6.800 3.500 4.500L5.400 6.600C6.700 5 7.300 3 7 0Z"/></g><path class="hot__i" d="M7.200 8.200C7.600 10 9.700 10.700 9.700 12.800 9.700 14.200 8.500 15 7 15 5.500 15 4.300 14.200 4.300 12.800 4.300 11.200 6.700 10.500 7.200 8.200Z"/><path class="hot__s" d="M14.200-.500 14.900 1.800 17.200 2.500 14.900 3.200 14.200 5.500 13.500 3.200 11.200 2.500 13.500 1.800Z"/></svg>';
+    const HOT = window.__hot;
     const setCur = (i, byKey) => { if (cur === i) return; if (shown[cur]) { shown[cur].classList.remove("is-cur"); shown[cur].setAttribute("aria-selected", "false"); }
       cur = i; const a = shown[i]; if (a) { a.classList.add("is-cur"); a.setAttribute("aria-selected", "true"); input.setAttribute("aria-activedescendant", a.id); if (byKey) a.scrollIntoView({ block: "nearest", behavior: "instant" }); }
       else input.removeAttribute("aria-activedescendant"); };
     let sig = "";
     const paint = () => {
-      const q = norm(input.value), found = q ? match(goods, q) : goods, fc = q ? match(cats, q) : [];
-      const list = found.slice(0, phone.matches ? (q ? 40 : 16) : cols > 1 ? 6 : 4).map((g) => g.p);
-      const w = q && fc.length ? fc.map((g) => g.c.name) : WORDS, empty = !list.length;
+      const q = norm(input.value), on = tags.length, pool = on ? tagged(goods) : goods, found = q ? match(pool, q) : pool, fc = q ? match(cats, q) : [];
+      const list = found.slice(0, phone.matches ? (q || on ? 40 : 16) : cols > 1 ? 6 : 4).map((g) => g.p);
+      const w = q && fc.length ? fc.map((g) => g.c.name) : on ? WORDS.filter((x) => !tags.includes(x) && tagged(goods, [...tags, x]).length) : WORDS, empty = !list.length;
       setCur(-1);
       leftH.textContent = q && fc.length ? "Категорії" : "Часто шукають";
       const s2 = w.join("|"); if (s2 !== sig) { sig = s2; words.replaceChildren(...w.map((x) => { const b = el("button", "", x); b.type = "button"; b.dataset.k = q && fc.length ? "cat" : "word"; return b; })); }
       rightH.hidden = empty; none.hidden = !empty; grid.hidden = empty;
-      rightH.textContent = q ? `Товари (\u00a0${found.length}\u00a0)` : "Популярне зараз"; if (!q) rightH.insertAdjacentHTML("beforeend", HOT);
-      if (empty) none.textContent = fc.length ? "Відкрий категорію, щоб\u00a0побачити товари" : `Нічого не\u00a0знайшли за\u00a0запитом «${input.value.trim()}», спробуй назву бренду або\u00a0категорію`;
-      leftBox.hidden = !!q && !fc.length && !empty && !side; // phone: results come first, nothing above them
+      rightH.textContent = q || on ? `Товари (\u00a0${found.length}\u00a0)` : "Популярне зараз"; if (!q && !on) rightH.insertAdjacentHTML("beforeend", HOT);
+      if (empty) none.textContent = on && !q.length ? "Нічого не\u00a0знайшли" : fc.length ? "Відкрий категорію, щоб\u00a0побачити товари" : `Нічого не\u00a0знайшли за\u00a0запитом «${input.value.trim()}», спробуй назву бренду або\u00a0категорію`;
+      leftBox.hidden = !w.length || !!q && !fc.length && !empty && !side; // phone: results come first, nothing above them
       const rows = Math.ceil(list.length / cols) || 1;
       grid.style.setProperty("--sp-cols", cols); grid.style.setProperty("--sp-rows", rows);
       shown = list.map((p, i) => { const a = itemOf(p); a.style.setProperty("--sp-k", i % rows); a.classList.remove("is-cur"); a.setAttribute("aria-selected", "false"); return a; });
@@ -124,7 +129,7 @@
     const show = (from) => {
       if (H.classList.contains("is-intro") || H.classList.contains("pre-intro")) return;
       if (open) { input.focus({ preventScroll: true }); return; }
-      clearTimeout(liveT); back = from || seg; input.value = ""; sf.classList.remove("is-set"); build(); scroll.scrollTop = 0;
+      clearTimeout(liveT); back = from || seg; input.value = ""; setTags([]); sf.classList.remove("is-set"); build(); scroll.scrollTop = 0;
       sf.classList.add("is-live"); panel.getBoundingClientRect(); // the start position is on record before the move
       open = true; sf.classList.add("is-open"); seg.classList.add("is-on"); input.setAttribute("aria-expanded", "true");
       input.focus({ preventScroll: true }); // inside the click itself, so phones bring up the keyboard
@@ -136,7 +141,7 @@
       if (toButton && back && back.focus) { const b = back; b.classList.add("is-back"); b.focus({ preventScroll: true });
         const off = () => { b.classList.remove("is-back"); b.removeEventListener("blur", off); b.removeEventListener("keydown", off); }; b.addEventListener("blur", off); setTimeout(() => b.addEventListener("keydown", off)); }
        else if (sf.contains(document.activeElement)) document.activeElement.blur();
-      liveT = setTimeout(() => { sf.classList.remove("is-live"); input.value = ""; }, 320);
+      liveT = setTimeout(() => { sf.classList.remove("is-live"); input.value = ""; setTags([]); }, 320);
     };
 
     // ---------- Events ----------
@@ -148,17 +153,20 @@
     sf.addEventListener("click", (e) => { if (e.target === sf && phone.matches) hide(); }); // the dark page behind the field
     words.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.k === "cat") { const c = (D.cats || []).find((x) => norm(x.name) === norm(b.textContent)); hide(); if (c) location.hash = "cat-" + c.slug; return; }
+      if (phone.matches) { input.value = ""; setTags([...tags, b.textContent]); place(); repaint(); return; }
       input.value = b.textContent.replace(/\u00a0/g, " "); repaint(); input.focus({ preventScroll: true }); });
+    tagBox.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; setTags(tags.filter((t) => t !== b.dataset.t)); place(); repaint(); });
     grid.addEventListener("click", (e) => { const a = e.target.closest(".sp__i"); if (!a) return; e.preventDefault(); const h = a.getAttribute("href"); hide(); if (h.length > 1) location.hash = h.slice(1); });
     grid.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") setCur(shown.indexOf(e.target.closest(".sp__i"))); });
     grid.addEventListener("pointerleave", () => setCur(-1));
     sf.addEventListener("keydown", (e) => {
       if (e.isComposing) return;
+      if (e.key === "Backspace" && e.target === input && !input.value && tags.length) { setTags(tags.slice(0, -1)); place(); repaint(); return; }
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); hide(true); }
       else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && shown.length) { e.preventDefault(); const n = shown.length, d = e.key === "ArrowDown" ? 1 : -1;
         if (document.activeElement !== input) input.focus({ preventScroll: true });
         setCur(cur < 0 ? (d > 0 ? 0 : n - 1) : (cur + d + n) % n, true); }
-      else if (e.key === "Enter" && e.target === input) { e.preventDefault(); const a = shown[cur] || (input.value.trim() && shown[0]); if (a) a.click(); }
+      else if (e.key === "Enter" && e.target === input) { e.preventDefault(); const a = shown[cur] || ((input.value.trim() || tags.length) && shown[0]); if (a) a.click(); }
     });
     sf.addEventListener("focusout", (e) => { if (e.relatedTarget && !sf.contains(e.relatedTarget)) hide(); });
     document.addEventListener("pointerdown", (e) => { if (open && !sf.contains(e.target) && !(e.target.closest && e.target.closest("[data-search]"))) hide(); }, true);

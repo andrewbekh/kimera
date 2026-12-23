@@ -104,3 +104,11 @@
 @keyframes hotI { 0%, 100% { transform: none; } 22% { transform: skewX(-9deg) scaleY(1.14); } 48% { transform: skewX(8deg) scaleY(.8); } 74% { transform: skewX(-5deg) scaleY(1.08); } }
 @keyframes hotS { 0%, 100% { transform: scale(0) rotate(-45deg); } 45%, 60% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hot * { animation: none !important; } }
+
+/* tags in the field (phones) */
+.sf__tags { display: none; }
+@media (max-width: 767px) {
+  .has-tags .sf__tags { display: flex; gap: 2px; position: absolute; z-index: 1; left: 35px; top: 2px; max-width: calc(100% - 35px - 84px); overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; } .sf__tags::-webkit-scrollbar { display: none; }
+  .sf__tags button { flex: none; display: flex; align-items: center; gap: 5px; height: 44px; padding: 0 8px 2px 12px; border: 0; border-radius: 0; background: #000; color: #fff; font-size: 14px; white-space: nowrap; } .sf__tags svg { width: 16px; height: 16px; translate: 0 1px; }
+  .has-tags .sf__in input { left: calc(35px + var(--tg)); width: calc((100% - 35px - var(--tg)) / .875); }
+}

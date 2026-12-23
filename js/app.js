@@ -152,7 +152,7 @@
       return rows.length < 2 && g !== "is" ? "" : `<fieldset class="kfs"><legend>${name}</legend>${rows.map(([v, t, n]) => { const on = c.f[g]?.includes(v); return `<label class="kck${!n && !on ? " is-0" : ""}"><input type="checkbox" data-g="${g}" value="${esc(v)}"${on ? " checked" : ""}${!n && !on ? " disabled" : ""}><i>${I.ok}</i><span>${esc(t)}</span><em>${n}</em></label>`; }).join("")}</fieldset>`; }).join("");
     const foot = () => { const n = shown(c).length; return `<button type="button" class="kbar kbar--w" data-act="clear">Скинути</button><button type="button" class="kbar" data-act="close"><span>Показати ${goodsN(n)}</span></button>`; };
     openSheet({ title: "Фільтри", html: body(), foot: foot(), ready: (p) => p.addEventListener("change", (e) => { const i = e.target, g = i.dataset.g; if (!g) return; const a = (c.f[g] ||= []); i.checked ? a.push(i.value) : a.splice(a.indexOf(i.value), 1); const b = $(".ks__b", p), y = b.scrollTop, v = i.value; b.innerHTML = body(); b.scrollTop = y; $(".ks__f", p).innerHTML = foot(); $$("input", b).find((q) => q.dataset.g === g && q.value === v)?.focus({ preventScroll: true }); paintList(); }) }); };
-  const sortSheet = () => phone.matches ? mSort() : openSheet({ title: "Сортування", cls: "ks--s", html: SORT.map((s) => radio("sort", s[0], cur.sort === s[0], s[1])).join(""), ready: (p) => p.addEventListener("change", (e) => { cur.sort = e.target.value; paintList(1); setTimeout(closeSheet, 180); }) });
+  const sortSheet = () => phone.matches ? mFilters() : openSheet({ title: "Сортування", cls: "ks--s", html: SORT.map((s) => radio("sort", s[0], cur.sort === s[0], s[1])).join(""), ready: (p) => p.addEventListener("change", (e) => { cur.sort = e.target.value; paintList(1); setTimeout(closeSheet, 180); }) });
   const chips = (a, on) => `<nav class="kchips" aria-label="Розділи">${a.map(([t, h, n]) => `<a href="${h}"${h === on ? ' class="is-on" aria-current="page"' : ""}>${t}${n != null ? ` (${n})` : ""}</a>`).join("")}</nav>`;
   const SPECIAL = {
     new: ["Новинки", (p) => p.isNew, "Щойно приїхало"], sale: ["Акції", (p) => p.old, "Усе, що зараз дешевше"], best: ["Бестселери", (p) => p.best, "Те, що купують найчастіше"],
@@ -493,7 +493,7 @@
     if (r.startsWith("problem-")) { const a = D.problems.filter((x) => D.goods.some((p) => p.problems?.includes(x[0]))), q = after(a, a.findIndex((x) => "problem-" + x[0] === r)), g = D.goods.filter((p) => p.problems?.includes(q[0])); return ["#problem-" + q[0], q[1], g.length, g[0]]; }
     if (r.startsWith("brand-")) { const a = D.brands.filter((b) => D.goods.some((p) => p.brand === b.name)), q = after(a, a.findIndex((b) => "brand-" + b.slug === r)); return ["#brand-" + q.slug, q.name, D.goods.filter((p) => p.brand === q.name).length, null, q.bg]; }
     return null; };
-  const nextTile = (c, wide) => { const n = nextOf(c); if (!n) return null; const a = document.createElement("a"); a.className = "knx" + (wide ? " knx--w" : ""); a.href = n[0]; a.innerHTML = `<span class="knx__m${n[4] ? " is-cover" : ""}"><img src="${n[4] || smallPic(n[3])}" alt="" loading="lazy"></span><span class="knx__t"><i>Далі</i><b>${n[1]} (${n[2]})</b>${ic('<path d="M1.5 6H8V2.5L14.5 8 8 13.5V10H1.5Z" fill="currentColor"/>')}</span>`; return a; };
+  const nextTile = (c, wide) => { const n = nextOf(c); if (!n) return null; const a = document.createElement("a"); a.className = "knx" + (wide ? " knx--w" : ""); a.href = n[0]; a.innerHTML = `<span class="knx__m${n[4] ? " is-cover" : ""}"><img src="${n[4] || smallPic(n[3])}" alt="" loading="lazy"></span><span class="knx__t"><i>Далі</i><b>${n[1]} (${n[2]})</b>${I.next}</span>`; return a; };
 
   // ---------- The list ----------
   const mListing = (route, title, goods, o) => { cur.o = o; const few = goods.length < 5, seen = st.seen.map((id) => byId.get(id)).filter((p) => p && !goods.includes(p)).slice(0, 8);
@@ -534,10 +534,10 @@
   const cutDock = () => { clearTimeout(dockT); if (dock) dock.remove(); dock = null; B.classList.remove("has-dock"); };
   const makeDock = () => { cutDock(); if (!cur || cur.route !== route || !$("#kres")) return; const o = cur.o, subs = o.nav0 && o.nav0.length > 1 ? o.nav0 : null; if (!subs && cur.goods.length < 5) return;
     dock = document.createElement("div"); dock.className = "kdk" + (subs ? " has-pic" : ""); dock.setAttribute("role", "group"); dock.setAttribute("aria-label", "Підрозділи й фільтри");
-    dock.innerHTML = `<button type="button" class="kdk__f" data-act="filters" aria-label="Фільтри">${I.filter}<b></b></button><button type="button" class="kdk__f kdk__o" data-act="sort">${I.sort}<span></span></button><div class="kdk__s">${subs ? subs.map(([k, t]) => chip("sub", k, SUB[k] || t, 0, smallPic(o.all.find((p) => p.sub === k)), 0)).join("") : ""}</div>`;
+    dock.innerHTML = `<button type="button" class="kdk__f" data-act="filters">${I.filter}<span><b></b><b></b></span></button><div class="kdk__s">${subs ? subs.map(([k, t]) => chip("sub", k, SUB[k] || t, 0, smallPic(o.all.find((p) => p.sub === k)), 0)).join("") : ""}</div>`;
     B.append(dock); B.classList.add("has-dock"); paintDock(); fold(scrollY > 40); if (subs) dockT = setTimeout(() => fold(true), 3200); };
   function paintDock() { if (!dock) return; const s = $(".kdk__s", dock), c = cur, own = c.o.nav0 && c.o.nav0.length > 1, n = nF(c) - (own ? (c.f.sub || []).length : 0), x = s.scrollLeft;
-    $(".kdk__f b", dock).textContent = n ? br(n) : ""; $(".kdk__f", dock).classList.toggle("is-on", !!n); { const o = $(".kdk__o", dock), t = ORD[c.sort][0]; $("span", o).textContent = t; o.setAttribute("aria-label", "Порядок товарів: " + t); o.classList.toggle("is-on", c.sort !== "pop"); }
+    { const b = $(".kdk__f", dock), l = $$("b", b), own1 = c.sort !== "pop"; l[0].textContent = n ? `Фільтр ${br(n)}` : own1 ? "Фільтр" : "Фільтр і"; l[1].textContent = own1 ? ORD[c.sort][0] : "Сортування"; if (!n && !own1) l[1].textContent = "сортування"; b.classList.toggle("is-on", !!n || own1); } // two lines: what is on, and the order
     if (!own) { s.innerHTML = quick(c).map(([g, v, t]) => chip(g, v, t, c.f[g]?.includes(v))).join(""); s.scrollLeft = x; return; }
     const get = GROUPS.find((g) => g[0] === "sub")[2]; $$('[data-qf^="sub|"]', s).forEach((b) => { const v = b.dataset.qf.slice(4); b.setAttribute("aria-pressed", !!c.f.sub?.includes(v)); $("em", b).textContent = br(c.goods.filter((p) => pass(p, c.f, "sub") && get(p).includes(v)).length); });
     $$('[data-qf]:not([data-qf^="sub|"])', s).forEach((b) => b.remove()); s.insertAdjacentHTML("afterbegin", Object.entries(c.f).filter(([g]) => g !== "sub").flatMap(([g, l]) => l.map((v) => chip(g, v, lbl(g, v), 1))).join("")); if (n > (dock.__n || 0)) s.scrollLeft = 0; dock.__n = n; if (n) fold(true); }
@@ -549,13 +549,14 @@
     const rows = (g) => { const a = (g === "brand" ? [...new Set(c.goods.map((p) => p.brand))].sort().map((x) => [x, x]) : OPT[g]).filter(([v]) => num(g, v) && num(g, v) < c.goods.length); return g === "need" ? [...a].sort((x, y) => num(g, y[0]) - num(g, x[0])) : a; };
     const groups = order.map((g) => [g, rows(g)]).filter((x) => x[1].length), all = groups.reduce((n, x) => n + x[1].length, 0) < 9; // a handful of options needs no folding
     const html = groups.map(([g, a], i) => { const t = GROUPS.find((x) => x[0] === g)[1]; return `<details class="kfo" data-fo="${g}"${all || !i ? " open" : ""}><summary><span>${t}</span><b></b>${I.down}</summary><div class="kfg" role="group" aria-label="${t}">${a.map(([v, t]) => `<label><input type="checkbox" data-g="${g}" value="${esc(v)}"${c.f[g]?.includes(v) ? " checked" : ""}><span>${esc(SHORT[v] || t)} <em></em></span></label>`).join("")}</div></details>`; }).join("");
-    openSheet({ title: "Фільтри", cls: "ks--f", html, foot: '<button type="button" class="kbar kbar--w" data-act="clear"><span>Скинути</span></button><button type="button" class="kbar" data-act="close"><span id="fS"></span></button>', ready: (p) => { let was = -1; const ds = $$(".kfo", p), body = $(".ks__b", p);
+    openSheet({ title: "Фільтр і сортування", cls: "ks--f", html: orderBox(c) + html, foot: '<button type="button" class="kbar kbar--w" data-act="clear"><span>Скинути</span></button><button type="button" class="kbar" data-act="close"><span id="fS"></span></button>', ready: (p) => { let was = -1; const ds = $$(".kfo", p), body = $(".ks__b", p);
       if (!all) { // the sheet is as tall as its tallest state, so it never jumps under the finger
         const h = ds.map((d) => { ds.forEach((x) => { x.open = x === d; }); return body.scrollHeight; }); ds.forEach((x, i) => { x.open = !i; }); body.style.height = Math.max(...h) + "px";
         p.addEventListener("click", (e) => { const s = e.target.closest("summary"); if (!s) return; e.preventDefault(); const d = s.parentNode, on = !d.open; ds.forEach((x) => { x.open = x === d && on; }); if (on) d.scrollIntoView({ block: "nearest" }); }); }
       const sync = () => { $$("[data-g]", p).forEach((i) => { const g = i.dataset.g, on = !!c.f[g]?.includes(i.value), n = c.goods.filter((x) => pass(x, c.f, g) && get(g)(x).includes(i.value)).length; i.checked = on; i.disabled = !n && !on; $("em", i.parentNode).textContent = br(n); });
         ds.forEach((d) => { $("summary b", d).textContent = (c.f[d.dataset.fo] || []).map((v) => SHORT[v] || lbl(d.dataset.fo, v)).join(", "); });
-        const n = shown(c).length, s = $("#fS", p); s.textContent = n ? `Показати ${goodsN(n)}` : "Нічого не знайшли"; if (was >= 0 && was !== n) roll(s, n > was); was = n; $(".kbar--w", p).disabled = !nF(c); };
+        const n = shown(c).length, s = $("#fS", p); s.textContent = n ? `Показати ${goodsN(n)}` : "Нічого не знайшли"; if (was >= 0 && was !== n) roll(s, n > was); was = n; $(".kbar--w", p).disabled = !nF(c) && c.sort === "pop"; $$("[data-o]", p).forEach((x) => x.setAttribute("aria-checked", x.dataset.o === c.sort)); };
+      p.addEventListener("click", (e) => { const b = e.target.closest("[data-o]"); if (b) { c.sort = b.dataset.o; sync(); paintList(); } else if (e.target.closest('[data-act="clear"]')) c.sort = "pop"; });
       p.__sync = sync; sync(); p.addEventListener("change", (e) => { const i = e.target, g = i.dataset.g; if (!g) return; const a = (c.f[g] ||= []); i.checked ? a.push(i.value) : a.splice(a.indexOf(i.value), 1); sync(); paintList(); }); } }); };
 
   // ---------- Product page ----------
@@ -564,20 +565,21 @@
   const gal = (p, imgs) => { const n = imgs.length, cover = (i) => i || p.cover || p.jewel;
     if (n < 2) return `<div class="kg__t kg__one"><div class="kg__s${cover(0) ? " is-cover" : ""}"><img src="${esc(imgs[0])}" alt="${esc(p.name)}"></div></div>`;
     const lay = [...imgs, imgs[0], imgs[1 % n]].map((u, i) => { const k = i % n; return `<div class="kg__s kg__l${cover(k) ? " is-cover" : ""}" style="z-index:${i + 1}"><img src="${esc(u)}" alt="${i ? "" : esc(p.name)}"></div>`; }).join("");
-    return `<div class="kg__t kg__pull" tabindex="0" aria-label="Фото товару"><div class="kg__st">${lay}<button type="button" class="kg__nx" aria-label="Наступне фото"></button></div>${Array(n + 1).fill('<i class="kg__w"></i>').join("")}</div>`; };
-  const pull = () => { const g = $(".kg__pull", app); if (!g || g.__on) return; g.__on = 1; const ls = $$(".kg__l", g), n = ls.length - 2, S0 = 80 / 390, nx = $(".kg__nx", app); let run = 0, idle = 0;
+    return `<div class="kg__t kg__pull" tabindex="0" aria-label="Фото товару"><div class="kg__st">${lay}<button type="button" class="kg__nx" aria-label="Наступне фото"></button></div>${Array(n + 1).fill('<i class="kg__w"></i>').join("")}</div><span class="kg__d" aria-hidden="true">${"<i></i>".repeat(n)}</span>`; };
+  const pull = () => { const g = $(".kg__pull", app); if (!g || g.__on) return; g.__on = 1; const ls = $$(".kg__l", g), n = ls.length - 2, ds = $$(".kg__d i", app), S0 = 80 / 390, nx = $(".kg__nx", app); let run = 0, idle = 0;
     const draw = () => { const q = g.scrollLeft / g.clientWidth; ls.forEach((l, i) => { const t = q - (i - 1), away = t <= -1 || t >= 2; l.style.visibility = away ? "hidden" : ""; if (away) return;
       if (t < 0) { const v = Math.max(0, (t + 1 - .25) / .75); l.style.transform = `translateX(${(80 * (1 - v)).toFixed(2)}px) scale(${S0})`; l.style.visibility = v ? "" : "hidden"; }
-      else { const s = S0 + (1 - S0) * t; l.style.transform = t >= 1 ? "none" : `scale(${s.toFixed(4)})`; l.style.outlineWidth = (2 / s).toFixed(2) + "px"; } }); }; // a 2px gap to the photo under it, at any size
+      else { const s = S0 + (1 - S0) * t; l.style.transform = t >= 1 ? "none" : `scale(${s.toFixed(4)})`; } }); const at = Math.round(q) % n; ds.forEach((d, i) => d.classList.toggle("is-on", i === at)); };
     const rest = () => { if (!run && g.scrollLeft >= g.clientWidth * n - 1) { g.scrollLeft = 0; draw(); } }; // the copy of the first photo gives way to the first one
     g.addEventListener("scroll", () => { draw(); clearTimeout(idle); idle = setTimeout(rest, 140); }, { passive: true }); new ResizeObserver(draw).observe(g); draw();
     const go1 = () => { if (run) return; rest(); const x0 = Math.round(g.scrollLeft / g.clientWidth) * g.clientWidth, x1 = x0 + g.clientWidth, t0 = performance.now(), D1 = calm.matches && calmOS.matches ? 1 : 900; run = 1; g.style.scrollSnapType = "none";
       const step = (now) => { const k = Math.min(1, (now - t0) / D1), e = k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2; g.scrollLeft = x0 + (x1 - x0) * e; if (k < 1) return requestAnimationFrame(step); run = 0; g.style.scrollSnapType = ""; rest(); }; requestAnimationFrame(step); };
     nx.addEventListener("click", go1); g.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { e.preventDefault(); go1(); } }); };
   // Three facts as three cards; the flower of the coins card lives in one element that moves from page to page
+  const COIN = '<svg class="kcoin" viewBox="0 0 133 133" fill="none" stroke="#fff" stroke-width="6.6" aria-hidden="true"><path d="M132.026 66.5131C132.026 102.695 102.695 132.026 66.5131 132.026C30.3312 132.026 1 102.695 1 66.5131C1 30.3312 30.3312 1 66.5131 1C102.695 1 132.026 30.3312 132.026 66.5131Z"/><path transform="translate(0.6 24.2)" d="M0.094533 1.43332C10.6847 0.427691 28.5862 0.430967 43.3528 9.89106C64.0615 23.1575 65.5978 43.9841 65.5978 59.8153V93.4628"/><path transform="translate(65.3 24.3)" d="M66.5164 1.43519C55.9262 0.426284 38.0149 0.429559 23.245 9.88965C2.53629 23.156 1 43.9827 1 59.8139"/><path transform="translate(42.7 94)" d="M46.6514 0.707157L23.6792 23.676L0.707056 0.707157"/></svg>';
   let flowerEl = null;
-  const flower = () => { const h = $(".kfc--coin", app); if (!h) return; if (!window.__flower) { addEventListener("load", flower, { once: true }); return; } if (!flowerEl) { flowerEl = document.createElement("span"); flowerEl.className = "kfc__fl"; flowerEl.setAttribute("data-live", ""); flowerEl.dataset.text = "1.2"; h.prepend(flowerEl); window.__flower(flowerEl); } else h.prepend(flowerEl); };
-  const facts = (p, coins) => `<ul class="kfc">${p.soldOut ? "" : `<li class="kfc--ok">${I.check}<span>В наявності</span></li>`}<li class="kfc--coin">${I.coin}<span>Повернемо ${coinsN(coins).replace(/ /g, "\u00a0")}</span></li><li class="kfc--go">${I.truck}<span>${p.price >= S.freeFrom ? "Доставка безкоштовна, крім\u00a0кур’єра" : shipWhen()}</span></li>${p.price >= S.giftFrom ? `<li class="kfc--w">${I.gift}<span>До замовлення додамо подарунок на вибір</span></li>` : ""}</ul>`;
+  const flower = (at) => { const h = at && at.nodeType ? at : $(".kfc--coin", app); if (!h) return; if (!window.__flower) { addEventListener("load", flower, { once: true }); return; } if (!flowerEl) { flowerEl = document.createElement("span"); flowerEl.className = "kfc__fl"; flowerEl.setAttribute("data-live", ""); flowerEl.dataset.text = "1.2"; h.prepend(flowerEl); window.__flower(flowerEl); } else h.prepend(flowerEl); };
+  const facts = (p, coins) => `<ul class="kfc">${p.soldOut ? "" : `<li class="kfc--ok">${I.check}<span>В наявності</span></li>`}<li class="kfc--coin">${COIN}<span>Повернемо ${coinsN(coins).replace(/ /g, "\u00a0")}</span></li><li class="kfc--go">${I.truck}<span>${p.price >= S.freeFrom ? "Доставка безкоштовна, крім\u00a0кур’єра" : shipWhen()}</span></li>${p.price >= S.giftFrom ? `<li class="kfc--w">${I.gift}<span>До замовлення додамо подарунок на вибір</span></li>` : ""}</ul>`;
   // Reviews: quote marks hang in the margin; the second paragraph starts with an indent, as in "Про нас"; the next review looks in from the right
   const mRev = (r) => { const s = r.text.match(/[^.!?]+(?:[.!?]+|$)\s*/g) || [r.text], half = r.text.length / 2; let a = "", i = 0; do a += s[i++]; while (i < s.length - 1 && a.length + s[i].length / 2 < half);
     const ps = [a, s.slice(i).join("")].map((x) => x.trim()).filter(Boolean);
@@ -587,12 +589,13 @@
   // ---------- Empty cart: the quiz film and the bestsellers, two big pictures to tap ----------
   function go2() { const p = byId.get("tan-luxe-the-face") || D.bestsellers[5]; return `<div class="kgo2"><a class="is-v" href="#quiz"><video data-src="assets/quiz.mp4" poster="assets/quiz-poster2.webp" muted loop playsinline preload="none" aria-hidden="true"></video><b>Пройти тест</b><span>${CLOCK}1 хвилина</span></a><a href="#best"><img class="kgo2__i" src="${p.img}" alt=""><b>Бестселери</b><span>${br(D.bestsellers.length)}</span></a></div>`; }
 
-  // ---------- Order: its own button beside the filters, its own short list, one choice ----------
+  // ---------- Order: on top of the filter sheet, always open, one choice; tiles of another kind than the filters ----------
   // Only the orders that change something here; no "by rating" while the reviews are samples.
-  const ORD = { pop: ["Популярні", "Спочатку популярні"], new: ["Новинки", "Спочатку новинки"], low: ["Дешевші", "Спочатку дешевші"], high: ["Дорожчі", "Спочатку дорожчі"], off: ["Знижки", "Спочатку з найбільшою знижкою"], choice: ["Вибір Кімера", "Спочатку вибір Кімера"] };
-  const mSort = () => { const c = cur, has = { new: (p) => p.isNew, off: (p) => disc(p) > 0, choice: (p) => p.choice }, some = (k) => !has[k] || c.goods.some(has[k]) && !c.goods.every(has[k]);
-    openSheet({ title: "Порядок товарів", cls: "ks--s ks--ord", html: `<div class="kor" role="radiogroup" aria-label="Порядок товарів">${Object.keys(ORD).filter((k) => some(k) || c.sort === k).map((k) => `<button type="button" role="radio" aria-checked="${c.sort === k}" data-o="${k}"><span>${ORD[k][1]}</span>${I.ok}</button>`).join("")}</div>`,
-      ready: (p) => p.addEventListener("click", (e) => { const b = e.target.closest("[data-o]"); if (!b) return; c.sort = b.dataset.o; $$("[data-o]", p).forEach((x) => x.setAttribute("aria-checked", x === b)); paintList(1); closeSheet(); }) }); };
+  const ORD = { pop: ["Популярні"], new: ["Новинки"], low: ["Дешевші"], high: ["Дорожчі"], off: ["Знижки"], choice: ["Вибір Кімера"] };
+  const orderBox = (c) => { const has = { new: (p) => p.isNew, off: (p) => disc(p) > 0, choice: (p) => p.choice }, some = (k) => !has[k] || c.goods.some(has[k]) && !c.goods.every(has[k]);
+    return `<div class="kor"><p>${I.sort}<span>Сортування</span></p><div role="radiogroup" aria-label="Сортування">${Object.keys(ORD).filter((k) => some(k) || c.sort === k).map((k) => `<button type="button" role="radio" aria-checked="${c.sort === k}" data-o="${k}">${ORD[k][0].replace(" ", "\u00a0")}</button>`).join("")}</div></div>`; };
+  // the frame around the focused button is for a keyboard: after a tap it never shows
+  document.addEventListener("pointerdown", () => H.classList.add("by-tap"), true); document.addEventListener("keydown", (e) => { if (/^(Tab|Arrow)/.test(e.key)) H.classList.remove("by-tap"); }, true);
 
   // ---------- Catalogue: six equal photos, one tap to a section; sub-sections wait inside it, where they have pictures ----------
   const BIG = { tilo: "assets/journal/journal-6.webp" }; // the home page photo is too small for a phone
@@ -611,23 +614,46 @@
     new: [[{ transform: "scale(1) rotate(0)" }, { transform: "scale(.5) rotate(45deg)" }, { transform: "scale(1) rotate(90deg)" }], 900], choice: [[{ transform: "rotate(0)" }, { transform: "rotate(45deg)" }], 900], brands: [[{ transform: "none" }, { transform: "translateY(-2px)" }, { transform: "none" }], 700], mini: [[{ transform: "scale(1)" }, { transform: "scale(.8)" }, { transform: "scale(1)" }], 700] };
   const tilePlay = (a) => { const k = a && a.getAttribute("href").slice(1), s = a && $("svg", a), m = TPLAY[k]; if (m && window.__iconPlay) window.__iconPlay(k === "gifts" ? $(".lid", s) : k === "new" ? $(".tw", s) : s, m[0], { duration: m[1] }); };
   document.addEventListener("pointerdown", (e) => tilePlay(e.target.closest && e.target.closest(".ktl a")), { passive: true });
-  setInterval(() => { if (document.hidden) return; if (!phone.matches || !window.__iconPlay) return; document.querySelectorAll(".ktl__i--sale, .pbadge__tag").forEach((s) => { const r = s.getBoundingClientRect(); if (r.width && r.bottom < innerHeight && r.top > 0 && r.left > -r.width && r.left < innerWidth) window.__iconPlay(s, TPLAY.sale[0], { duration: TPLAY.sale[1] }); }); }, 4000); // only the sale tag swings by itself, now and then
+  setInterval(() => { if (document.hidden) return; if (!phone.matches || !window.__iconPlay) return; document.querySelectorAll(".kban .ktl__i--sale, .pbadge__tag").forEach((s) => { const r = s.getBoundingClientRect(); if (r.width && r.bottom < innerHeight && r.top > 0 && r.left > -r.width && r.left < innerWidth) window.__iconPlay(s, TPLAY.sale[0], { duration: TPLAY.sale[1] }); }); }, 4000); // only the sale tag swings by itself, now and then
 
   const TOP = () => [["Новинки", "#new"], ["Акції", "#sale"], ["Вибір Кімера", "#choice"], ["Бренди", "#brands"], ["Подарунки", "#gifts"]];
   const NINK = ["suhist", "obiem", "pukhnastist", "kucheri"]; // light photos: a black letter
   const probs = () => D.problems.map(([k, t]) => [k, { poshkodzhennia: "Пошкоджене", chutlyvist: "Чутлива шкіра" }[k] || t, nOf((p) => p.problems?.includes(k))]).filter((x) => x[2]);
   const mCatalog = () => `<h1 class="sr-only">Каталог</h1>
       <div class="kcg">${liveCats.map((c, i) => `<a href="#cat-${c.slug}" class="is-${c.slug}"><img src="${BIG[c.slug] || c.img}" alt=""${i > 3 ? ' loading="lazy"' : ""}><i class="${(INK[c.slug] || "")[0] === "k" ? "is-k" : ""}">${br(inCat(c.slug).length)}</i><b class="${(INK[c.slug] || "")[1] === "k" ? "is-k" : ""}">${c.short}</b></a>`).join("")}</div>
-      <section class="ksec"><div class="ksec__h"><h2>Добірки</h2></div><nav class="ktl" aria-label="Добірки">${[...TOP(), ["Малі формати", "#mini"]].map(([t, h]) => `<a href="${h}">${TILE[h.slice(1)]}<span>${t}</span></a>`).join("")}</nav></section>
-      <section class="ksec"><div class="ksec__h"><h2>З чим допомогти</h2></div><nav class="knd" aria-label="З чим допомогти">${probs().map(([k, t]) => `<a href="#problem-${k}"${NINK.includes(k) ? ' class="is-k"' : ""}><i><img src="assets/needs/${k}.webp" alt="" loading="lazy"></i><em aria-hidden="true">( ${t[0]} )</em><b>${t}</b></a>`).join("")}<a href="#quiz"><i><video data-src="assets/quiz.mp4" poster="assets/quiz-poster2.webp" muted loop playsinline preload="none" aria-hidden="true"></video></i><em aria-hidden="true">( Т )</em><b>Пройти тест ${star()}</b></a></nav></section>
+      <section class="ksec"><div class="ksec__h"><h2>Добірки</h2></div><nav class="ktl" aria-label="Добірки">${[...TOP(), ["Малі формати", "#mini"]].map(([t, h]) => `<a href="${h}"${h === "#sale" ? ' class="kfw"' : ""}>${h === "#sale" ? window.__hot : TILE[h.slice(1)]}<span>${t}</span></a>`).join("")}</nav></section>
+      <section class="ksec"><div class="ksec__h"><h2>З чим допомогти</h2></div><nav class="knd" aria-label="З чим допомогти">${probs().map(([k, t]) => `<a href="#problem-${k}"${NINK.includes(k) ? ' class="is-k"' : ""}><i><img src="assets/needs/${k}.webp" alt="" loading="lazy"></i><em aria-hidden="true">( ${t[0]} )</em><b>${t}</b></a>`).join("")}${quizBan().outerHTML}</nav></section>
       ${rail("Бестселери", D.bestsellers, "#best")}
       ${gloss().outerHTML}`;
 
-  // ---------- Menu: categories first, everything else smaller; all on one screen ----------
+  // ---------- Blurred fireworks in our colours: the sale tile in the catalogue and in the menu ----------
+  // Drawn on a tiny canvas and stretched, so the blur costs nothing. A shot rises, opens into soft petals, melts; about one a second.
+  const FW = ["255,122,60", "255,96,170", "132,92,240", "255,214,64", "72,170,255", "168,220,70"];
+  const fire = (root = document) => $$(".kfw", root).forEach((el) => { if (el.__fw || !phone.matches) return; el.__fw = 1; const c = document.createElement("canvas"), g = c.getContext("2d"), W = c.width = 64, Hh = c.height = Math.max(24, Math.round(64 * el.offsetHeight / (el.offsetWidth || 1)) || 64); c.setAttribute("aria-hidden", "true"); el.prepend(c);
+    const dot = (x, y, r, col, a) => { const k = g.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, `rgba(${col},${a})`); k.addColorStop(1, `rgba(${col},0)`); g.fillStyle = k; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    // the score: where each shot opens, how big, its two colours; the first one is already open when the tile appears
+    const SHOTS = [[.68, .34, 1, 0, 1], [.3, .5, .8, 2, 4], [.8, .62, .75, 3, 0], [.46, .28, 1.05, 1, 3], [.2, .3, .7, 5, 4], [.62, .56, .95, 2, 1]], GAP = 1000, LIFE = 2600, ALL = SHOTS.length * GAP;
+    const draw = (now) => { g.clearRect(0, 0, W, Hh); SHOTS.forEach(([x, y, z, a, b], i) => { let t = (now - i * GAP) % ALL; if (t < 0) t += ALL; if (t > LIFE) return; const X = x * W, Y = y * Hh, R = 26 * z;
+      if (t < 420) { const k = t / 420, e = 1 - (1 - k) ** 2; for (let q = 0; q < 4; q++) dot(X, Hh + 4 - (Hh + 4 - Y) * Math.max(0, e - q * .07), 5 - q, FW[a], .75 - q * .16); return; }
+      const k = (t - 420) / (LIFE - 420), e = 1 - (1 - k) ** 4, f = (1 - k) ** 1.1; dot(X, Y, R * (.5 + e * .8), FW[b], .55 * f);
+      for (let q = 0; q < 11; q++) { const w = q / 11 * 6.283 + i, l = R * e * (q % 2 ? 1 : .66); for (let u = 0; u < 6; u++) dot(X + Math.cos(w) * l * (1 - u * .12), Y + Math.sin(w) * l * (1 - u * .12) + k * k * 9, (5.6 - u * .7) * z, FW[q % 2 ? a : b], (1 - u * .15) * f); } }); };
+    if (calmOS.matches) return draw(1100); let on = 0, last = 0; const t0 = performance.now() - 900;
+    const step = (now) => { if (!on) return; if (!el.isConnected) { on = 0; io.disconnect(); return; } if (now - last > 30) { last = now; draw(now - t0); } requestAnimationFrame(step); };
+    const io = new IntersectionObserver((e) => { const v = e[e.length - 1].isIntersecting; if (v && !on) { on = 1; requestAnimationFrame(step); } else if (!v) on = 0; }); io.observe(el); });
+
+  // ---------- Menu: the whole screen, on our pink, built of blocks ----------
+  // Photos lead to the sections; three living cards are the accents (sale, quiz, coins); then the collections with icons, the quiet
+  // links in small rows, and what is yours stands in the bar at the bottom, under the thumb.
   const mMenu = () => { const at = /^cat-/.test(route || "") ? (D.cats.find((c) => route === "cat-" + c.slug || route.startsWith("cat-" + c.slug + "-")) || {}).slug : "";
-    const col = (l) => `<div>${l.map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}`;
-    openSheet({ title: "Меню", cls: "ks--menu", html: `<nav class="kmn" aria-label="Категорії"><a href="#catalog"><span>Увесь каталог ${br(D.goods.length)}</span></a>${liveCats.map((c) => `<a href="#cat-${c.slug}"${c.slug === at ? ' aria-current="page"' : ""}><span>${c.short} ${br(inCat(c.slug).length)}</span>${c.slug === at ? star() : ""}</a>`).join("")}</nav>
-      <nav class="kmn__s" aria-label="Ще">${col([["Кабінет", "#account"], ["Моє замовлення", "#track"], ["Beauty coins", "#bonuses"], ["Доставка й оплата", "#shipping"], ["Повернення", "#returns"], ["Контакти", "#contacts"]])}<button type="button" data-act="support">Підтримка</button></div>${col([...TOP(), ["Тест", "#quiz"], ["Журнал", "#articles"], ["Про нас", "#about-us"]])}</div></nav>` }); };
+    const line = (h, k, t) => `<a href="${h}">${TILE[k]}<span>${t}</span></a>`;
+    openSheet({ title: "Меню", cls: "ks--menu", html: `
+      <nav class="kmc" aria-label="Каталог">${liveCats.map((c) => `<a href="#cat-${c.slug}"${c.slug === at ? ' aria-current="page"' : ""}><img src="${BIG[c.slug] || c.img}" alt=""><b>${c.short}${c.slug === at ? star() : ""}</b></a>`).join("")}<a class="kmc__all" href="#catalog"><span>Увесь каталог ${br(D.goods.length)}</span>${I.next}</a></nav>
+      <nav class="kmh" aria-label="Варто глянути"><a class="kfw" href="#sale">${window.__hot}<span>Акції</span></a><a class="kmh__q" href="#quiz"><video data-src="assets/quiz.mp4" poster="assets/quiz-poster2.webp" muted loop playsinline preload="none" aria-hidden="true"></video>${CLOCK}<span>Тест на\u00a0догляд</span></a><a class="kfc--coin" href="#bonuses">${COIN}<span>Beauty coins</span></a></nav>
+      <nav class="kml" aria-label="Добірки">${line("#new", "new", "Новинки")}${line("#choice", "choice", "Вибір Кімера")}${line("#brands", "brands", "Бренди")}${line("#gifts", "gifts", "Подарунки")}</nav>
+      <nav class="kmq" aria-label="Допомога і\u00a0про нас"><a href="#shipping">Доставка й\u00a0оплата</a><a href="#returns">Повернення</a><a href="#contacts">Контакти</a><button type="button" data-act="support">Підтримка</button><a href="#articles">Журнал</a><a href="#about-us">Про\u00a0нас</a></nav>`,
+      foot: `<a class="kbar kbar--w" href="#track">${I.truck}<span>Моє замовлення</span></a><a class="kbar" href="#account">${I.user}<span>Кабінет</span></a>`,
+      ready: (p) => { const w = p.parentNode, h = $(".ks__h h2", p); h.innerHTML = `<span class="sr-only">Меню</span>${logo}`; flower($(".kfc--coin", p)); fire(p); live(p);
+        const mo = new MutationObserver(() => { if (w.isConnected) return; mo.disconnect(); flower(); }); mo.observe(B, { childList: true }); } }); }; // the flower goes back to the product page
 
   // ---------- The name of the list in the top bar opens only its neighbours, right under it: where you are and what you can switch to ----------
   let hereBox = null;
@@ -676,7 +702,7 @@
   const hot = "IntersectionObserver" in window ? new IntersectionObserver((es) => { es.forEach((e) => { e.target.__in = e.isIntersecting; }); B.classList.toggle("is-heat", $$("#app .krail").some((x) => x.__in)); }, { rootMargin: "-35% 0px -35% 0px" }) : null;
   const heat = () => { if (!hot) return; hot.disconnect(); B.classList.remove("is-heat"); $$("#app .krail").forEach((x) => hot.observe(x)); };
   const glow = () => $$("#app [data-gl]").forEach((g) => { if (g.__gl) return; g.__gl = 1; window.__glints(g, g.dataset.gl ? SCORE(JSON.parse(g.dataset.gl)) : null); });
-  const mAfter = () => { if (!phone.matches) return; paintBack(); mName(); heat(); glow(); pull(); flower(); syncCards(); makeDock(); };
+  const mAfter = () => { if (!phone.matches) return; paintBack(); mName(); heat(); glow(); pull(); flower(); syncCards(); makeDock(); fire(app); };
   { let y0 = 0, run = 0; addEventListener("scroll", () => { const y = Math.max(0, scrollY), d = y - y0; y0 = y; if (!phone.matches || !route || H.classList.contains("ks-on")) return;
       if (dock && Math.abs(d) < 400) { if (y < 4) { fold(false); dockT = setTimeout(() => fold(true), 3200); } else if (y > 24 && !dock.classList.contains("is-fold")) fold(true); }
       if (Math.abs(d) > 400) return; run = d * run > 0 ? run + d : d; // a jump to a remembered place is not a move of the finger
@@ -737,7 +763,7 @@
   const live = () => { // phones: the card in the middle of the screen plays its colour wave; videos start when seen
     phases.io ||= new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-wave", e.isIntersecting && !matchMedia("(hover: hover)").matches)), { rootMargin: "-42% 0px -42% 0px" });
     $$("#app .pcard").forEach((c) => { if (!c.__io) { c.__io = 1; phases.io.observe(c); } });
-    $$("#app video[data-src]").forEach((v) => { if (v.__io || calmOS.matches) return; v.__io = 1; new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().then(() => v.classList.add("is-on"), () => {}); } else v.pause(); }).observe(v); }); };
+    $$("#app video[data-src], .ks video[data-src]").forEach((v) => { if (v.__io || calmOS.matches) return; v.__io = 1; new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().then(() => v.classList.add("is-on"), () => {}); } else v.pause(); }).observe(v); }); };
   const after = () => {
     B.classList.toggle("is-w", !!$(".kwarm", app) || !!pageP); B.classList.toggle("is-quiz", !!$(".kqz", app)); B.classList.toggle("is-co", /^(checkout|pay-|declined-)/.test(route) && !$(".kempty", app)); clocks(); paintList(); live();
     mAfter(); const on = $(".kchips .is-on", app); if (on) on.parentNode.scrollLeft = on.offsetLeft - 12;

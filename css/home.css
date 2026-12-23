@@ -615,6 +615,7 @@
 .dc--spin { --kind: dc-spin; } .dc--blink { --kind: dc-blink; } .dc--beat { --kind: dc-beat; }
 .dc--wiggle { --kind: dc-wiggle; } .dc--shimmer { --kind: dc-shimmer; }
 .dc--spin, .dc--blink, .dc--beat, .dc--wiggle, .dc--shimmer { animation-name: var(--kind); }
+@media (max-width: 767px) { html .dc.is-live { animation-duration: calc(var(--dur) * .6); } } /* phones: a glance is shorter, so something sparkles more often */
 @keyframes dc-spin { 0% { transform: rotate(0) scale(1); } 6% { transform: rotate(200deg) scale(1.3); } 11%, 100% { transform: rotate(360deg) scale(1); } }
 @keyframes dc-blink { 0%, 100% { opacity: 1; } 3% { opacity: .1; } 6% { opacity: 1; } 9% { opacity: .2; } 12% { opacity: 1; } }
 @keyframes dc-beat { 0%, 14%, 100% { transform: scale(1); } 3% { transform: scale(1.3); } 6% { transform: scale(1); } 9% { transform: scale(1.25); } }
@@ -1887,7 +1888,7 @@ body.is-warm .hero { background-color: #f5efed !important; }
    with its black box and its turn into the search field, and the logo in the top bar (js). */
 html.m-still { scroll-behavior: auto; }
 html.m-still *:not(.tabbar, .tabbar *, .sf, .sf__row, .sf__glass, .sf__in, .kic) { transition: none !important; }
-html.m-still *:not(.promo__wash i, .qclock *, .kmoon, .tabbar *, .hot *) { animation: none !important; }
+html.m-still *:not(.promo__wash i, .qclock *, .kmoon, .tabbar *, .hot *, .dc, .kstar) { animation: none !important; }
 html.m-still *::before, html.m-still *::after, html.m-still *::details-content { transition: none !important; }
 html.m-still *:not(.pcard__media, .story, .kmoon)::before, html.m-still *:not(.pcard__media, .kmoon)::after { animation: none !important; }
 /* the page warms softly by the products: it is a gradient too */
