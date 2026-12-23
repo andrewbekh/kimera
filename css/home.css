@@ -461,7 +461,7 @@
 .hero__cta:hover::before { top: -8px; opacity: 1; }
 
 /* Inputs: same 0.5px optical lift as buttons */
-.newsletter__form input { padding-bottom: 1px; }
+.newsletter__form input { padding-bottom: 1px; background: #fff; }
 
 /* ---------- Desktop: Home (Desktop) 2675:2777 ----------
    Header = one row of white segments split by 1px gaps, sticky at the top.
@@ -1881,3 +1881,33 @@ body.is-warm #bestsellers { --bg-canvas: #f5efed; } /* size pickers and other pa
 /* seamless warming (16:28): the hero paints its own page colour; it warms with the page, same curve and time, so no line shows */
 .hero { transition: background-color 900ms cubic-bezier(.65,0,.35,1); }
 body.is-warm .hero { background-color: #f5efed !important; }
+
+/* ---------- Phones stand still (switch: PHONE_STILL in index.html) ----------
+   Everything happens at once. What still moves: the gradients (product cards, promo strip, story rings), the icons, the tab bar
+   with its black box and its turn into the search field, and the logo in the top bar (js). */
+html.m-still { scroll-behavior: auto; }
+html.m-still *:not(.tabbar, .tabbar *, .sf, .sf__row, .sf__glass, .sf__in, .kic) { transition: none !important; }
+html.m-still *:not(.promo__wash i, .qclock *, .kmoon, .tabbar *) { animation: none !important; }
+html.m-still *::before, html.m-still *::after, html.m-still *::details-content { transition: none !important; }
+html.m-still *:not(.pcard__media, .story, .kmoon)::before, html.m-still *:not(.pcard__media, .kmoon)::after { animation: none !important; }
+/* the page warms softly by the products: it is a gradient too */
+html.m-still body::before { transition: opacity 900ms cubic-bezier(.65,0,.35,1) !important; } html.m-still :is(#bestsellers, #app .krail, .tabbar, .kdk) { transition: --bg-canvas 900ms cubic-bezier(.65,0,.35,1) !important; } html.m-still .hero { transition: background-color 900ms cubic-bezier(.65,0,.35,1) !important; }
+html.m-still .buy.is-pop .buy__ok path { stroke-dashoffset: 0; }
+/* the strip of benefits no longer runs by itself: it is moved with a finger */
+html.m-still .benefits__track { width: 100%; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; } html.m-still .benefits__track > * { flex: none; } html.m-still .benefits__track::-webkit-scrollbar { display: none; }
+
+/* ---------- Phones: whatever you tap is at least 44px tall ---------- */
+@media (max-width: 767px) {
+  .btn.btn--sm, .btn.btn--sm.btn--primary, .btn.btn--sm.btn--fit, .hero .hero__cta { height: 44px !important; min-height: 44px; padding-inline: 12px !important; }
+  .quiz__btn.btn { height: 44px; padding-inline: 0 !important; }
+  .promo__close::after, .header__logo::after, .hmore__btn::after, .sec-head__right .link-u::after, .hero__dots .dot::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+  .header__logo, .hmore__btn, .sec-head__right .link-u, .hero__dots .dot { position: relative; } .hero__dots .dot::before { width: 100%; }
+  .pcard .fav { width: 44px; height: 44px; }
+  .vp, .vp__face, .vp__row { height: 44px; } .vp__list { top: 44px !important; }
+  /* newsletter: both bars are as tall as any other, words 12px from their left edge and in the middle.
+     The field is typed in 16px (iPhones zoom the page in under that) and drawn at 14 */
+  .newsletter__form input { height: calc(44px / .875) !important; width: calc(100% / .875); padding: 0 calc(12px / .875) calc(2.5px / .875) !important; margin: 0 0 calc(44px - 44px / .875); transform: scale(.875); transform-origin: 0 0; }
+  .newsletter__form input::placeholder { font-size: 16px; }
+  .newsletter__form .btn::after { content: none; }
+  .newsletter__form { padding-bottom: 14px !important; }
+}

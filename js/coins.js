@@ -120,7 +120,7 @@ void main(){
   const gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
   let at = null, time = START, last = 0, raf = 0, seen = false;
   const place = new Float32Array(N * 4), shape = new Float32Array(N * 4);
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const MQ = matchMedia("(prefers-reduced-motion: reduce)"), reduce = { get matches() { return MQ.matches || document.documentElement.classList.contains("m-still"); } }; // also still on phones while index.html says so
 
   function program(frag) {
     const prog = gl.createProgram();
@@ -241,7 +241,7 @@ void main(){
   if (document.fonts) document.fonts.ready.then(measure);
   new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; run(); }, { rootMargin: "80px" }).observe(card);
   document.addEventListener("visibilitychange", run);
-  reduce.addEventListener("change", run);
+  MQ.addEventListener("change", run);
 
   /* For checks only: hold a given second, or read the state */
   card.coins = { hold(t) { cancelAnimationFrame(raf); raf = 0; time = t; draw(); return cv.toDataURL("image/png"); }, get running() { return !!raf; }, get time() { return time; } };

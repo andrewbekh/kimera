@@ -26,7 +26,8 @@
     const key = (p) => p.img.split("/").pop().replace(/\.\w+(\?.*)?$/, "");
     const thumb = (p) => (p.img.startsWith("assets/products/") ? "assets/_r/96/" + p.img.slice(7) : p.img.replace("assets/broq/", "assets/broq/sm/"));
     const goods = (D.goods || D.bestsellers).map((p) => ({ p, hay: " " + norm([p.brand, p.name, ALSO[key(p)] || "", ...((D.cats || []).filter((c) => c.slug === p.cat).map((c) => [c.name, (c.subs.find((s) => s[0] === p.sub) || [])[1] || ""].join(" "))), p.scent || "", p.brand === "Keune" ? "кене кьоне" : p.brand === "broq" ? "брок срібло" : ""].join(" ")) }));
-    const cats = D.categories.map((c) => ({ c, hay: " " + norm(c.name) }));
+    const cats = D.categories.filter((c) => { const k = (D.cats || []).find((x) => x.name === c.name); return !k || !D.goods || D.goods.some((p) => p.cat === k.slug); }) // a section without goods is not offered
+      .map((c) => ({ c, hay: " " + norm(c.name) }));
     const SMALL = /^(в|у|з|із|зі|до|від|на|за|для|і|й|та|по|при|під|the|for|and|of)$/;
     // every typed word must begin some word of the product
     const match = (list, q) => { const all = q.split(" "), w = all.length > 1 ? all.filter((x) => !SMALL.test(x)) : all;
@@ -45,13 +46,13 @@
     const $ = (s) => sf.querySelector(s);
     const input = $("input"), cross = $(".sf__x"), sp = $(".sp"), panel = $(".sp__p"), scroll = $(".sp__s"), words = $(".sp__w"), grid = $(".sp__g"), none = $(".sp__0");
     const [leftH, rightH] = sf.querySelectorAll(".sp__h"), leftBox = words.parentElement;
-    const phone = matchMedia("(max-width: 767px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const phone = matchMedia("(max-width: 767px)"), MQ = matchMedia("(prefers-reduced-motion: reduce)"), calm = { get matches() { return MQ.matches || document.documentElement.classList.contains("m-still"); } };
 
     // one node per product, made once: typing only moves nodes, photos never load again or blink
     const node = new Map();
     const itemOf = (p) => { let a = node.get(p); if (a) return a;
       a = el("a", "sp__i"); a.href = p.id ? "#product-" + p.id : "#"; a.id = "sp-" + key(p); a.setAttribute("role", "option");
-      const m = el("span", "sp__m"), im = el("img"); im.alt = ""; im.width = 48; im.height = 64; im.decoding = "sync"; im.src = thumb(p);
+      const m = el("span", "sp__m"), im = el("img"); im.alt = ""; im.width = 48; im.height = 64; im.decoding = "sync"; im.src = phone.matches ? p.img : thumb(p); if (phone.matches) im.loading = "lazy";
       im.onerror = () => { im.onerror = null; im.src = p.img; }; m.append(im);
       const t = el("span", "sp__t"); t.append(el("span", "sp__b", p.brand), el("span", "sp__c", uah(p.price)), el("span", "sp__n", p.name));
       a.append(m, t); node.set(p, a); return a; };
@@ -88,7 +89,7 @@
     let sig = "";
     const paint = () => {
       const q = norm(input.value), found = q ? match(goods, q) : goods, fc = q ? match(cats, q) : [];
-      const list = found.slice(0, cols > 1 ? 6 : 4).map((g) => g.p);
+      const list = found.slice(0, phone.matches ? (q ? 40 : 16) : cols > 1 ? 6 : 4).map((g) => g.p);
       const w = q && fc.length ? fc.map((g) => g.c.name) : WORDS, empty = !list.length;
       setCur(-1);
       leftH.textContent = q && fc.length ? "Категорії" : "Часто шукають";
@@ -100,6 +101,7 @@
       const rows = Math.ceil(list.length / cols) || 1;
       grid.style.setProperty("--sp-cols", cols); grid.style.setProperty("--sp-rows", rows);
       shown = list.map((p, i) => { const a = itemOf(p); a.style.setProperty("--sp-k", i % rows); a.classList.remove("is-cur"); a.setAttribute("aria-selected", "false"); return a; });
+      if (phone.matches) grid.scrollLeft = 0;
       if (shown.length !== grid.children.length || shown.some((a, i) => grid.children[i] !== a)) grid.replaceChildren(...shown);
     };
     // the panel's bottom edge glides to the new height; the content itself does not move
@@ -162,6 +164,7 @@
       if (e.key === "Escape" && open) hide(true);
       else if (e.key === "/" && !open && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); show(); }
     });
+    addEventListener("hashchange", () => { if (open && phone.matches) hide(); }); // "back" on a phone leads to the page, not under an open search
     // the menu changes under an open field: window size, the counter by "Корзина", the phone's keyboard, the promo strip
     const again = () => { if (!open) return; const c = cols, s = side; place(); if (c !== cols || s !== side) { sf.classList.add("is-set"); paint(); } };
     addEventListener("resize", again); if (window.visualViewport) ["resize", "scroll"].forEach((n) => visualViewport.addEventListener(n, again));
@@ -169,7 +172,7 @@
     let sq = 0; addEventListener("scroll", () => { if (open && !sq) sq = requestAnimationFrame(() => { sq = 0; if (open) place(); }); }, { passive: true });
 
     // built and decoded ahead while the page is idle, so the first click is as smooth as the tenth
-    const warm = () => { build(); goods.forEach((g) => { const im = itemOf(g.p).querySelector("img"); if (im.decode) im.decode().catch(() => {}); }); };
+    const warm = () => { build(); if (!phone.matches) goods.forEach((g) => { const im = itemOf(g.p).querySelector("img"); if (im.decode) im.decode().catch(() => {}); }); };
     const idle = () => (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(warm, { timeout: 3000 });
     if (/intro/.test(H.className)) addEventListener("intro:done", () => setTimeout(idle, 300), { once: true }); else idle();
   }

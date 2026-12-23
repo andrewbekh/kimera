@@ -57,7 +57,8 @@ const growInto = (o) => {
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const uah = (n) => n.toLocaleString("uk-UA").replace(/\u202f|\u00a0/g, " ") + " ₴";
   const pad = (n) => `( ${n} )`;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // calmOS: the visitor's own system setting; reduced: that, or phones while the switch in index.html keeps them still
+  const calmOS = matchMedia("(prefers-reduced-motion: reduce)").matches, reduced = calmOS || document.documentElement.classList.contains("m-still");
 
   const KEY = new URLSearchParams(location.search).has("demo") ? "kimera-demo:" : "kimera:"; // show.html has a cart of its own
   const store = {
@@ -127,7 +128,7 @@ const growInto = (o) => {
       ? [{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(.92)" }, { transform: "scale(1)" }]
       : [{ transform: "translateY(0) rotate(0)" }, { transform: "translateY(-3px) rotate(-8deg)" }, { transform: "translateY(0) rotate(4deg)" }, { transform: "none" }],
       { duration: 1300, easing: "cubic-bezier(.45,0,.55,1)" }));
-    (kind === "fav" ? [$("#favCount"), $("#tabFav")] : [$("#cartCount"), $("#tabCart")]).filter(Boolean)
+    if (!document.documentElement.classList.contains("m-still")) (kind === "fav" ? [$("#favCount"), $("#tabFav")] : [$("#cartCount"), $("#tabCart")]).filter(Boolean)
       .forEach((c) => c.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 360, easing: "cubic-bezier(.33,0,.2,1)" }));
   };
   const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -510,7 +511,7 @@ const growInto = (o) => {
   const stopVid = (i) => { const v = slideEls[i] && slideEls[i].querySelector("video"); if (v) setTimeout(() => { if (cur !== i) { v.pause(); v.currentTime = 0; } }, RISE_MS + 50); };
   addEventListener("intro:done", () => { const v = vidOf(cur); if (v) { v.currentTime = 0; v.play().catch(() => {}); restart(); } });
   const restart = () => {
-    clearInterval(timer); clearTimeout(timer); if (reduced) return;
+    clearInterval(timer); clearTimeout(timer); if (calmOS) return;
     const v = vidOf(cur);
     if (v && document.documentElement.classList.contains("is-intro")) return; // waits for intro:done
     if (v) return; // a video slide is watched by the clip itself (vidWatch below): it changes at 00:02, always
@@ -530,7 +531,7 @@ const growInto = (o) => {
   // video slide: the change is tied to the clip's own time (not a timeout counted once): when 2s are left, or at once
   // if that moment was missed (loading, a background tab), and 'ended' as a safety net
   let vidFired = null;
-  const vidCheck = () => { const v = vidOf(cur); if (!v || reduced || document.documentElement.classList.contains("is-intro")) return;
+  const vidCheck = () => { const v = vidOf(cur); if (!v || calmOS || document.documentElement.classList.contains("is-intro")) return;
     if (vidFired === v) return; if (!isFinite(v.duration) || v.paused && !v.ended) return;
     if (v.ended || v.duration - v.currentTime <= VID_LEAD / 1000) { vidFired = v; go(pos + 1, 1); } };
   setInterval(vidCheck, 100);
@@ -1053,7 +1054,7 @@ const growInto = (o) => {
   let bHov = -1;
   $$("#bundle [data-b]").forEach((el) => { el.addEventListener("pointerenter", () => { bHov = el.dataset.b; if (bOpen(bHov)) bset(bHov); }); el.addEventListener("pointerleave", () => { bHov = -1; bset(-1); }); });
   $$("#bundle .bitem__m").forEach((m) => new MutationObserver(() => { if (bHov !== -1 && bOpen(bHov)) bset(bHov); }).observe(m, { attributes: true, attributeFilter: ["class"] }));
-  $$("#bundle video").forEach((v) => { if (reduced || !("IntersectionObserver" in window)) return;
+  $$("#bundle video").forEach((v) => { if (calmOS || !("IntersectionObserver" in window)) return;
     new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { if (!v.getAttribute("src")) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); }), { rootMargin: "200px 0px" }).observe(v); });
 
   // ---------- Collaboration picker ----------
@@ -1448,7 +1449,7 @@ const growInto = (o) => {
   })();
 
   // Quiz banner video: loads only when the banner is near, plays only while on screen; with reduced motion the poster stays
-  { const qv = $(".quiz__media"); if (qv && qv.tagName === "VIDEO" && !reduced && "IntersectionObserver" in window) {
+  { const qv = $(".quiz__media"); if (qv && qv.tagName === "VIDEO" && !calmOS && "IntersectionObserver" in window) {
     new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { qv.src = qv.dataset.src; qv.preload = "auto"; o.disconnect(); } }), { rootMargin: "800px 0px" }).observe(qv);
     new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) qv.play().catch(() => {}); else qv.pause(); }), { threshold: .1 }).observe(qv);
   } }
@@ -1513,7 +1514,7 @@ const growInto = (o) => {
   { const jr = $("#journal");
     if (!reduced && "IntersectionObserver" in window) { jr.classList.add("j-anim"); // (back to the journal's own appearance)
       new IntersectionObserver(([e], o) => { if (e.isIntersecting) { jr.classList.add("is-in"); o.disconnect(); } }, { threshold: .15 }).observe(jr); }
-    $$("video", jr).forEach((v) => { if (reduced || !("IntersectionObserver" in window)) return;
+    $$("video", jr).forEach((v) => { if (calmOS || !("IntersectionObserver" in window)) return;
       new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { if (!v.getAttribute("src")) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); }), { rootMargin: "200px 0px" }).observe(v); });
     $$(".jcard", jr).forEach((c, n) => c.style.setProperty("--jd", Math.min(n, 5) * 110 + "ms")); }
   // Journal: the big card first shows at the size of the others, in one even row; a short pause after the
@@ -1771,7 +1772,7 @@ const growInto = (o) => {
   // fenced between the mid-gaps to its neighbours, so it never touches them. Moving to another letter
   // lets the first ease back to its true shape while the new one eases out, at the same speed.
   // Only active letters are recomputed; the loop sleeps when nothing moves. Off for reduced motion.
-  if (!reduced) {
+  if (!calmOS) {
     const BASE = 78.4645, AMP = 24, EASE_MS = 380; // strength matched to the sketch (Figma 2709-5961)
     const parse = (d) => { // -> [{c:'M'|'L'|'C'|'Z', p:[x,y,...]}] in absolute coords
       const tok = d.match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+\.?)(?:e-?\d+)?/g); const out = [];
@@ -1859,7 +1860,7 @@ const growInto = (o) => {
       if (found) { found.target = 1; if (found.amp === 0) found.ph = [0, 0, 0, 0].map(() => Math.random() * 6.28); }
       hot = found; wake();
     };
-    addEventListener("pointermove", hit, { passive: true });
+    if (!reduced) addEventListener("pointermove", hit, { passive: true });
     addEventListener("intro:done", () => { if (lastEv) hit(lastEv); }); // cursor already on a letter: it starts to live, eased in
     // Liquid drop (the reference video, merged with the breathing above): an invisible drop follows the cursor with a
     // soft lag; near it the letters swell and run together with their neighbours in smooth bridges, small counters
@@ -1908,10 +1909,25 @@ const growInto = (o) => {
         if (!g.on) { if (g.r === 0) { g.x = g.tx; g.y = g.ty; } g.on = true; } g.tr = 26; break; }
       if (gHot && gHot !== found && gHot.goo) { gHot.goo.on = false; gHot.goo.tr = 0; }
       gHot = found; gWake(); };
-    addEventListener("pointermove", gMove, { passive: true });
+    if (!reduced) addEventListener("pointermove", gMove, { passive: true });
     document.addEventListener("pointerleave", () => { if (gHot && gHot.goo) { gHot.goo.on = false; gHot.goo.tr = 0; gHot = null; gWake(); } });
 
     document.addEventListener("pointerleave", () => { if (hot) { hot.target = 0; hot = null; wake(); } });
+
+    // Phones: every 5 seconds the same drop runs through the small logo of the top bar once, from K to a; then the logo rests.
+    // The mask of the drop is taken off between the runs, so the resting letters are drawn as usual.
+    const phoneMQ = matchMedia("(max-width: 767px)"), RUN = 1700;
+    const runLogo = () => {
+      if (!phoneMQ.matches || document.hidden || document.documentElement.classList.contains("ks-on") || document.body.classList.contains("is-named")) return;
+      const svg = [...document.querySelectorAll(".ktop__l svg.logo, .header__logo svg.logo")].find((x) => { const r = x.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; }); if (!svg) return;
+      let n = instances.find((x) => x.svg === svg); if (!n) { const letters = sets.get(document.querySelector("#kimeraLogo")); if (!letters) return; instances.push(n = { svg, letters }); }
+      const g = gooOf(n), vb = svg.viewBox.baseVal, L = n.letters, x0 = L[0].x0 - 14, x1 = L[L.length - 1].x1 + 6, t1 = performance.now(); let on = null;
+      g.base.setAttribute("mask", g.maskOn ||= g.base.getAttribute("mask")); g.x = g.tx = x0; g.y = g.ty = vb.y + vb.height * .5; g.on = true; g.tr = 17; // a smaller drop than under the cursor: the letters here are four times smaller and must stay readable
+      const step = (now) => { const k = Math.min(1, Math.max(0, (now - t1) / RUN)), e = .5 - .5 * Math.cos(Math.PI * k), x = g.tx = x0 + (x1 - x0) * e;
+        const l = k < 1 ? L.find((q) => x >= q.lo && x <= q.hi) || null : null; if (l !== on) { if (on) on.target = 0; if (l) { l.target = .6; if (l.amp === 0) l.ph = [0, 0, 0, 0].map(() => Math.random() * 6.28); } on = l; wake(); }
+        gWake(); if (k < 1) return requestAnimationFrame(step); g.on = false; g.tr = 0; setTimeout(() => { if (!g.on && g.r === 0) g.base.removeAttribute("mask"); }, 1600); };
+      requestAnimationFrame(step); };
+    if (phoneMQ.matches) setTimeout(() => { runLogo(); setInterval(runLogo, 5000); }, 2500);
   }
 
   // Catalog promo uses the bestseller cards above as its grid: the sentence starts where the text of the

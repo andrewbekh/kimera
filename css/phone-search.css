@@ -83,6 +83,13 @@
   .sf__x, .sf.is-open .sf__x { width: 48px; height: 48px; clip-path: none; transition: none; }
   .sp { position: relative; top: 0; width: 100%; overflow: visible; contain: none; clip-path: inset(-100vh 0 0 0); } /* the panel comes out from behind the row */
   .sp__i, .sf.is-open .sp__i { transform: none; transition: none; }
+  /* the closer to the thumb, the more likely: the words (or the found sections) stand right above the field, the goods over them.
+     A reversed column also keeps the panel scrolled to its bottom edge by itself */
+  .sp__s { display: flex; flex-direction: column-reverse; } .sp__s > * { flex: none; } 
+  /* goods: a row of upright cards moved with a finger, the best match first; low enough to stay whole over an open keyboard */
+  .sp__g:not([hidden]) { display: flex; gap: 2px; margin: 0 -12px; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; } .sp__g::-webkit-scrollbar { display: none; }
+  .sf .sp__i { flex: none; width: 124px; display: block; align-self: stretch; z-index: auto; background: none; } .sp__i .sp__m { display: block; width: 100%; height: 138px; overflow: hidden; } .sp__i .sp__m img { width: 100%; height: 100%; object-fit: cover; }
+  .sp__i .sp__t { display: flex; flex-direction: column; gap: 3px; height: 84px; padding: 8px 8px 0 12px; } .sp__i .sp__c { order: 3; margin-top: auto; } .sp__i .sp__n { flex: none; line-height: 1.24; }
   .sp__w { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0 -12px; padding: 0 12px; } .sp__w::-webkit-scrollbar { display: none; } .sp__w button { flex: none; height: 44px; padding: 0 12px 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .sf, .sf * { transition: none !important; } }

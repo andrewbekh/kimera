@@ -105,7 +105,7 @@ void main(){
 
   let at = null, time = START, last = 0, raf = 0, seen = false, W = 0, H = 0, ends = [0, 0], cross = [0, 0, 0];
   const leaf = new Float32Array(N * 4), fan = new Float32Array(N * 4);
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const MQ = matchMedia("(prefers-reduced-motion: reduce)"), reduce = { get matches() { return MQ.matches || document.documentElement.classList.contains("m-still"); } }; // also still on phones while index.html says so
 
   function setup() {
     const prog = gl.createProgram();
@@ -201,7 +201,7 @@ void main(){
   new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; run(); }).observe(strip);
   document.addEventListener("visibilitychange", run);
   addEventListener("pageshow", run);
-  reduce.addEventListener("change", run);
+  MQ.addEventListener("change", run);
 
   /* For checks only: hold a given second, or read the state */
   strip.flowers = { hold(t) { cancelAnimationFrame(raf); raf = 0; time = t; draw(); }, get running() { return !!raf; }, get time() { return time; } };

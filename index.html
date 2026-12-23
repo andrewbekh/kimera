@@ -7,13 +7,17 @@
 <meta name="theme-color" content="#eef1ed">
 <style>html, body { background: #eef1ed; } /* page colour from the very first paint, before any CSS file arrives (no white flash) */</style>
 <title>Kimera: магазин брендової косметики</title>
-<script src="js/phone.js?v=1798032027"></script>
+<script src="js/phone.js?v=1798033063"></script>
 <meta name="description" content="Kimera, простір краси на Паньківській і магазин брендової косметики: догляд за обличчям, волоссям і тілом, парфумерія, аксесуари та прикраси">
 <script>
 /* Intro state before the first paint: the page opens on the empty background, always from the top
    (anchor links keep working); a failsafe shows the page even if a script breaks. */
 (function () {
   var d = document.documentElement;
+  // PHONES ARE STILL for now: everything happens at once, except the gradients, the icons, the tab bar and the logo.
+  // One switch for the whole site: put false here and all the movement on phones is back.
+  var PHONE_STILL = true, narrow = matchMedia("(max-width: 767px)"), still = function () { d.classList.toggle("m-still", PHONE_STILL && narrow.matches); };
+  still(); narrow.addEventListener("change", still);
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
   // instant, never the smooth page scroll: no visible ride to the top; also on leaving and on return from cache
   var top0 = function () { if (location.hash) return; var b = d.style.scrollBehavior; d.style.scrollBehavior = "auto"; try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); } d.style.scrollBehavior = b; };
@@ -25,7 +29,7 @@
   addEventListener("wheel", stop, { passive: false }); addEventListener("touchmove", stop, { passive: false });
   addEventListener("keydown", function (e) { if (busy() && /^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) e.preventDefault(); });
   addEventListener("pageshow", function (e) { if (e.persisted) { top0(); location.reload(); } });
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || d.classList.contains("m-still")) return;
   d.classList.add("pre-intro");
   setTimeout(function () { d.classList.remove("pre-intro"); }, 5000);
 })();
@@ -38,13 +42,13 @@ html.pre-intro body { opacity: 0; }
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=1797957011">
-<link rel="stylesheet" href="css/base.css?v=1797957011">
-<link rel="stylesheet" href="css/home.css?v=1797957011">
-<link rel="stylesheet" href="css/promo-flowers.css?v=1797957011">
-<link rel="stylesheet" href="css/search.css?v=1797957011">
-<link rel="stylesheet" href="css/coins.css?v=1797957011">
-<link rel="stylesheet" href="css/app.css?v=1798032027">
+<link rel="stylesheet" href="css/tokens.css?v=1798033063">
+<link rel="stylesheet" href="css/base.css?v=1798033063">
+<link rel="stylesheet" href="css/home.css?v=1798033063">
+<link rel="stylesheet" href="css/promo-flowers.css?v=1798033063">
+<link rel="stylesheet" href="css/search.css?v=1798033063">
+<link rel="stylesheet" href="css/coins.css?v=1798033063">
+<link rel="stylesheet" href="css/app.css?v=1798033063">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta property="og:type" content="website">
@@ -319,13 +323,13 @@ html.pre-intro body { opacity: 0; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=1797957011"></script>
-<script src="js/shop-data.js?v=1798032027"></script>
-<script src="js/legal.js?v=1798032027"></script>
-<script src="js/main.js?v=1798032027"></script>
-<script src="js/app.js?v=1798032027"></script>
-<script src="js/promo-flowers.js?v=1797957011"></script>
-<script src="js/search.js?v=1797957011"></script>
-<script src="js/coins.js?v=1797957011"></script>
+<script src="js/data.js?v=1798033063"></script>
+<script src="js/shop-data.js?v=1798033063"></script>
+<script src="js/legal.js?v=1798033063"></script>
+<script src="js/main.js?v=1798033063"></script>
+<script src="js/app.js?v=1798033063"></script>
+<script src="js/promo-flowers.js?v=1798033063"></script>
+<script src="js/search.js?v=1798033063"></script>
+<script src="js/coins.js?v=1798033063"></script>
 </body>
 </html>
