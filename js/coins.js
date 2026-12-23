@@ -3,8 +3,7 @@
    then one cheap pass that stretches them smoothly over the card. No visible grain:
    only a one-step dither the eye cannot see, so the gradients have no bands.
    Stops off screen and in a hidden tab. One still frame for prefers-reduced-motion, a picture without WebGL. */
-(() => {
-  const card = document.querySelector(".loyalty");
+window.__flower = (card) => {
   if (!card) return;
 
   const WIDTH = 176;           // flowers are drawn this many pixels across, then stretched
@@ -120,7 +119,7 @@ void main(){
   const gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
   let at = null, time = START, last = 0, raf = 0, seen = false;
   const place = new Float32Array(N * 4), shape = new Float32Array(N * 4);
-  const MQ = matchMedia("(prefers-reduced-motion: reduce)"), reduce = { get matches() { return MQ.matches || document.documentElement.classList.contains("m-still"); } }; // also still on phones while index.html says so
+  const MQ = matchMedia("(prefers-reduced-motion: reduce)"), reduce = { get matches() { return MQ.matches || !card.hasAttribute("data-live") && document.documentElement.classList.contains("m-still"); } }; // also still on phones while index.html says so
 
   function program(frag) {
     const prog = gl.createProgram();
@@ -184,8 +183,8 @@ void main(){
     gl.uniform2f(at.smallSize, WIDTH, sh);
     gl.useProgram(at.paint);
     gl.uniform1f(at.ratio, h / w);
-    gl.uniform1f(at.textTop, label.offsetTop / w);
-    gl.uniform3f(at.coin, (sign.offsetLeft + sign.offsetWidth / 2) / w, (sign.offsetTop + sign.offsetHeight / 2) / w, sign.offsetWidth / 2 / w);
+    gl.uniform1f(at.textTop, label ? label.offsetTop / w : +card.dataset.text || 1);
+    if (!sign) gl.uniform3f(at.coin, -2, -2, .01); else gl.uniform3f(at.coin, (sign.offsetLeft + sign.offsetWidth / 2) / w, (sign.offsetTop + sign.offsetHeight / 2) / w, sign.offsetWidth / 2 / w);
     draw();
   }
 
@@ -245,4 +244,5 @@ void main(){
 
   /* For checks only: hold a given second, or read the state */
   card.coins = { hold(t) { cancelAnimationFrame(raf); raf = 0; time = t; draw(); return cv.toDataURL("image/png"); }, get running() { return !!raf; }, get time() { return time; } };
-})();
+};
+window.__flower(document.querySelector(".loyalty"));

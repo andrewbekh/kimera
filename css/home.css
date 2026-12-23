@@ -1900,8 +1900,8 @@ html.m-still .benefits__track { width: 100%; overflow: auto hidden; scrollbar-wi
 .pbadge__tag { display: none; } @media (max-width: 767px) { .pbadge__tag { display: block; flex: none; width: 12px; height: 12px; margin-right: 4px; position: relative; top: var(--pbi-y, 0px); } }
 /* ---------- Phones: whatever you tap is at least 44px tall ---------- */
 @media (max-width: 767px) {
-  .btn.btn--sm:not(.ccard .btn), .btn.btn--sm.btn--primary:not(.ccard .btn), .btn.btn--sm.btn--fit, .hero .hero__cta { height: 44px !important; min-height: 44px; padding-inline: 12px !important; }
-  .quiz__btn.btn { height: 44px; padding-inline: 0 !important; }
+  .btn.btn--sm:not(:where(.ccard .btn)), .btn.btn--sm.btn--primary:not(:where(.ccard .btn)), .btn.btn--sm.btn--fit, .hero .hero__cta { height: 44px !important; min-height: 44px; padding-inline: 12px !important; }
+  .quiz__btn.btn { height: 44px; padding-inline: 0 !important; } .quiz__banner { padding-top: 12px !important; } .quiz__title { margin-block: auto; } /* the heading in the middle of the picture */
   .promo__close::after, .header__logo::after, .hmore__btn::after, .sec-head__right .link-u::after, .hero__dots .dot::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
   .header__logo, .hmore__btn, .sec-head__right .link-u, .hero__dots .dot { position: relative; } .hero__dots .dot::before { width: 100%; }
   .pcard .fav { width: 44px; height: 44px; }
