@@ -64,17 +64,24 @@
   .sf__row { font-size: 12px; } }
 .is-back:focus-visible { outline: none !important; } /* focus is back on the magnifier after Esc: no frame until the next key */
 
-/* ---- phone: a white row under the promo strip, the panel under it, full width ---- */
+/* ---- phone: a white row at the bottom, right above the keyboard, the panel over it, full width ---- */
 @media (max-width: 767px) {
-  .sf { position: fixed; z-index: 40; top: var(--ty, 0px); left: 0; width: 100%; height: auto; overflow: hidden; font-size: 13px; }
-  .sf__row { height: 40px; background: var(--bg-white); transform: translateY(-101%); transition: transform 240ms cubic-bezier(.4,0,.7,.2); }
-  .sf.is-open .sf__row { transform: none; transition: transform 420ms cubic-bezier(.22,1,.36,1); }
-  .sp__p { transform: translateY(calc(-100% - 41px)); } /* row and panel arrive as one piece: the photo never shows between them */
-  .sf__glass { display: block; position: absolute; left: 12px; top: 12px; width: 16px; height: 16px; }
-  .sf__in, .sf.is-open .sf__in { inset: 0 40px 0 0; clip-path: none; transition: none; overflow: hidden; }
-  /* 16px type drawn at 13: below 16 iPhones zoom the whole page in on focus */
-  .sf__in input { font-size: 16px; height: 40px; position: absolute; left: 35px; top: 0; width: calc((100% - 35px) / .8125); padding: 0 0 2.5px; transform: scale(.8125); transform-origin: 0 50%; }
-  .sf__x, .sf.is-open .sf__x { width: 40px; height: 40px; clip-path: none; transition: none; }
-  .sp { position: relative; top: 0; width: 100%; overflow: visible; contain: none; } /* .sf does the clipping */
+  .sf { position: fixed; z-index: 40; top: var(--ty, 0px); left: 0; width: 100%; height: var(--vh, 100%); overflow: hidden; font-size: 14px; display: flex; flex-direction: column-reverse; }
+  .sf.is-open { pointer-events: none; } .sf.is-open .sf__row { pointer-events: auto; }
+  /* the bar itself turns into the field: white runs from the magnifier to the other end, the magnifier rides to its place; the cross takes it all back */
+  .sf__row { flex: none; height: 48px; box-sizing: content-box; padding-bottom: env(safe-area-inset-bottom); background: var(--bg-white); clip-path: inset(0 100% 0 0); transition: clip-path 320ms cubic-bezier(.65,0,.35,1); }
+  .sf.is-open .sf__row { clip-path: inset(0); transition: clip-path 420ms cubic-bezier(.65,0,.35,1); }
+  .sf .sf__glass { transform: translateX(calc(12.5vw - 20px)); transition: transform 320ms cubic-bezier(.65,0,.35,1); } .sf.is-open .sf__glass { transform: none; transition-duration: 420ms; }
+  .sp__p { border-top: 0; border-bottom: 1px solid var(--bg-canvas); transform: translateY(101%); } .sf.is-open .sp__p { transition-delay: 160ms; }
+  .sf:not(.is-open) .sp__p { pointer-events: none; }
+  .sp__p::after { top: auto; bottom: 100%; }
+  .sf__glass { display: block; position: absolute; left: 12px; top: 16px; width: 16px; height: 16px; }
+  .sf__in, .sf.is-open .sf__in { inset: 0 48px 0 0; clip-path: none; transition: none; overflow: hidden; }
+  /* 16px type drawn at 14: below 16 iPhones zoom the whole page in on focus */
+  .sf__in input { font-size: 16px; height: 48px; position: absolute; left: 35px; top: 0; width: calc((100% - 35px) / .875); padding: 0 0 2.5px; transform: scale(.875); transform-origin: 0 50%; }
+  .sf__x, .sf.is-open .sf__x { width: 48px; height: 48px; clip-path: none; transition: none; }
+  .sp { position: relative; top: 0; width: 100%; overflow: visible; contain: none; clip-path: inset(-100vh 0 0 0); } /* the panel comes out from behind the row */
+  .sp__i, .sf.is-open .sp__i { transform: none; transition: none; }
+  .sp__w { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0 -12px; padding: 0 12px; } .sp__w::-webkit-scrollbar { display: none; } .sp__w button { flex: none; height: 44px; padding: 0 12px 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .sf, .sf * { transition: none !important; } }

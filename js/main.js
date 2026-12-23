@@ -156,9 +156,9 @@ const growInto = (o) => {
   const favs = new Set(store.get("favs", []));
   const paintCounts = () => {
     $("#cartCount").textContent = cart ? ` ( ${cart} )` : "";
-    $("#tabCart").textContent = cart || "";
+    $("#tabCart").textContent = cart ? `( ${cart} )` : "";
     $("#favCount").textContent = favs.size ? ` ( ${favs.size} )` : "";
-    $("#tabFav").textContent = favs.size || "";
+    $("#tabFav").textContent = favs.size ? `( ${favs.size} )` : "";
   };
   const addToCart = (name) => {
     if (window.KShop) cart = window.KShop.add(name); else cart += 1;
@@ -837,15 +837,14 @@ const growInto = (o) => {
   // ---------- Product spotlight: glints on the chrome ----------
   // A fixed, looping score (not random) that feels alive: glints of different sizes on the light spots
   // of the ball, uneven gaps, sometimes two at once. Each glint is the Kids App sparkle, a bit quicker.
-  (() => {
-    const media = $(".spot__media");
+  const glintsOver = (media, score) => {
     if (!media || reduced) return;
     const STAR = '<svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="13" fill="#fff" opacity=".85" filter="url(#sparkGlow)"/><path d="M45 8C46.6 36 54 43.4 82 45 54 46.6 46.6 54 45 82 43.4 54 36 46.6 8 45 36 43.4 43.4 36 45 8Z" fill="#fff"/></svg>';
     // [start ms, x %, y %, size % of the photo, turn deg]
     // The score, written the way it is talked about: each beat is one glint (or two, the second
     // starting a moment later), then an empty pause in seconds from the end of the beat to the next one.
     // Glint: [x %, y %, size % of the photo (all 16.3% = original 90px box +18%), turn deg, start delay inside the beat in ms]
-    const BEATS = [
+    const BEATS = score || [
       { glints: [[85, 40, 20.38, 0]], pause: 0.5 },                     // 1 right edge, large
       { glints: [[45, 22, 20.38, 20]], pause: 1.8 },                     // 2 top highlight, medium
       { glints: [[12, 52, 20.38, 10], [60, 65, 20.38, 35, 80]], pause: 0.72 },  // 3 left edge small + tiny on the lid seam
@@ -886,7 +885,8 @@ const growInto = (o) => {
     };
     const stop = () => { clearInterval(loop); loop = null; timers.forEach(clearTimeout); };
     new IntersectionObserver(([e]) => (e.isIntersecting ? play() : stop())).observe(media);
-  })();
+  };
+  glintsOver($(".spot__media")); window.__glints = glintsOver;
 
   // ---------- Brand stories ----------
   $("#stories").innerHTML = D.stories.map((s) =>
@@ -976,7 +976,7 @@ const growInto = (o) => {
   });
   cats.addEventListener("mouseleave", () => cats.removeAttribute("data-hover"));
   cats.addEventListener("focusout", (e) => { if (!cats.contains(e.relatedTarget)) cats.removeAttribute("data-hover"); });
-  // Soft wave (after a reference video): each card's growth is a smooth function of the cursor's distance
+  // Soft wave (after his reference video): each card's growth is a smooth function of the cursor's distance
   // to its centre (80 / 48 / 24 / 10 one, two, three cards away, in between continuous), and one rAF loop eases the
   // drawn values toward it, frame-rate independent; it stops when everything is still. Transform / clip-path only.
   if (matchMedia("(hover: hover) and (min-width: 768px)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {

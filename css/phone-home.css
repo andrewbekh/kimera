@@ -1531,9 +1531,9 @@ html, body { overflow-x: clip; }
 @media (min-width: 768px) { .about__content .btn { margin-top: 9px !important; } } /* text -> button 32 */
 .pcard--mini .pcard__body > div > .buy { top: 0 !important; } /* bar bottom back on the photo bottom */
 
-/* ---------- Dashed lines: 1px, dash 8, gap 4, black, square ends; drawn as backgrounds so every browser
+/* ---------- Dashed lines: 1px, dash 3, gap 2, black, square ends; drawn as backgrounds so every browser
    draws the same pattern (border: dashed can't set the dash) ---------- */
-:root { --dash-x: repeating-linear-gradient(to right, #000 0 6px, transparent 6px 8px); --dash-y: repeating-linear-gradient(to bottom, #000 0 6px, transparent 6px 8px); }
+:root { --dash-x: repeating-linear-gradient(to right, #000 0 3px, transparent 3px 5px); --dash-y: repeating-linear-gradient(to bottom, #000 0 3px, transparent 3px 5px); }
 .benefits { border-color: transparent !important; background: var(--dash-x) left top / 100% 1px no-repeat border-box, var(--dash-x) left bottom / 100% 1px no-repeat border-box; }
 .seo, .footer__wordmark { border-top-color: transparent !important; background: var(--dash-x) left top / 100% 1px no-repeat border-box; }
 @media (min-width: 768px) { .newsletter { border-right-color: transparent !important; background: var(--dash-y) right top / 1px 100% no-repeat border-box; } }
@@ -1648,19 +1648,19 @@ html, body { overflow-x: clip; }
   .collab__list { margin-top: 0 !important; height: 308px !important; justify-content: space-between !important; }
   .collab__list li { margin-top: 0 !important; margin-bottom: 0 !important; }
 }
-/* "Marching ants" (like Word's Marching Black Ants): the dashed lines (1px, 6/2, black) crawl slowly along,
+/* "Marching ants" (like Word's Marching Black Ants): the dashed lines (1px, 3/2, black) crawl slowly along,
    16px a second, top lines to the right, the vertical one down, bottom lines to the left. A strip one step (8px)
    longer than the line moves by transform inside a 1px clipped box: no repaint. Paused off screen and for reduced motion. */
 .has-ants { background-image: none !important; }
 .ants { position: absolute; overflow: hidden; pointer-events: none; z-index: 1; }
 .ants--t, .ants--b { left: 0; right: 0; height: 1px; } .ants--t { top: 0; } .ants--b { bottom: 0; }
 .ants--r { top: 0; bottom: 0; right: 0; width: 1px; }
-.ants > i { position: absolute; display: block; will-change: transform; animation: ants-x 500ms linear infinite; }
-.ants--t > i, .ants--b > i { top: 0; left: -8px; width: calc(100% + 16px); height: 1px; background: repeating-linear-gradient(to right, #000 0 6px, transparent 6px 8px); }
-.ants--r > i { left: 0; top: -8px; height: calc(100% + 16px); width: 1px; background: repeating-linear-gradient(to bottom, #000 0 6px, transparent 6px 8px); animation-name: ants-y; }
+.ants > i { position: absolute; display: block; will-change: transform; animation: ants-x 312.5ms linear infinite; }
+.ants--t > i, .ants--b > i { top: 0; left: -5px; width: calc(100% + 10px); height: 1px; background: repeating-linear-gradient(to right, #000 0 3px, transparent 3px 5px); }
+.ants--r > i { left: 0; top: -5px; height: calc(100% + 10px); width: 1px; background: repeating-linear-gradient(to bottom, #000 0 3px, transparent 3px 5px); animation-name: ants-y; }
 .ants--b > i { animation-direction: reverse; }
-@keyframes ants-x { from { transform: translateX(0); } to { transform: translateX(8px); } }
-@keyframes ants-y { from { transform: translateY(0); } to { transform: translateY(8px); } }
+@keyframes ants-x { from { transform: translateX(0); } to { transform: translateX(5px); } }
+@keyframes ants-y { from { transform: translateY(0); } to { transform: translateY(5px); } }
 .ants.is-off > i { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .ants > i { animation: none; } }
 /* Footer description over the full width of its block, 12px fields stay */
@@ -1789,7 +1789,7 @@ html, body { overflow-x: clip; }
 /* hover never shows outside the reveal: the cover sits above both photos, text above the cover */
 .mcover { z-index: 3; }
 .pcard__media .pbadge, .pcard__media .fav, .ccard__media > .t-caption { z-index: 4; }
-/* benefits strip: text and icons 1.5px higher, optically centred between the dashed lines */
+/* benefits strip: text and icons 1.5px higher, optically centred between the dashed lines (his font) */
 .benefits li { position: relative; top: -1.5px; }
 .jcard__pic { transform-origin: 50% 50%; will-change: auto; }
 .jcard:active .jcard__media img, .jcard:active .jcard__media video { transform: none !important; } /* the breath (JS) replaces the old hover zoom */

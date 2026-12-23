@@ -122,9 +122,10 @@
   const PR = [["a", "До 500 ₴", 0, 500], ["b", "Від 500 до 1 000 ₴", 500, 1000], ["c", "Від 1 000 до 2 000 ₴", 1000, 2000], ["d", "Від 2 000 ₴", 2000, 1e9]];
   const SORT = [["pop", "Популярні", (a, b) => (b.best || 0) - (a.best || 0) || a.n - b.n], ["new", "Новинки", (a, b) => (b.isNew || 0) - (a.isNew || 0)], ["low", "Дешевші", (a, b) => a.price - b.price], ["high", "Дорожчі", (a, b) => b.price - a.price], ["off", "Найбільша знижка", (a, b) => disc(b) - disc(a)], ["choice", "Вибір Кімера", (a, b) => (b.choice || 0) - (a.choice || 0)], ["rate", "За рейтингом", (a, b) => (b.rating || 0) - (a.rating || 0)]];
   const disc = (p) => (p.old ? 1 - p.price / p.old : 0);
-  const GROUPS = [["cat", "Категорія", (p) => [p.cat]], ["brand", "Бренд", (p) => [p.brand]], ["price", "Ціна", (p) => (p.jewel && phone.matches ? PRJ : PR).filter((r) => p.price >= r[2] && p.price < r[3]).map((r) => r[0])], ["problem", "За проблемою", (p) => p.problems || []], ["type", "Тип волосся", (p) => p.types || []], ["is", "Показати лише", (p) => [p.old && "sale", p.isNew && "new", p.choice && "choice", !p.soldOut && "stock"].filter(Boolean)]];
+  const GROUPS = [["cat", "Категорія", (p) => [p.cat]], ["sub", "Підрозділ", (p) => [p.sub]], ["need", "Потреба", (p) => [...(p.problems || []), ...(p.types?.includes("blond") ? ["blond"] : [])]], // on phones hair type and problem are one group: they named the same products twice
+     ["brand", "Бренд", (p) => [p.brand]], ["price", "Ціна", (p) => (p.jewel && phone.matches ? PRJ : PR).filter((r) => p.price >= r[2] && p.price < r[3]).map((r) => r[0])], ["problem", "За проблемою", (p) => p.problems || []], ["type", "Тип волосся", (p) => p.types || []], ["is", "Показати лише", (p) => [p.old && "sale", p.isNew && "new", p.choice && "choice", !p.soldOut && "stock"].filter(Boolean)]];
   const PRJ = [["ja", "До 9 000 ₴", 0, 9000], ["jb", "Від 9 000 до 12 000 ₴", 9000, 12000], ["jc", "Від 12 000 ₴", 12000, 1e9]]; // silver costs more, so it has its own steps
-  const OPT = { cat: D.cats.map((c) => [c.slug, c.short]), price: [...PR, ...PRJ], problem: D.problems, type: TYPES, is: [["sale", "Зі знижкою"], ["new", "Новинки"], ["choice", "Вибір Кімера"], ["stock", "В наявності"]] };
+  const OPT = { cat: D.cats.map((c) => [c.slug, c.short]), sub: D.cats.flatMap((c) => c.subs), need: [...D.problems, ["blond", "Освітлене волосся"]], price: [...PR, ...PRJ], problem: D.problems, type: TYPES, is: [["sale", "Зі знижкою"], ["new", "Новинки"], ["choice", "Вибір Кімера"], ["stock", "В наявності"]] };
   const lbl = (g, v) => (g === "brand" ? v : OPT[g].find((o) => o[0] === v)[1]);
   const lists = new Map(); // route -> its filters, so "back" brings them back
   let cur = null;
@@ -145,7 +146,7 @@
     box.innerHTML = r.length ? grid(r.slice(0, cur.n)) + `<div class="kmore"><p>Показано 1–${Math.min(cur.n, r.length)} з ${r.length}</p>${r.length > cur.n ? act("Показати ще", "more") : ""}</div>`
       : `<div class="kempty"><h2>За такими фільтрами нічого немає</h2><p>Спробуй прибрати останній: ${esc(lbl(last[0], last[1][last[1].length - 1]))}</p><div class="krow"><button type="button" class="kb" data-off="${last[0]}|${esc(last[1][last[1].length - 1])}"><span>Прибрати його</span>${I.next}</button>${act("Скинути все", "clear", "kb--w")}</div></div>`;
     if (soft && !calm.matches) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: EASE }); live(); };
-  const filterSheet = () => { if (phone.matches) return mFilters(); const c = cur; const body = () => GROUPS.filter((g) => g[0] !== "cat").map(([g, name, get]) => {
+  const filterSheet = () => { if (phone.matches) return mFilters(); const c = cur; const body = () => GROUPS.filter((g) => !["cat", "sub", "need"].includes(g[0])).map(([g, name, get]) => {
       const base = c.goods.filter((p) => pass(p, c.f, g)), all = g === "brand" ? [...new Set(c.goods.map((p) => p.brand))].sort().map((x) => [x, x]) : OPT[g];
       const rows = all.map(([v, t]) => [v, t, base.filter((p) => get(p).includes(v)).length, c.goods.some((p) => get(p).includes(v))]).filter((r) => r[3]);
       return rows.length < 2 && g !== "is" ? "" : `<fieldset class="kfs"><legend>${name}</legend>${rows.map(([v, t, n]) => { const on = c.f[g]?.includes(v); return `<label class="kck${!n && !on ? " is-0" : ""}"><input type="checkbox" data-g="${g}" value="${esc(v)}"${on ? " checked" : ""}${!n && !on ? " disabled" : ""}><i>${I.ok}</i><span>${esc(t)}</span><em>${n}</em></label>`; }).join("")}</fieldset>`; }).join("");
@@ -197,7 +198,7 @@
       </div></div></article>
       ${p.how && !p.jewel ? "" : ""}${rail("Пасує до цього", same, "#cat-" + c.slug)}
       <section class="ksec kwrap"><div class="ksec__h"><h2>Відгуки (${rev.length})</h2><a href="#review-${p.id}">Написати відгук</a></div>${rev.length ? `<ul class="krevs">${rev.slice(0, 2).map(revHtml).join("")}</ul>` : `<p class="kwrap__p">Поки що тут тихо. За перший відгук нарахуємо 50 coins, з фото 100</p>`}</section>
-      <a class="kquiz" href="#quiz"><img src="assets/quiz-poster2.webp" alt="" loading="lazy"><span>Не впевнена, що це твоє? Пройди тест на 1 хвилину${I.next}</span></a>`.replace("Не впевнена, що це твоє?", "Вагаєшся, чи це твоє?"); };
+      <a class="kquiz" href="#quiz"><img src="assets/quiz-poster2.webp" alt="" loading="lazy"><span>Не впевнена, що це твоє? Пройди тест на 1 хвилину${I.next}</span></a>`.replace("Не впевнена, що це твоє?", "Вагаєшся, чи це твоє?").replace(/<a class="kquiz"[^]*$/, (x) => (phone.matches ? `<div class="kbanw">${banner("quiz").outerHTML}</div>` : x)); };
   const badge = (p) => (p.old ? `<span class="pbadge">Знижка (${Math.round(disc(p) * 100)}%)</span>` : p.isNew ? '<span class="pbadge pbadge--new">✶ Новинка</span>' : "");
   const buyBtn = (p) => p.soldOut ? (st.subs.includes(p.id) ? '<button type="button" class="kbar" disabled>Напишемо, щойно з’явиться</button>' : '<button type="button" class="kbar" data-act="notify"><span>Повідомити про наявність</span></button>')
     : picked(p) ? `<button type="button" class="kbar" data-act="buy"><span>До кошика</span><b>${swapUnit(uah(picked(p).price))}</b></button>` : '<button type="button" class="kbar" data-act="needsize"><span>Обери розмір</span></button>';
@@ -205,7 +206,7 @@
   // ---------- Bottom action bar (phones): stands in for the tab bar on product, cart and checkout ----------
   const bar = document.createElement("div"); bar.className = "kact"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Дія"); B.append(bar);
   let barHtml = null;
-  function paintAct() { const h = barHtml && (pageP || bag.length) ? barHtml() : ""; if (bar.__h !== h) { bar.__h = h; bar.innerHTML = h; } bar.classList.toggle("is-on", !!h); B.classList.toggle("has-act", !!h); const x = $(".kp__buy"); if (x && pageP) { const q = buyBtn(pageP); if (x.__h !== q) { x.__h = q; x.innerHTML = q; } } }
+  function paintAct() { const h = barHtml && (pageP || bag.length) ? barHtml() : ""; if (bar.__h !== h) { bar.__h = h; bar.innerHTML = h && phone.matches ? `<button type="button" class="kact__x" data-act="back" aria-label="Назад">${I.back}</button>${h}` : h; } bar.classList.toggle("is-on", !!h); B.classList.toggle("has-act", !!h); const x = $(".kp__buy"); if (x && pageP) { const q = buyBtn(pageP); if (x.__h !== q) { x.__h = q; x.innerHTML = q; } } }
   let pageP = null, justAdded = 0;
 
   // ---------- Cart ----------
@@ -410,17 +411,18 @@
 
   // ================= Phone catalogue =================
   // Black appears only where something was chosen: a filter that is on, a product that is in the cart, the open tab.
-  // What you tap is 16px and at least 44px tall; what you only read is 14px; headings are 20px.
-  const STARP = '<path d="M10 0c.35 6.7 3.3 9.65 10 10-6.7.35-9.65 3.3-10 10-.35-6.7-3.3-9.65-10-10 6.7-.35 9.65-3.3 10-10Z" fill="currentColor"/>';
-  const star = (st = "") => `<svg class="kstar" viewBox="0 0 20 20" aria-hidden="true"${st ? ` style="${st}"` : ""}>${STARP}</svg>`;
+  // Two sizes of type: 20px for headings, 14px for the rest. What you tap is at least 44px tall. A number always stands in ( brackets ).
+  const STARP = '<path d="M45 8C46.6 36 54 43.4 82 45 54 46.6 46.6 54 45 82 43.4 54 36 46.6 8 45 36 43.4 43.4 36 45 8Z" fill="currentColor"/>'; // the sparkle of the lip gloss on the home page
+  const star = (st = "") => `<svg class="kstar" viewBox="8 8 74 74" aria-hidden="true"${st ? ` style="${st}"` : ""}>${STARP}</svg>`;
+  const br = (n) => `(\u00a0${n}\u00a0)`;
   const nOf = (f) => D.goods.filter(f).length;
   const inCat = (slug) => D.goods.filter((p) => p.cat === slug);
   const liveCats = D.cats.filter((c) => inCat(c.slug).length);
   const SUB = { syrovatky: "Сироватки", kremy: "Креми" }; // short names for narrow tiles
   const smallPic = (p) => esc(p.cat === "prykrasy" ? p.img.replace("assets/broq/", "assets/broq/sm/") : p.img);
 
-  // ---------- Glints: they play only while the picture is on screen ----------
-  const glints = (spots) => `<span class="kgl" aria-hidden="true">${spots.map(([x, y, s, d]) => star(`left:${x}%;top:${y}%;width:${s}px;animation-delay:${d}s`)).join("")}</span>`;
+  // ---------- Glints: the same sparkles, size and rhythm as over the lip gloss; they play only while the picture is on screen ----------
+  const SCORE = (spots) => spots.map(([x, y], i) => ({ glints: [[x, y, 20.38, (i * 25) % 45]], pause: [.7, 1.6, .5, 2.1][i % 4] }));
   const sparkle = (box) => { // one short burst over the photo of a product that went into the cart
     if (calm.matches || !box) return;
     [[24, 30, 18], [70, 22, 26], [80, 56, 14], [34, 66, 22], [58, 44, 12]].forEach(([x, y, s], i) => {
@@ -439,8 +441,9 @@
     return K.card(p, p.n).replace(/<\/button>\s*<\/div>\s*<div class="pcard__body">[\s\S]*$/, `</button>${volume(p) ? `<span class="kc__v">${volume(p)}</span>` : ""}${p.img2 ? '<span class="kc__d" aria-hidden="true"><i></i><i></i></span>' : ""}</div>
       <div class="pcard__body"><div><p class="t-body-sm pcard__brand">${esc(p.brand)}</p><p class="t-body-sm pcard__name">${esc(p.name)}</p></div>${foot}</div></article>`); };
   // what is in the cart: the row is black and counts; a price range gives way to the price of the chosen volume
-  function syncCards() { document.querySelectorAll("#app [data-cq]").forEach((f) => { const n = qty(f.dataset.cq), t = f.querySelector(".kc__n"); if (n) t.textContent = n; f.classList.toggle("is-in", !!n); f.querySelector(".kc__m").tabIndex = n ? 0 : -1;
-    const r = f.querySelector(".kc__r"); if (r) r.textContent = n ? uah(unit(inBag(f.dataset.cq).pop())) : r.dataset.r; }); }
+  function syncCards() { document.querySelectorAll("#app [data-cq]").forEach((f) => { const n = qty(f.dataset.cq), t = f.querySelector(".kc__n"), a = f.querySelector(".kc__a"), turn = f.classList.contains("is-in") !== !!n, x0 = turn && f.__on ? a.getBoundingClientRect().left : 0;
+    if (n) t.textContent = n; f.classList.toggle("is-in", !!n); f.querySelector(".kc__m").tabIndex = n ? 0 : -1; const r = f.querySelector(".kc__r"); if (r) r.textContent = n ? uah(unit(inBag(f.dataset.cq).pop())) : r.dataset.r;
+    if (turn && f.__on && !calm.matches) { const d = x0 - a.getBoundingClientRect().left; if (d) a.animate([{ transform: `translateX(${d}px)` }, { transform: "none" }], { duration: 420, easing: EASE }); } f.__on = 1; }); } // the plus rides to the edge together with the black
   const roll = (el, up) => { if (el && !calm.matches) el.animate([{ transform: `translateY(${up ? 60 : -60}%)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: OUT }); };
 
   // after a product went in: how much is left to free delivery, and the way to the cart
@@ -448,8 +451,8 @@
     snack(left > 0 ? `Ще ${uah(left)} до безкоштовної доставки` : "Доставка вже безкоштовна", "Кошик", () => to("bag"));
     const n = $(".ksn"); n.classList.add("ksn--ship"); n.insertAdjacentHTML("afterbegin", "<i><b></b></i>");
     $("i b", n).animate([{ transform: `scaleX(${k(was)})` }, { transform: `scaleX(${k(s.after)})` }], { duration: calm.matches ? 1 : 700, delay: 200, easing: EASE, fill: "both" }); };
-  const addOne = (p, v, from) => { const was = sums().after; put(p.id, v); K.nudge("cart"); const c = from && from.closest(".pcard");
-    if (c) { sparkle($(".pcard__media", c)); roll($(".kc__n", c), 1); lastPress = from; } fly(); addedNote(was); };
+  const addOne = (p, v, from) => { const was = sums().after; put(p.id, v); K.nudge("cart"); const c = from && from.closest(".pcard, .kspot");
+    if (c) { if (c.matches(".pcard")) { sparkle($(".pcard__media", c)); roll($(".kc__n", c), 1); } lastPress = from; } fly(); addedNote(was); };
 
   // several volumes or ring sizes: chosen right here, without leaving the list
   const pickSheet = (p, from) => { const o = optsOf(p); let v = p.sizes ? "" : o[0].v; const now = () => o.find((x) => x.v === v);
@@ -465,13 +468,16 @@
     qm: (b) => { const l = inBag(b.dataset.id).pop(); if (!l) return; const t = b.parentNode.querySelector(".kc__n"); if (--l.q < 1) bag.splice(bag.indexOf(l), 1); save(); roll(t, 0); } };
 
   // ---------- Banners between the products: one after every eight, only where nothing is filtered ----------
+  // They look like the test on the home page: a film or a photo, white words on it, a white button in two parts.
   const BAN = {
-    quiz: ["#quiz", "assets/journal/journal-3.webp", "Не знаєш, що обрати?", "Тест на 1 хвилину підбере догляд", [[51, 13, 26, 0], [46, 34, 16, 1.1], [57, 24, 14, 2.3], [54, 52, 20, 3.1]], "50% 30%"],
-    set: ["#product-" + D.bundle.id, "assets/bundle/bundle-b.webp", "Зберігай ( 15% ) з набором", "Чотири кроки догляду Keune для кучерів", [[60, 24, 26, .4], [86, 40, 16, 1.6], [74, 64, 18, 2.6]], "50% 35%"],
-    sense: ["#brand-sense-education", "assets/shots/sense-education-fluffy-soap-2.webp", "Запахи, які щось нагадують", "Sense Education, українські дослідники повсякденності", [[14, 24, 24, 0], [30, 58, 14, 1.4], [86, 66, 20, 2.4]], "50% 12%"],
-    broq: ["#brand-broq", "assets/collab.webp", "Колаборація з broq", "Перероблене срібло 925 проби, зроблено в Україні", [[34, 30, 24, 0], [64, 12, 16, .9], [54, 72, 18, 2.2]], "50% 22%"],
-    gloss: ["#product-kimera-lip-gloss", "assets/spotlight-gloss.webp", "Фірмовий блиск для губ", "Дзеркальна куля, яка живе в кишені", [[38, 24, 26, 0], [62, 34, 16, 1], [30, 56, 20, 2.1], [66, 62, 14, 3]], "50% 50%"] };
-  const banner = (k) => { const [h, img, t, sub, g, at] = BAN[k], a = document.createElement("a"); a.className = "kban kban--" + k; a.href = h; a.innerHTML = `<img src="${img}" alt="" loading="lazy" style="object-position:${at}">${glints(g)}<span class="kplate"><b>${t}</b><i>${sub}</i></span>`; return a; };
+    quiz: ["#quiz", "assets/quiz-poster2.webp", "Допоможемо підібрати найкращий догляд, лише дай відповідь на декілька запитань", "Розпочати тест", "1 хвилина", "assets/quiz.mp4"],
+    set: ["#product-" + D.bundle.id, "assets/bundle/bundle-b.webp", "Чотири кроки догляду Keune для кучерів, у наборі дешевше", "До набору", "Знижка ( 15% )", "assets/bundle/bundle-b.mp4"],
+    sense: ["#brand-sense-education", "assets/shots/sense-education-fluffy-soap-2.webp", "Запахи, які щось нагадують", "Sense Education", () => br(nOf((p) => p.brand === D.brands.find((b) => b.slug === "sense-education").name)), "", [[14, 24], [30, 52], [86, 60]]],
+    broq: ["#brand-broq", "assets/collab.webp", "", "Колаборація з broq", () => br(nOf((p) => p.jewel)), "", [[62, 20], [70, 32], [30, 44]]] };
+  const gloss = () => { const p = byId.get("kimera-lip-gloss"), a = document.createElement("section"); a.className = "spot kspot"; a.setAttribute("aria-label", p.name);
+    a.innerHTML = `<div class="spot__media" data-gl><img src="assets/spotlight-gloss.webp" alt="" loading="lazy"></div><div class="spot__info"><p class="t-body-sm pcard__brand spot__brand">${esc(p.brand)}</p><p class="t-body-sm spot__name">${esc(p.name)}</p><button type="button" class="kbar kspot__b" data-act="qa" data-id="${p.id}"><span>До кошика</span><b>${p.vol}\u00a0 ${uah(p.price)}</b></button></div>`; return a; };
+  const banner = (k) => { if (k === "gloss") return gloss(); const [h, img, t, go, note, film, g] = BAN[k], a = document.createElement("a"); a.className = "kban kban--" + k; a.href = h;
+    a.innerHTML = `${film ? `<video data-src="${film}" poster="${img}" muted loop playsinline preload="none" aria-hidden="true"></video>` : `<img src="${img}" alt="" loading="lazy">`}${g ? `<span class="kban__g" data-gl='${JSON.stringify(g)}' aria-hidden="true"></span>` : ""}${t ? `<b class="kban__t">${t}</b>` : '<img class="kban__l" src="assets/collab-logo.webp" alt="broq">'}<span class="kban__b"><span>${go}</span><span>${typeof note === "function" ? note() : note}</span></span>`; return a; };
   const bansFor = (c) => c.route.startsWith("cat-volossia") ? ["quiz", "set"] : c.route.startsWith("cat-tilo") ? ["sense"] : c.route.startsWith("cat-prykrasy") ? ["broq"] : c.route.startsWith("brand-") ? [] : ["gloss", "quiz"];
 
   // the last tile leads on, so a list never ends in a dead end; with an odd number of products it fills the empty place
@@ -483,94 +489,134 @@
     if (r.startsWith("problem-")) { const a = D.problems.filter((x) => D.goods.some((p) => p.problems?.includes(x[0]))), q = after(a, a.findIndex((x) => "problem-" + x[0] === r)), g = D.goods.filter((p) => p.problems?.includes(q[0])); return ["#problem-" + q[0], q[1], g.length, g[0]]; }
     if (r.startsWith("brand-")) { const a = D.brands.filter((b) => D.goods.some((p) => p.brand === b.name)), q = after(a, a.findIndex((b) => "brand-" + b.slug === r)); return ["#brand-" + q.slug, q.name, D.goods.filter((p) => p.brand === q.name).length, null, q.bg]; }
     return null; };
-  const nextTile = (c, wide) => { const n = nextOf(c); if (!n) return null; const a = document.createElement("a"); a.className = "knx" + (wide ? " knx--w" : ""); a.href = n[0]; a.innerHTML = `<span class="knx__m${n[4] ? " is-cover" : ""}"><img src="${n[4] || smallPic(n[3])}" alt="" loading="lazy"></span><span class="knx__t"><i>Далі</i><b>${n[1]} (${n[2]})</b>${I.next}</span>`; return a; };
+  const nextTile = (c, wide) => { const n = nextOf(c); if (!n) return null; const a = document.createElement("a"); a.className = "knx" + (wide ? " knx--w" : ""); a.href = n[0]; a.innerHTML = `<span class="knx__m${n[4] ? " is-cover" : ""}"><img src="${n[4] || smallPic(n[3])}" alt="" loading="lazy"></span><span class="knx__t"><i>Далі</i><b>${n[1]} (${n[2]})</b>${ic('<path d="M1.5 6H8V2.5L14.5 8 8 13.5V10H1.5Z" fill="currentColor"/>')}</span>`; return a; };
 
   // ---------- The list ----------
   const mListing = (route, title, goods, o) => { cur.o = o; const few = goods.length < 5, seen = st.seen.map((id) => byId.get(id)).filter((p) => p && !goods.includes(p)).slice(0, 8);
-    const tile = (h, t, p, on, img) => `<a href="${h}"${on ? ' class="is-on" aria-current="page"' : ""}><span class="${img ? "is-cover" : p.cover ? "is-cover" : ""}"><img src="${img || smallPic(p)}" alt="" loading="lazy"></span><b>${t}</b></a>`;
-    const subs = o.nav0 && o.nav0.length > 1 ? `<nav class="ksubs" aria-label="Підрозділи">${tile("#cat-" + o.cat.slug, "Усе", null, !o.sub, o.cat.img)}${o.nav0.map(([k, t]) => tile(`#cat-${o.cat.slug}-${k}`, SUB[k] || t, o.all.find((p) => p.sub === k), k === o.sub)).join("")}</nav>` : "";
     const more = few && goods.length ? rail("Радять наші майстри", D.goods.filter((p) => p.choice && !goods.includes(p) && (!o.cat || p.cat !== "prykrasy")).slice(0, 8), "#choice", "Усі") : "";
-    return `<div class="kwarm">${o.hero || ""}${head(title, goods.length, o.sub && !o.cat ? o.sub : "")}${subs}
-      ${goods.length ? `${few ? "" : `<div class="kft" id="kft"><button type="button" class="kft__f" data-act="filters" aria-label="Усі фільтри">${I.filter}<b id="fN"></b></button><div class="kft__q" id="kfq" role="group" aria-label="Швидкі фільтри"></div></div>`}<div id="kres"></div>` : empty("Уже в дорозі", `У розділі «${title}» товари з’являться зовсім скоро, а поки поглянь на те, що радять наші майстри`, btn("Вибір Кімера", "#choice"))}</div>
+    return `<div class="kwarm">${o.hero || ""}${head(title, goods.length, o.sub && !o.cat ? o.sub : "")}
+      ${goods.length ? `<div id="kres"></div>` : empty("Уже в дорозі", `У розділі «${title}» товари з’являться зовсім скоро, а поки поглянь на те, що радять наші майстри`, btn("Вибір Кімера", "#choice"))}</div>
       ${more}${seen.length > 1 ? rail("Нещодавно переглянуте", seen) : ""}${o.after || ""}`; };
 
   const nodes = new Map(); // cards are kept while a list is open: filtering moves them, photos never load twice
   const nodeOf = (p) => { let n = nodes.get(p.id); if (!n) { const t = document.createElement("template"); t.innerHTML = mCard(p); n = t.content.firstElementChild; nodes.set(p.id, n); } return n; };
   // quick filters: only the ones that really narrow this list, the most useful first
-  const quick = (c) => { const many = new Set(c.goods.map((p) => p.cat)).size > 1, all = c.goods.length, order = [...(many ? ["cat"] : []), "problem", "is", "price"];
+  const quick = (c) => { const many = new Set(c.goods.map((p) => p.cat)).size > 1, all = c.goods.length, order = [...(many ? ["cat"] : []), "need", "is", "price"];
     const a = order.flatMap((g) => { const get = GROUPS.find((x) => x[0] === g)[2]; return OPT[g].filter(([v]) => v !== "stock" || !many && c.goods[0].jewel).map(([v, t]) => [g, v, t, c.goods.filter((p) => get(p).includes(v)).length]); }).filter((x) => x[3] > 1 && x[3] < all).slice(0, 10);
     Object.entries(c.f).forEach(([g, l]) => l.forEach((v) => { if (!a.some((x) => x[0] === g && x[1] === v)) a.unshift([g, v, lbl(g, v)]); })); return a; };
   function mPaint(box, soft) { const r = shown(cur), n = nF(cur), bare = !n && cur.sort === "pop", t = $(".khd h1 span", app); if (t) t.textContent = `(${r.length})`; mName();
-    const q = $("#kfq"); if (q) { const x = q.scrollLeft; $("#fN").textContent = n || ""; $(".kft__f").classList.toggle("is-on", !!n);
-      q.innerHTML = `<button type="button" data-act="sort"><span>${SORT.find((s) => s[0] === cur.sort)[1]}</span>${I.down}</button>` + quick(cur).map(([g, v, w]) => { const on = cur.f[g]?.includes(v); return `<button type="button" data-qf="${g}|${esc(v)}" aria-pressed="${!!on}"><span>${esc(w)}</span>${on ? I.close : ""}</button>`; }).join("") + (n > 1 ? '<button type="button" data-act="clear"><span>Скинути все</span></button>' : ""); q.scrollLeft = x; }
+    paintDock();
     const old = new Map(); if (soft && !calm.matches) nodes.forEach((e, id) => { if (e.isConnected) { const b = e.getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight) old.set(id, b); } });
     const part = r.slice(0, cur.n), kids = [];
     if (r.length) { const ban = bare ? bansFor(cur) : []; part.forEach((p, i) => { kids.push(nodeOf(p)); const at = [3, 11].indexOf(i); if (at >= 0 && ban[at] && part.length > i + 2) kids.push(banner(ban[at])); });
       const end = !n && r.length <= cur.n ? nextTile(cur, part.length % 2 === 0) : null; if (end) kids.push(end);
       let g = $(".kgrid", box); if (!g) { box.innerHTML = '<div class="kgrid"></div><div class="kend"></div>'; g = $(".kgrid", box); } g.replaceChildren(...kids);
-      const left = r.length - part.length; $(".kend", box).innerHTML = left > 0 ? `<p>${part.length} з ${r.length}</p><i><b style="transform:scaleX(${part.length / r.length})"></b></i><button type="button" class="kbar" data-act="more"><span>Показати ще ${left}</span>${I.down}</button>` : ""; }
+      const left = r.length - part.length; $(".kend", box).innerHTML = left > 0 ? `<p>${part.length} з ${r.length}</p><i><b style="transform:scaleX(${part.length / r.length})"></b></i><button type="button" class="kbar" data-act="more"><span>Показати ще ${br(left)}</span>${I.down}</button>` : ""; }
     else { const last = Object.entries(cur.f).filter((x) => x[1].length).pop(), v = last[1][last[1].length - 1];
       box.innerHTML = `<div class="kempty">${star("width:20px")}<h2>За такими фільтрами нічого немає</h2><p>Прибери останній або почни спочатку</p><div class="kempty__b"><button type="button" class="kbar" data-off="${last[0]}|${esc(v)}"><span>Без «${esc(lbl(last[0], v))}»</span>${I.close}</button>${n > 1 ? '<button type="button" class="kbar kbar--w" data-act="clear"><span>Скинути все</span></button>' : ""}</div></div>`; }
     syncCards();
-    if (soft) { void H.scrollHeight; const f = $("#kft"); if (f && !sheet) { const y = box.getBoundingClientRect().top + scrollY - (B.classList.contains("is-down") ? 0 : 44) - f.offsetHeight; if (scrollY > y + 1) jump(Math.max(0, y)); }
+    if (soft) { void H.scrollHeight; if (!sheet) { const y = box.getBoundingClientRect().top + scrollY - 56; if (scrollY > y + 1) jump(Math.max(0, y)); }
       if (!calm.matches && r.length) part.slice(0, 24).forEach((p) => { const e = nodeOf(p), b = e.getBoundingClientRect(), a = old.get(p.id); if (b.top > innerHeight || b.bottom < 0) return;
         if (a) { if (Math.abs(a.left - b.left) + Math.abs(a.top - b.top) > 1 && Math.abs(a.top - b.top) < innerHeight) e.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.7,0,.3,1)" }); }
         else e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 100, easing: EASE, fill: "backwards" }); }); }
     glow(); live(); }
 
-  // ---------- All filters: buttons in a few rows instead of a long list of ticks ----------
-  const mFilters = () => { const c = cur, order = ["cat", "problem", "type", "price", "brand", "is"], get = (g) => GROUPS.find((x) => x[0] === g)[2];
-    const rows = (g) => (g === "brand" ? [...new Set(c.goods.map((p) => p.brand))].sort().map((x) => [x, x]) : OPT[g]).filter(([v]) => c.goods.some((p) => get(g)(p).includes(v)));
-    const html = order.map((g) => { const a = rows(g); if (a.length < 2) return ""; return `<fieldset class="kfg"><legend>${GROUPS.find((x) => x[0] === g)[1]}</legend>${a.map(([v, t]) => `<label><input type="checkbox" data-g="${g}" value="${esc(v)}"${c.f[g]?.includes(v) ? " checked" : ""}><span>${esc(t)} <em></em></span></label>`).join("")}</fieldset>`; }).join("");
-    openSheet({ title: "Фільтри", cls: "ks--f", html, foot: '<button type="button" class="kbar kbar--w" data-act="clear"><span>Скинути</span></button><button type="button" class="kbar" data-act="close"><span id="fS"></span></button>', ready: (p) => { let was = -1;
-      const sync = () => { $$("input", p).forEach((i) => { const g = i.dataset.g, on = !!c.f[g]?.includes(i.value), n = c.goods.filter((x) => pass(x, c.f, g) && get(g)(x).includes(i.value)).length; i.checked = on; i.disabled = !n && !on; $("em", i.parentNode).textContent = n || ""; });
-        const n = shown(c).length, s = $("#fS", p); s.textContent = n ? `Показати ${goodsN(n)}` : "Нічого не знайшли"; if (was >= 0 && was !== n) roll(s, n > was); was = n; $(".kbar--w", p).disabled = !nF(c); };
-      p.__sync = sync; sync(); p.addEventListener("change", (e) => { const i = e.target, g = i.dataset.g; if (!g) return; const a = (c.f[g] ||= []); i.checked ? a.push(i.value) : a.splice(a.indexOf(i.value), 1); sync(); paintList(); }); } }); };
+  // ---------- The dock: one row above the tab bar, under the thumb ----------
+  // Left: all filters. Beside it: sub-sections, several can be on. They come with photos, then the photos slide down
+  // behind their names (after a pause or with the first scroll) and small cards stay. Lists without sub-sections get quick filters.
+  let dock = null, dockT = 0;
+  const fold = (on) => { clearTimeout(dockT); if (dock) dock.classList.toggle("is-fold", on || !dock.classList.contains("has-pic")); };
+  const chip = (g, v, t, on, img, n) => `<button type="button" data-qf="${g}|${esc(v)}" aria-pressed="${!!on}">${img ? `<span class="kdk__m"><img src="${img}" alt=""></span>` : ""}<span class="kdk__t">${esc(t)}<span class="kdk__x">${n == null ? "" : `<em>${br(n)}</em>`}${n != null || on ? I.close : ""}</span></span></button>`;
+  const cutDock = () => { clearTimeout(dockT); if (dock) dock.remove(); dock = null; B.classList.remove("has-dock"); };
+  const makeDock = () => { cutDock(); if (!cur || cur.route !== route || !$("#kres")) return; const o = cur.o, subs = o.nav0 && o.nav0.length > 1 ? o.nav0 : null; if (!subs && cur.goods.length < 5) return;
+    dock = document.createElement("div"); dock.className = "kdk" + (subs ? " has-pic" : ""); dock.setAttribute("role", "group"); dock.setAttribute("aria-label", "Підрозділи й фільтри");
+    dock.innerHTML = `<button type="button" class="kdk__f" data-act="filters" aria-label="Фільтри й порядок">${I.filter}<b></b></button><div class="kdk__s">${subs ? subs.map(([k, t]) => chip("sub", k, SUB[k] || t, 0, smallPic(o.all.find((p) => p.sub === k)), 0)).join("") : ""}</div>`;
+    B.append(dock); B.classList.add("has-dock"); paintDock(); fold(scrollY > 40); if (subs) dockT = setTimeout(() => fold(true), 3200); };
+  function paintDock() { if (!dock) return; const s = $(".kdk__s", dock), c = cur, own = c.o.nav0 && c.o.nav0.length > 1, n = nF(c) - (own ? (c.f.sub || []).length : 0), x = s.scrollLeft;
+    $(".kdk__f b", dock).textContent = n ? br(n) : ""; $(".kdk__f", dock).classList.toggle("is-on", !!n);
+    if (!own) { s.innerHTML = quick(c).map(([g, v, t]) => chip(g, v, t, c.f[g]?.includes(v))).join(""); s.scrollLeft = x; return; }
+    const get = GROUPS.find((g) => g[0] === "sub")[2]; $$('[data-qf^="sub|"]', s).forEach((b) => { const v = b.dataset.qf.slice(4); b.setAttribute("aria-pressed", !!c.f.sub?.includes(v)); $("em", b).textContent = br(c.goods.filter((p) => pass(p, c.f, "sub") && get(p).includes(v)).length); });
+    $$('[data-qf]:not([data-qf^="sub|"])', s).forEach((b) => b.remove()); s.insertAdjacentHTML("afterbegin", Object.entries(c.f).filter(([g]) => g !== "sub").flatMap(([g, l]) => l.map((v) => chip(g, v, lbl(g, v), 1))).join("")); if (n > (dock.__n || 0)) s.scrollLeft = 0; dock.__n = n; if (n) fold(true); }
 
-  // ---------- Catalogue: photos lead, sub-sections are one tap away ----------
-  const PICKS = [["#problem-kucheri", "assets/bundle/bundle-b.webp", "Кучері, які слухаються", (p) => p.problems?.includes("kucheri")], ["#cat-tilo-dush", "assets/shots/sense-education-bath-jelly-4.webp", "Душ як ритуал", (p) => p.sub === "dush"],
-    ["#problem-poshkodzhennia", "assets/journal/journal-2.webp", "Після фарбування", (p) => p.problems?.includes("poshkodzhennia")], ["#gifts-1000", "assets/hero-comb.webp", "Подарунки до 1 000 ₴", (p) => p.gift && p.price <= 1000], ["#mini", "assets/hero-3v.webp", "Маленькі формати", (p) => p.mini]];
-  const BIG = { tilo: "assets/journal/journal-6.webp" }; // the home page photo is too small for the full width of a phone
+  // ---------- All filters: buttons in a few rows instead of a long list of ticks ----------
+  const mFilters = () => { const c = cur, order = ["cat", "need", "price", "brand", "is"], get = (g) => GROUPS.find((x) => x[0] === g)[2], num = (g, v) => c.goods.filter((p) => get(g)(p).includes(v)).length;
+    // only what really narrows this list; needs go from the most common one
+    const rows = (g) => { const a = (g === "brand" ? [...new Set(c.goods.map((p) => p.brand))].sort().map((x) => [x, x]) : OPT[g]).filter(([v]) => num(g, v) && num(g, v) < c.goods.length); return g === "need" ? [...a].sort((x, y) => num(g, y[0]) - num(g, x[0])) : a; };
+    const html = order.map((g) => { const a = rows(g); if (!a.length) return ""; return `<fieldset class="kfg"><legend>${GROUPS.find((x) => x[0] === g)[1]}</legend>${a.map(([v, t]) => `<label><input type="checkbox" data-g="${g}" value="${esc(v)}"${c.f[g]?.includes(v) ? " checked" : ""}><span>${esc(t)} <em></em></span></label>`).join("")}</fieldset>`; }).join("")
+      + `<fieldset class="kfg"><legend>Порядок</legend>${SORT.map(([v, t]) => `<label><input type="radio" name="srt" value="${v}"${c.sort === v ? " checked" : ""}><span>${t}</span></label>`).join("")}</fieldset>`;
+    openSheet({ title: "Фільтри", cls: "ks--f", html, foot: '<button type="button" class="kbar kbar--w" data-act="clear"><span>Скинути</span></button><button type="button" class="kbar" data-act="close"><span id="fS"></span></button>', ready: (p) => { let was = -1;
+      const sync = () => { $$("[data-g]", p).forEach((i) => { const g = i.dataset.g, on = !!c.f[g]?.includes(i.value), n = c.goods.filter((x) => pass(x, c.f, g) && get(g)(x).includes(i.value)).length; i.checked = on; i.disabled = !n && !on; $("em", i.parentNode).textContent = n ? br(n) : ""; });
+        const n = shown(c).length, s = $("#fS", p); s.textContent = n ? `Показати ${goodsN(n)}` : "Нічого не знайшли"; if (was >= 0 && was !== n) roll(s, n > was); was = n; $(".kbar--w", p).disabled = !nF(c); };
+      p.__sync = sync; sync(); p.addEventListener("change", (e) => { const i = e.target, g = i.dataset.g; if (i.name === "srt") { c.sort = i.value; paintList(); return; } if (!g) return; const a = (c.f[g] ||= []); i.checked ? a.push(i.value) : a.splice(a.indexOf(i.value), 1); sync(); paintList(); }); } }); };
+
+  // ---------- Catalogue: six equal photos, one tap to a section; sub-sections wait inside it, where they have pictures ----------
+  const BIG = { tilo: "assets/journal/journal-6.webp" }; // the home page photo is too small for a phone
   const TOP = () => [["Новинки", "#new"], ["Акції", "#sale"], ["Вибір Кімера", "#choice"], ["Бренди", "#brands"], ["Подарунки", "#gifts"]];
-  const mCatalog = () => { const big = liveCats.filter((c) => inCat(c.slug).length > 1), one = liveCats.filter((c) => !big.includes(c));
-    const subs = (c) => c.subs.map(([k, t]) => [k, t, inCat(c.slug).filter((p) => p.sub === k).length]).filter((x) => x[2]);
-    return `${head("Каталог", D.goods.length)}
-      <button type="button" class="ksearch" data-act="search">${ic('<circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor"/><path d="m9.75 9.75 4.25 4.25" stroke="currentColor"/>')}<span>Бренд, засіб або категорія</span></button>
-      <nav class="kcells" aria-label="Добірки">${TOP().map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}</nav>
-      <div class="kcb">${big.map((c, i) => `<section><a class="kcb__m" href="#cat-${c.slug}"><img src="${BIG[c.slug] || c.img}" alt=""${i ? ' loading="lazy"' : ""}><span class="kplate"><b>${c.name} <span>(${inCat(c.slug).length})</span></b></span></a><nav class="kcells" aria-label="${c.name}"><a href="#cat-${c.slug}">Усе</a>${subs(c).map(([k, t, n]) => `<a href="#cat-${c.slug}-${k}">${SUB[k] || t} <em>(${n})</em></a>`).join("")}</nav></section>`).join("")}
-        <div class="kcs">${one.map((c) => `<a href="#cat-${c.slug}"><img src="${c.img}" alt="" loading="lazy"><b>${c.short}</b></a>`).join("")}</div></div>
-      <section class="ksec"><div class="ksec__h"><h2>З чим допомогти</h2></div><div class="kpb">${D.problems.map(([k, t]) => [k, t, nOf((p) => p.problems?.includes(k))]).filter((x) => x[2]).map(([k, t, n]) => `<a href="#problem-${k}"><span>${{ poshkodzhennia: "Пошкоджене", chutlyvist: "Чутлива шкіра" }[k] || t}</span><em>${n}</em></a>`).join("")}<a class="is-q" href="#quiz"><span>Пройти тест</span>${star()}</a></div></section>
-      <section class="ksec"><div class="ksec__h"><h2>Добірки</h2></div><div class="krail kpicks">${PICKS.map(([h, img, t, f]) => `<a href="${h}"><span><img src="${img}" alt="" loading="lazy"></span><b>${t}</b><i>${goodsN(nOf(f))}</i></a>`).join("")}</div></section>
-      <div class="ksec">${banner("gloss").outerHTML}</div>
-      ${rail("Бестселери", D.bestsellers, "#best")}`; };
+  const probs = () => D.problems.map(([k, t]) => [k, { poshkodzhennia: "Пошкоджене", chutlyvist: "Чутлива шкіра" }[k] || t, nOf((p) => p.problems?.includes(k))]).filter((x) => x[2]);
+  const mCatalog = () => `${head("Каталог", D.goods.length)}
+      <div class="kcg">${liveCats.map((c, i) => `<a href="#cat-${c.slug}"><img src="${BIG[c.slug] || c.img}" alt=""${i > 3 ? ' loading="lazy"' : ""}><b>${c.short} ${br(inCat(c.slug).length)}</b></a>`).join("")}</div>
+      <section class="ksec"><div class="ksec__h"><h2>Добірки</h2></div><nav class="kln2" aria-label="Добірки">${[...TOP(), ["Малі формати", "#mini"]].map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}</nav></section>
+      <section class="ksec"><div class="ksec__h"><h2>З чим допомогти</h2></div><nav class="kln2" aria-label="З чим допомогти">${probs().map(([k, t, n]) => `<a href="#problem-${k}">${t} ${br(n)}</a>`).join("")}<a class="is-q" href="#quiz">Пройти тест ${star()}</a></nav></section>
+      ${rail("Бестселери", D.bestsellers, "#best")}
+      ${gloss().outerHTML}`;
 
   // ---------- Menu: categories first, everything else smaller; all on one screen ----------
   const mMenu = () => { const at = /^cat-/.test(route || "") ? (D.cats.find((c) => route === "cat-" + c.slug || route.startsWith("cat-" + c.slug + "-")) || {}).slug : "";
-    openSheet({ title: "Меню", cls: "ks--menu", html: `<nav class="kmn" aria-label="Категорії"><a href="#catalog"><span>Увесь каталог</span><em>(${D.goods.length})</em></a>${liveCats.map((c) => `<a href="#cat-${c.slug}"${c.slug === at ? ' aria-current="page"' : ""}><span>${c.short}</span>${c.slug === at ? star() : ""}<em>(${inCat(c.slug).length})</em></a>`).join("")}</nav>
-      <nav class="kmn__c" aria-label="Добірки">${[...TOP(), ["Тест", "#quiz"], ["Журнал", "#articles"]].map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}</nav>
-      <nav class="kmn__s" aria-label="Допомога">${[["Моє замовлення", "#track"], ["Beauty coins", "#bonuses"], ["Доставка й оплата", "#shipping"], ["Повернення", "#returns"], ["Про нас", "#about-us"], ["Контакти", "#contacts"]].map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}<button type="button" data-act="support">Підтримка</button><a href="${S.instagram}" target="_blank" rel="noopener">Instagram</a></nav>` }); };
+    const col = (l) => `<div>${l.map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}`;
+    openSheet({ title: "Меню", cls: "ks--menu", html: `<nav class="kmn" aria-label="Категорії"><a href="#catalog"><span>Увесь каталог ${br(D.goods.length)}</span></a>${liveCats.map((c) => `<a href="#cat-${c.slug}"${c.slug === at ? ' aria-current="page"' : ""}><span>${c.short} ${br(inCat(c.slug).length)}</span>${c.slug === at ? star() : ""}</a>`).join("")}</nav>
+      <nav class="kmn__s" aria-label="Ще">${col([["Кабінет", "#account"], ["Моє замовлення", "#track"], ["Beauty coins", "#bonuses"], ["Доставка й оплата", "#shipping"], ["Повернення", "#returns"], ["Контакти", "#contacts"]])}<button type="button" data-act="support">Підтримка</button></div>${col([...TOP(), ["Тест", "#quiz"], ["Журнал", "#articles"], ["Про нас", "#about-us"]])}</div></nav>` }); };
 
-  // ---------- Tab bar: the open tab shows its name; the black slides from tab to tab ----------
-  let tabAt = null;
-  function paintTabs(name) { const a = $$(".tabbar a"); if (tabAt === name) return; const before = a.map((x) => x.getBoundingClientRect().left), first = tabAt === null; tabAt = name;
-    a.forEach((x) => { const on = x.getAttribute("aria-label") === name; x.classList.toggle("is-cur", on); on ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"); });
-    if (first || calm.matches || !phone.matches) return;
-    a.forEach((x, i) => { const d = before[i] - x.getBoundingClientRect().left, on = x.classList.contains("is-cur"), sv = $("svg", x);
-      if (Math.abs(d) > .5 && !on) sv.animate([{ translate: d + "px 0" }, { translate: "0 0" }], { duration: 420, easing: EASE });
-      if (on) $(".ktb__p", x).animate([{ clipPath: "inset(0 50% 0 50%)" }, { clipPath: "inset(0)" }], { duration: 420, easing: EASE }); }); }
+  // ---------- The name of the list in the top bar opens only its neighbours, right under it: where you are and what you can switch to ----------
+  let hereBox = null;
+  const closeHere = (now) => { const w = hereBox; if (!w) return; hereBox = null; H.classList.remove("ks-on"); const t = $(".ktop__t"); t.setAttribute("aria-expanded", "false"); w.style.pointerEvents = "none"; if (now === true || calm.matches) { w.remove(); return; }
+    $(".khr__sc", w).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "both" }); $(".khr__p", w).animate([{ clipPath: "inset(0)" }, { clipPath: "inset(0 0 100% 0)" }], { duration: 300, easing: EASE, fill: "both" }).finished.finally(() => w.remove()); };
+  const near = () => { const r = route, live1 = (a, f) => a.map((x) => [...f(x)]).filter((x) => x[2]);
+    if (r.startsWith("problem-")) return ["З чим допомогти", probs().map(([k, t, n]) => ["#problem-" + k, t, n]), ["Увесь каталог", "#catalog"]];
+    if (r.startsWith("brand-")) return ["Бренди", live1(D.brands, (b) => ["#brand-" + b.slug, b.name, nOf((p) => p.brand === b.name)]), ["Усі бренди", "#brands"]];
+    if (LINE.includes(r)) return ["Добірки", LINE.map((k) => ["#" + k, SPECIAL[k][0], nOf(SPECIAL[k][1])]), ["Увесь каталог", "#catalog"]];
+    return ["Каталог", liveCats.map((c) => ["#cat-" + c.slug, c.short, inCat(c.slug).length]), ["Увесь каталог", "#catalog"]]; };
+  const openHere = (btn) => { if (hereBox) return closeHere(); if (!cur || !cur.o) return menuSheet(); const [t, rows, more] = near(), w = document.createElement("div"); w.className = "khr"; w.style.top = $(".ktop").getBoundingClientRect().bottom + "px"; const here = (h) => h === "#" + route;
+    w.innerHTML = `<div class="khr__sc" data-act="here0"></div><nav class="khr__p" aria-label="${esc(t)}"><p>${t}</p>${rows.map(([h, n, c]) => `<a href="${h}"${here(h) ? ' aria-current="page" data-act="here0"' : ""}>${n} ${br(c)}${here(h) ? star() : ""}</a>`).join("")}<a class="khr__m" href="${more[1]}">${more[0]}</a></nav>`;
+    B.append(w); hereBox = w; H.classList.add("ks-on"); btn.setAttribute("aria-expanded", "true"); if (calm.matches) return;
+    $(".khr__sc", w).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420 }); $(".khr__p", w).animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }], { duration: 420, easing: EASE }); };
+  mDo.here = openHere; mDo.here0 = () => closeHere(); document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHere(); });
+
+  // ---------- Way out of a product: the top left button says where it leads ----------
+  const backName = () => { const p = stack[stack.length - 2], r = p ? p.r : PARENT(route), c = D.cats.find((x) => "cat-" + x.slug === r); if (!r) return "Головна"; if (c) return c.short; if (r.startsWith("product-")) return byId.get(r.slice(8))?.brand || "Назад"; return { catalog: "Каталог", bag: "Кошик", fav: "Обране", account: "Кабінет" }[r] || lists.get(r)?.title || "Назад"; };
+  const paintBack = () => { const b = $(".ktop .kx"), t = pageP ? backName() : ""; b.classList.toggle("kx--n", !!t); b.innerHTML = I.back + (t ? `<span>${esc(t)}</span>` : ""); b.setAttribute("aria-label", t && t !== "Назад" ? "Назад: " + t : "Назад"); };
+
+  // ---------- Footer on phones: three folding rows, contacts always in sight, every line 44px ----------
+  const footPhone = () => { const l = (a) => `<div class="kft">${a.map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}</div>`, get = (s) => $(`.footer__cols a[href^="${s}"]`), tel = get("tel:"), mail = get("mailto:");
+    const hours = $$(".footer__cols li").find((x) => /^Пн/.test(x.textContent)).textContent, where = $$(".footer__cols li").find((x) => /^Київ/.test(x.textContent)).textContent;
+    $(".footer__cols").insertAdjacentHTML("afterend", `<div class="kfoot">${acc([
+      ["Каталог", l([...liveCats.map((c) => [c.short, "#cat-" + c.slug]), ["Бренди", "#brands"], ["Подарунки", "#gifts"], ["Малі формати", "#mini"]])],
+      ["Допомога", l([["Де моє замовлення", "#track"], ["Повернення та обмін", "#returns"], ["Доставка та оплата", "#shipping"], ["Поширені запитання", "#faq"]])],
+      ["Про Kimera", l([["Про нас", "#about-us"], ["Вакансії", "#jobs"], ["Журнал", "#articles"], ["Договір оферти", "#offer"], ["Політика конфіденційності", "#policy"]])]])}
+      <div class="kft kft--c"><a href="${tel.getAttribute("href")}">${tel.textContent}</a><a href="${S.instagram}" target="_blank" rel="noopener">Instagram</a><a href="#contacts">${where}</a><span>${hours}</span><a class="is-w" href="${mail.getAttribute("href")}">${mail.textContent}</a></div></div>`); };
+
+  // ---------- Tab bar: icons never move; under them slides one black box, and the icons inside it are white ----------
+  // The box is a second, white on black, copy of the bar seen through a window; only the window (clip-path) moves.
+  let tabAt = null, tabI = 1;
+  const inkTabs = () => { const t = $(".tabbar"), k = document.createElement("span"); k.className = "ktb__k"; k.setAttribute("aria-hidden", "true"); const g = document.createElement("span"); g.className = "ktb__g"; t.append(g, k);
+    const copy = () => { k.innerHTML = $$("a", t).map((a) => `<span>${$("svg", a).outerHTML}${$("b", a) ? `<b>${$("b", a).textContent}</b>` : ""}</span>`).join(""); }; copy();
+    $$("b", t).forEach((b, i) => { if (!b.closest(".ktb__k")) new MutationObserver(() => { const c = $$("b", k)[i]; if (c) c.textContent = b.textContent; }).observe(b, { childList: true, characterData: true, subtree: true }); }); };
+  function paintTabs(name) { if (tabAt === name) return; tabAt = name; const a = $$(".tabbar a"), i = a.findIndex((x) => x.getAttribute("aria-label") === name), w = 100 / a.length;
+    a.forEach((x, n) => { x.classList.toggle("is-cur", n === i); n === i ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"); });
+    if (i >= 0) tabI = i; const h = i < 0 ? w / 2 : 0, r = 100 - w * (tabI + 1) + h, l = w * tabI + h, x = i < 0 ? 0 : 1; $(".ktb__g").style.clipPath = `inset(0 ${r}% 0 ${l}%)`; $(".ktb__k").style.clipPath = `inset(0 calc(${r}% + ${tabI < a.length - 1 ? x : 0}px) 0 calc(${l}% + ${tabI ? x : 0}px))`; }
 
   // ---------- Top bar: away while you scroll down, back at the first move up, with the name of the list in it ----------
   const mName = () => { const s = $(".ktop__t span"), h = $(".khd h1", app); if (s && h) s.textContent = (cur && cur.o && cur.o.cat && !cur.o.sub ? cur.o.cat.short : h.firstChild.textContent.trim()) + ` (${shown(cur).length})`; };
-  let glowIO = null; const glow = () => { glowIO ||= new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-live", e.isIntersecting))); $$("#app .kgl").forEach((g) => { if (!g.__io) { g.__io = 1; glowIO.observe(g); } }); };
-  const mAfter = () => { if (!phone.matches) return; glow(); syncCards(); const q = $(".ksubs .is-on", app); if (q) q.parentNode.scrollLeft = q.offsetLeft - (q.parentNode.clientWidth - q.offsetWidth) / 2; };
+  const glow = () => $$("#app [data-gl]").forEach((g) => { if (g.__gl) return; g.__gl = 1; window.__glints(g, g.dataset.gl ? SCORE(JSON.parse(g.dataset.gl)) : null); });
+  const mAfter = () => { if (!phone.matches) return; paintBack(); glow(); syncCards(); makeDock(); };
   { let y0 = 0, run = 0; addEventListener("scroll", () => { const y = Math.max(0, scrollY), d = y - y0; y0 = y; if (!phone.matches || !route || H.classList.contains("ks-on")) return;
       const h = $("#kres") && $(".khd h1", app), named = !!h && h.getBoundingClientRect().bottom < 0; if (B.classList.contains("is-named") !== named) { B.classList.toggle("is-named", named); $(".ktop__t").tabIndex = named ? 0 : -1; }
+      if (dock && Math.abs(d) < 400) { if (y < 4) { fold(false); dockT = setTimeout(() => fold(true), 3200); } else if (y > 24 && !dock.classList.contains("is-fold")) fold(true); }
       if (Math.abs(d) > 400) return; run = d * run > 0 ? run + d : d; // a jump to a remembered place is not a move of the finger
       if (y < 120 || run < -12) B.classList.remove("is-down"); else if (run > 12 && $("#kres")) B.classList.add("is-down"); }, { passive: true }); }
 
   // ---------- Router ----------
   const home = $("main"), app = document.createElement("main"); app.id = "app"; app.hidden = true; app.tabIndex = -1; home.after(app);
-  const top = document.createElement("div"); top.className = "ktop"; top.innerHTML = `<button type="button" class="kx" data-act="back" aria-label="Назад">${I.back}</button><a href="#" class="ktop__l" aria-label="Kimera, на головну">${logo}</a><button type="button" class="ktop__t" data-act="menu" aria-label="Змінити розділ" tabindex="-1"><span></span>${I.down}</button><button type="button" class="kx" data-act="menu" aria-label="Меню">${I.menu}</button>`; home.before(top);
+  const top = document.createElement("div"); top.className = "ktop"; top.innerHTML = `<button type="button" class="kx" data-act="back" aria-label="Назад">${I.back}</button><a href="#" class="ktop__l" aria-label="Kimera, на головну">${logo}</a><button type="button" class="ktop__t" data-act="here" aria-expanded="false" aria-label="Змінити розділ" tabindex="-1"><span></span>${I.down}</button><button type="button" class="kx" data-act="menu" aria-label="Меню">${I.menu}</button>`; home.before(top);
   const TITLE = { catalog: "Каталог", bag: "Кошик", fav: "Обране", brands: "Бренди", articles: "Журнал", quiz: "Тест", account: "Кабінет" }, baseTitle = document.title;
   const view = (r) => {
     const m = (p) => (r.startsWith(p) ? r.slice(p.length) : null); let x;
@@ -597,13 +643,15 @@
   const isKnown = () => { const h = decodeURIComponent(location.hash.slice(1)); return h && !document.getElementById(h) ? h : ""; };
   const render = (r) => {
     const was = document.querySelector("body > main .loyalty, #app .loyalty"); if (loyMark && was) { loyMark.replaceWith(was); loyMark = null; }
-    clearInterval(clock); nodes.clear(); B.classList.remove("is-down", "is-named"); pageP = null; justAdded = 0; barHtml = null; $$(".ksn").forEach((x) => x.remove()); route = r; closeSheet(true); closeMega(true);
+    clearInterval(clock); nodes.clear(); closeHere(true); cutDock(); B.classList.remove("is-down", "is-named"); pageP = null; justAdded = 0; barHtml = null; $$(".ksn").forEach((x) => x.remove()); route = r; closeSheet(true); closeMega(true);
     if (!r) { app.innerHTML = ""; app.hidden = true; home.hidden = false; B.classList.remove("is-app", "is-w", "is-quiz", "is-co"); document.title = baseTitle; }
     else { const h = view(r)(); if (location.hash.slice(1) !== encodeURI(r) && isKnown() !== r) return; app.innerHTML = h; app.hidden = false; home.hidden = true; B.classList.add("is-app"); after(); const t = $("h1", app); document.title = (t ? t.textContent.replace(/\s*\(.*$/, "") : TITLE[r] || "Kimera") + " | Kimera"; }
     paintTabs(TAB(r)); paintAct(); };
   const go = () => {
-    const r = isKnown(); if (r === route) return; const prev = stack[stack.length - 1]; if (prev) prev.y = lastY;
-    let y = 0; const back = stack.length > 1 && stack[stack.length - 2].r === r; if (back) { stack.pop(); y = stack[stack.length - 1].y || 0; } else stack.push({ r, y: 0 });
+    let r = isKnown(), pre = 0; const sc = phone.matches && D.cats.find((c) => r.startsWith("cat-" + c.slug + "-") && c.subs.some((x) => r === `cat-${c.slug}-${x[0]}`));
+    if (sc) { const k = r.slice(sc.slug.length + 5); r = "cat-" + sc.slug; pre = 1; history.replaceState(history.state, "", "#" + r); lists.set(r, { route: r, f: new Set(inCat(sc.slug).map((p) => p.sub)).size > 1 ? { sub: [k] } : {}, sort: "pop", n: 24 }); if (r === route) { render(r); jump(0); return; } } // on phones a sub-section is its section with one card on
+    if (r === route) return; const prev = stack[stack.length - 1]; if (prev) prev.y = lastY;
+    let y = 0; const back = stack.length > 1 && stack[stack.length - 2].r === r; if (!back && !pre && phone.matches) lists.delete(r); if (back) { stack.pop(); y = stack[stack.length - 1].y || 0; } else stack.push({ r, y: 0 });
     if (stack.length > 40) stack.shift();
     const swap = () => { render(r); jump(y); if (!r) { dispatchEvent(new Event("resize")); requestAnimationFrame(() => jump(y)); } };
     // the tapped card's photo becomes the product's photo
@@ -670,7 +718,8 @@
   // ---------- Links of the home page ----------
   const link = (sel, h, i = 0) => { const a = $$(sel)[i]; if (a) a.setAttribute("href", h); };
   ["#catalog", "#new", "#brands", "#sale", "#choice"].forEach((h, i) => link(".header__nav a", h, i)); link(".seg--fav", "#fav"); link("#cartBtn", "#bag"); link(".hmore__menu a", "#account", 1);
-  { const t = $(".tabbar"); t.insertAdjacentHTML("beforeend", `<a href="#account" aria-label="Кабінет">${I.user.replace('class="kic" ', "")}</a>`); $$("a", t).forEach((a) => { a.insertAdjacentHTML("beforeend", `<span class="ktb__p" aria-hidden="true">${a.getAttribute("aria-label")}</span>`); const h = { Каталог: "#catalog", Обране: "#fav", Кошик: "#bag" }[a.getAttribute("aria-label")]; h && a.setAttribute("href", h); }); }
+  B.append($("#heartClip").closest("svg")); // the thin heart is cut by this shape: inside the hidden home page it stops working
+  { const t = $(".tabbar"); $$("a", t).forEach((a) => { const h = { Каталог: "#catalog", Обране: "#fav", Кошик: "#bag" }[a.getAttribute("aria-label")]; h && a.setAttribute("href", h); }); inkTabs(); }
   $("#header").insertAdjacentHTML("afterbegin", `<a href="#" class="seg seg--home" aria-label="Kimera, на головну">${logo}</a>`);
   const HERO = ["#catalog", "#product-" + D.bundle.id, "#brand-sense-education", "#product-sense-education-bath-jelly-smereka", "#new", "#cat-oblychchia"];
   $$(".link-u").forEach((a) => a.setAttribute("href", { "Усі товари": "#best", "Усі набори": "#cat-volossia-nabory", Архів: "#articles" }[a.textContent.trim().replace(/\u00a0/g, " ")] || "#catalog"));
@@ -681,6 +730,7 @@
     if (tt) tt.closest("li").remove(); // no TikTok page is known yet
     if (ig) ig.closest("ul").insertAdjacentHTML("beforeend", '<li><a href="#contacts">Контакти</a></li><li><a href="#track">Де моє замовлення</a></li><li><a href="#returns">Повернення та обмін</a></li>'); }
   $$(".footer a").forEach((a) => { const h = FOOT[a.textContent.trim().replace(/\u00a0/g, " ")]; if (h) { a.setAttribute("href", h); if (/^http/.test(h)) { a.target = "_blank"; a.rel = "noopener"; } } });
+  footPhone();
   $$("#journal .jcard").forEach((c) => { const t = c.textContent.replace(/\u00a0/g, " "), j = D.journal.find((x) => t.includes(x.title.replace(/\u00a0/g, " "))); if (j) c.setAttribute("href", "#article-" + j.id); });
 
   // ---------- Clicks ----------

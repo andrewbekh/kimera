@@ -63,8 +63,8 @@
       let W, bottom;
       if (phone.matches) {
         if (sf.parentElement !== document.body) document.body.append(sf);
-        const promo = document.getElementById("promo"), ty = Math.max(0, Math.floor(promo ? promo.getBoundingClientRect().bottom : 0)); // whole pixels: no hairline of the photo between row and panel
-        sf.style.setProperty("--ty", ty + "px"); W = vw; bottom = ty + 40;
+        // the field stands at the bottom, under the thumb: the box is exactly the part of the screen the keyboard leaves free
+        const v = window.visualViewport; sf.style.setProperty("--ty", (v ? v.offsetTop : 0) + "px"); sf.style.setProperty("--vh", vh + "px"); W = vw; bottom = 48;
       } else {
         if (sf.parentElement !== header) header.append(sf);
         const h = header.getBoundingClientRect(), s = seg.getBoundingClientRect();
@@ -109,8 +109,8 @@
       paint(); scroll.scrollTop = 0;
       const h1 = sf.__h = panel.offsetHeight; if (glide) glide.cancel();
       if (h0 === h1 || calm.matches) return;
-      if (h1 < h0) sp.style.height = h0 + "px";
-      glide = panel.animate([{ clipPath: `inset(0 0 ${h1 - h0}px 0)` }, { clipPath: "inset(0 0 0px 0)" }], { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" });
+      const up = phone.matches; if (h1 < h0 && !up) sp.style.height = h0 + "px";
+      glide = panel.animate(up ? [{ clipPath: `inset(${h1 - h0}px 0 0 0)` }, { clipPath: "inset(0px 0 0 0)" }] : [{ clipPath: `inset(0 0 ${h1 - h0}px 0)` }, { clipPath: "inset(0 0 0px 0)" }], { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" });
       const g = glide; g.onfinish = g.oncancel = () => { if (glide === g || g.playState === "finished") sp.style.height = ""; };
     };
 
@@ -163,7 +163,7 @@
     });
     // the menu changes under an open field: window size, the counter by "Корзина", the phone's keyboard, the promo strip
     const again = () => { if (!open) return; const c = cols, s = side; place(); if (c !== cols || s !== side) { sf.classList.add("is-set"); paint(); } };
-    addEventListener("resize", again); if (window.visualViewport) visualViewport.addEventListener("resize", again);
+    addEventListener("resize", again); if (window.visualViewport) ["resize", "scroll"].forEach((n) => visualViewport.addEventListener(n, again));
     if (window.ResizeObserver) new ResizeObserver(again).observe(seg);
     let sq = 0; addEventListener("scroll", () => { if (open && !sq) sq = requestAnimationFrame(() => { sq = 0; if (open) place(); }); }, { passive: true });
 
