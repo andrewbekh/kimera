@@ -1138,7 +1138,7 @@ const growInto = (o) => {
     if (brise) brise.finish(); window.__broqCalm && window.__broqCalm();
     const i = ccur, c = D.collab[i], q = +t.dataset.p, j = +t.dataset.j, m = c.images[j], box = $("#collabAngles");
     const im = $(`.collab__ph[data-c="${i}"]`, prev); if (!im) return;
-    const swap = () => { im.src = MD(m.src); im.classList.toggle("is-cover", m.cutout === false); inkOn($(".cnum", prev), m.src); };
+    const swap = () => { im.src = MD(m.src); im.classList.toggle("is-cover", m.cutout === false); inkOn($(".cnum", prev), m.src); window.__broqHover && window.__broqHover(); };
     bpos = q; window.__broqNum && window.__broqNum(j + 1, 1);
     if (reduced || !matchMedia("(min-width: 1181px)").matches) { swap(); box.replaceChildren(...tilesFor(i, q).map((k) => mkTile(i, k))); return; }
     // the photo being covered: a copy of it over the frame takes the hero's blur-out (the frame's own image is pinned by CSS)
@@ -1275,11 +1275,12 @@ const growInto = (o) => {
     let anim = null, back = null, cur = null;
     const T = (u) => u.replace("/broq/bk/md/", "/broq/md/").replace(/\.jpg$/, ".webp");
     const restore = () => { if (cur && cur.im.getAttribute("src") === cur.t) cur.im.src = cur.b; cur = null; };
-    const enter = () => { if (reduced || brise || pchg) return; const im = $(".collab__ph.is-on", prev); if (!im) return;
+    let seen = false; // the swirl is always there, very slow; under the cursor it turns at its full speed
+    const enter = () => { if (calmOS || !seen || brise || pchg) return; const im = $(".collab__ph.is-on", prev); if (!im) return;
       const b = im.getAttribute("src"); if (!b || !b.includes("/broq/bk/md/") || !mainSrc.some((m) => MD(m.src) === b)) return; if (anim) return;
       const t = T(b), q = new Image(); q.src = t;
       (q.decode ? q.decode() : Promise.resolve()).then(() => {
-        if (!prev.matches(":hover") || brise || pchg) return;
+        if (!seen || anim || brise || pchg || im.getAttribute("src") !== b || !im.classList.contains("is-on")) return;
         clearTimeout(back); back = null;
         im.src = t; cur = { im, b, t };
         anim = true; if (window.__swirl) window.__swirl(true); else prev.classList.add("is-live");
@@ -1288,9 +1289,8 @@ const growInto = (o) => {
       if (window.__swirl) { clearTimeout(back); back = null; window.__swirl(false, () => { if (!anim) restore(); }); return; }
       prev.classList.remove("is-live");
       clearTimeout(back); back = setTimeout(() => { back = null; if (!anim) restore(); }, 720); };
-    prev.addEventListener("pointerenter", enter); prev.addEventListener("pointerleave", leave);
-    prev.addEventListener("pointermove", () => { if (!anim) enter(); }, { passive: true }); // a fallback entry (the frame may come under a still cursor)
-    window.__broqHover = () => { if (prev.matches(":hover")) enter(); };
+    if ("IntersectionObserver" in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; seen ? enter() : leave(); }).observe(prev);
+    window.__broqHover = enter;
     addEventListener("scroll", () => { clearTimeout(window.__bhT); window.__bhT = setTimeout(window.__broqHover, 120); }, { passive: true });
     window.__broqSoft = () => { const h = cur; anim = null; prev.classList.remove("is-live"); clearTimeout(back); back = null;
       if (window.__swirl) window.__swirl(false, () => { if (!anim) restore(); }); else restore(); return h; };
@@ -1396,11 +1396,17 @@ const growInto = (o) => {
   // is on the piece or on the names. Tiny WebGL canvas (low-res, the wash is soft anyway), drawn only
   // while active; it eases in and out, so at rest the CSS gradient shows unchanged.
   (() => {
-    const pv = $(".collab__preview"); if (!pv || reduced) return; // back on: driven by the hover logic above (window.__swirl)
-    const cv = document.createElement("canvas"); cv.className = "collab__swirl"; cv.width = 186; cv.height = 248; pv.prepend(cv);
-    const gl = cv.getContext("webgl", { premultipliedAlpha: false, antialias: false }); if (!gl) return;
+    const pv = $(".collab__preview"); if (!pv) return; // back on: driven by the hover logic above (window.__swirl)
+    // the painter: paints the swirl on any canvas; the shop pages use it too (window.__swirlOn)
+    const painter = (cv) => {
+    const gl = cv.getContext("webgl", { premultipliedAlpha: false, antialias: false }); if (!gl) return null;
     const vs = "attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
-    const fs = `precision mediump float;varying vec2 uv;uniform float t;uniform float k;
+    const fs = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+      #else
+      precision mediump float;
+      #endif
+      varying vec2 uv;uniform float t;uniform float k;
       vec3 blob(vec2 q,vec2 c,vec2 r,vec3 col,vec3 acc){float d=length((q-c)/r);return mix(acc,col,clamp(1.-d,0.,1.));}
       vec3 wash(vec2 q){ // same stops as the CSS wash (y down)
         vec3 a=mix(vec3(.859,.886,.875),vec3(.780,.808,.824),smoothstep(0.,.5,q.y));
@@ -1414,6 +1420,7 @@ const growInto = (o) => {
       // slower, so spiral arms show. Two phases of the same flow cross-fade, each living 6s, so it never winds up
       // into thin threads. Colours a touch richer while it moves (same hues); k = 0 draws exactly the still wash.
       vec2 tw(vec2 d,float tt,float r){float ang=k*3.2*exp(-r*r*2.5)+k*tt*(1.4*exp(-r*r*3.)+.4);float s=sin(ang),co=cos(ang);vec2 w=vec2(co*d.x-s*d.y,s*d.x+co*d.y);w.x/=.8;return w;}
+      float ar(float th,float r,float tt){return sin(3.*(th+k*3.2*exp(-r*r*2.5)+k*tt*(1.4*exp(-r*r*3.)+.4)*.5)-r*9.);}
       void main(){
         vec2 q=vec2(uv.x,1.-uv.y),c=vec2(.5),d=q-c; d.x*=.8;
         float r=length(d);
@@ -1421,25 +1428,31 @@ const growInto = (o) => {
         vec3 col=wash(c+tw(d,a*P,r))*wa+wash(c+tw(d,b*P,r))*wb;
         float l=dot(col,vec3(.299,.587,.114)); col=l+(col-l)*(1.+2.1*k); col=(col-.82)*(1.+.9*k)+.82;
         // three soft arms: a light one and two tinted, wound by the same twist (gone at k = 0)
-        float th=atan(d.y,d.x)+k*(3.2*exp(-r*r*2.5))+k*t*(1.4*exp(-r*r*3.)+.4)*.5, arm=sin(3.*th-r*9.);
+        float th=atan(d.y,d.x), arm=ar(th,r,a*P)*wa+ar(th,r,b*P)*wb; // same two phases: it can turn for hours
         float ac=smoothstep(.04,.22,r); col=mix(col,vec3(.97,.98,1.),k*.32*ac*smoothstep(.35,1.,arm)); col=mix(col,vec3(.62,.66,.86),k*.22*ac*smoothstep(.35,1.,-arm));
         float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5; // invisible dither: no bands
         gl_FragColor=vec4(col+n/255.,1.);}`;
     const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
     gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const uT = gl.getUniformLocation(pr, "t"), uK = gl.getUniformLocation(pr, "k");
+    return (t, k) => { if (gl.isContextLost()) return false; gl.uniform1f(uT, t % 6); gl.uniform1f(uK, k); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true; }; }; // the flow repeats every 6
+    window.__swirlOn = painter; if (calmOS) return;
+    const cv = document.createElement("canvas"); cv.className = "collab__swirl"; cv.width = 186; cv.height = 248; pv.prepend(cv);
+    const paint = painter(cv); if (!paint) { cv.remove(); return; }
+    let rate = .12, drawn = 0; const fine = matchMedia("(hover: hover)");
     let on = false, k = 0, t0 = 0, raf = 0, last = 0, kFrom = 0, kT = 0;
     const SS = (x) => x * x * x * (x * (x * 6 - 15) + 10); // smootherstep: soft start and soft finish
     const frame = (now) => {
       const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
       kT += dt; const D = on ? .8 : .9, x = Math.min(1, kT / D); k = kFrom + ((on ? 1 : 0) - kFrom) * SS(x); // in 1.2s, out 0.9s, from wherever it was
-      t0 += dt * k; // the turning itself speeds up from zero with the twist
-      gl.uniform1f(uT, t0); gl.uniform1f(uK, k); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      const hot = fine.matches && pv.matches(":hover"); rate += ((hot ? 1 : .12) - rate) * (1 - Math.exp(-dt / .5));
+      t0 += dt * k * rate; // the turning itself speeds up from zero with the twist
+      if (k < 1 || rate > .15 || now - drawn > 45) { drawn = now; paint(t0, k); } // slow: some 20 pictures a second are plenty
       if (on || k > .003) raf = requestAnimationFrame(frame); else { raf = 0; last = 0; t0 = 0; cv.classList.remove("is-on"); const f = calm; calm = null; f && f(); }
     };
     let calm = null;
@@ -2500,7 +2513,7 @@ document.addEventListener("pointerleave", (e) => { const v = e.target.closest &&
 /* price bars: the black keeps 12px from the screen edges (16:05). A product card that touches a screen edge moves
    its whole text column (brand, name, price bar) in by the missing amount, so the bar starts 12px from the edge, the
    price stays in line with the name and nothing moves on hover (rules) */
-(() => { const set = (c) => { const body = c.querySelector(".pcard__body"); if (!body) return;
+(() => { const set = (c) => { const body = c.querySelector(".pcard__body"); if (!body || c.closest(".kgrid, .krail")) return; // lists of the shop have their own 2px (app.css)
     const r = c.getBoundingClientRect(), W = document.documentElement.clientWidth;
     const el = Math.min(12, Math.max(0, 12 - r.left)), er = Math.min(12, Math.max(0, r.right - (W - 12)));
     body.style.paddingLeft = (12 + el).toFixed(1) + "px"; body.style.paddingRight = (12 + er).toFixed(1) + "px";

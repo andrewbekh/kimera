@@ -136,10 +136,10 @@
     cur = lists.get(route) || { route, f: {}, sort: "pop", n: 24 }; Object.assign(cur, { goods, title }); lists.set(route, cur);
     if (phone.matches) return mListing(route, title, goods, o);
     return `<div class="kwarm">${o.crumbs || crumbs(["Каталог", "#catalog"], [title])}${o.hero || ""}${head(title, goods.length, o.sub)}${o.nav || ""}
-      ${goods.length ? `<div class="ktools"><button type="button" data-act="filters">${I.filter}<span>Фільтри<b id="fN"></b></span></button><button type="button" data-act="sort">${I.sort}<span id="sN"></span></button></div><div class="kchips kchips--sel" id="sel"></div><div id="kres"></div>` : empty("Уже в дорозі", `У розділі «${title}» товари з’являться зовсім скоро, а поки поглянь на те, що радять наші майстри`, btn("Вибір Кімера", "#choice"))}</div>
+      ${goods.length ? `<div class="ktools"><button type="button" data-act="filters" aria-label="Фільтри">${I.filter}<span id="fN"></span></button><button type="button" data-act="sort">${I.sort}<span id="sN"></span></button></div><div class="kchips kchips--sel" id="sel"></div><div id="kres"></div>` : empty("Уже в дорозі", `У розділі «${title}» товари з’являться зовсім скоро, а поки поглянь на те, що радять наші майстри`, btn("Вибір Кімера", "#choice"))}</div>
       ${o.after || ""}`; };
   const paintList = (soft) => { const box = $("#kres"); if (!box || !cur) return; if (phone.matches) return mPaint(box, soft); const r = shown(cur), n = nF(cur);
-    $("#fN").textContent = n ? ` (${n})` : ""; $("#sN").textContent = SORT.find((s) => s[0] === cur.sort)[1];
+    $("#fN").textContent = n ? br(n) : ""; $("#fN").parentElement.setAttribute("aria-label", "Фільтри" + (n ? `, обрано ${n}` : "")); $("#sN").textContent = SORT.find((s) => s[0] === cur.sort)[1];
     const c = $(".khd h1 span"); if (c) c.textContent = `(${r.length})`;
     $("#sel").innerHTML = n ? Object.entries(cur.f).flatMap(([g, a]) => a.map((v) => `<button type="button" data-off="${g}|${esc(v)}">${esc(lbl(g, v))}${I.close}</button>`)).join("") + '<button type="button" class="is-plain" data-act="clear">Скинути все</button>' : "";
     const last = Object.entries(cur.f).filter((x) => x[1].length).pop();
@@ -183,7 +183,7 @@
   const revOf = (p) => [...st.myRev.filter((r) => r.id === p.id), ...D.reviews.filter((r) => D.bestsellers[r.product] === p), ...(phone.matches ? D.more.filter((r) => r.id === p.id) : [])];
   const revHtml = (r) => `<li class="krev"><div>${r.avatar ? `<img src="${r.avatar}" alt="" loading="lazy">` : ""}<p><b>${esc(r.author)}</b><span>${esc(r.when)}${r.stars ? `, ${"★".repeat(r.stars)}` : ""}</span></p></div><p>${esc(r.text)}</p></li>`;
   const product = (p) => { const c = D.cats.find((x) => x.slug === p.cat), s = c.subs.find((x) => x[0] === p.sub), b = D.brands.find((x) => x.name === p.brand);
-    const big = p.jewel ? p.img.replace("assets/broq/", "assets/broq/bk/md/").replace(/\.webp$/, ".jpg") : p.img, imgs = [big, ...(p.gal || (p.img2 ? [p.img2] : []))], o = optsOf(p), rev = revOf(p), same = D.goods.filter((x) => x !== p && x.cat === p.cat && !x.soldOut).sort((a, d) => (d.sub === p.sub) - (a.sub === p.sub)).slice(0, 8);
+    const imgs = [p.img, ...(p.gal || (p.img2 ? [p.img2] : []))], o = optsOf(p), rev = revOf(p), same = D.goods.filter((x) => x !== p && x.cat === p.cat && !x.soldOut).sort((a, d) => (d.sub === p.sub) - (a.sub === p.sub)).slice(0, 8);
     const coins = Math.floor((picked(p) || p).price * level()[2] / 100);
     return `<article class="kp" data-id="${p.id}">${crumbs(["Каталог", "#catalog"], [c.name, "#cat-" + c.slug], ...(s ? [[s[1], `#cat-${c.slug}-${s[0]}`]] : []), [p.name])}
       <div class="kp__in"><div class="kg">${phone.matches ? gal(p, imgs) : `<div class="kg__t" tabindex="0" aria-label="Фото товару">${imgs.map((u, i) => `<div class="kg__s${i || p.cover || p.jewel ? " is-cover" : ""}"><img src="${esc(u)}" alt="${i ? "" : esc(p.name)}" ${i > 1 ? 'loading="lazy"' : ""}></div>`).join("")}</div>`}
@@ -534,10 +534,11 @@
   const cutDock = () => { clearTimeout(dockT); if (dock) dock.remove(); dock = null; B.classList.remove("has-dock"); };
   const makeDock = () => { cutDock(); if (!cur || cur.route !== route || !$("#kres")) return; const o = cur.o, subs = o.nav0 && o.nav0.length > 1 ? o.nav0 : null; if (!subs && cur.goods.length < 5) return;
     dock = document.createElement("div"); dock.className = "kdk" + (subs ? " has-pic" : ""); dock.setAttribute("role", "group"); dock.setAttribute("aria-label", "Підрозділи й фільтри");
-    dock.innerHTML = `<button type="button" class="kdk__f" data-act="filters">${I.filter}<span><b></b><b></b></span></button><div class="kdk__s">${subs ? subs.map(([k, t]) => chip("sub", k, SUB[k] || t, 0, smallPic(o.all.find((p) => p.sub === k)), 0)).join("") : ""}</div>`;
+    dock.innerHTML = `<button type="button" class="kdk__f" data-act="filters" aria-label="Фільтр і сортування">${I.filter}<span></span></button><div class="kdk__s">${subs ? subs.map(([k, t]) => chip("sub", k, SUB[k] || t, 0, smallPic(o.all.find((p) => p.sub === k)), 0)).join("") : ""}</div>`;
     B.append(dock); B.classList.add("has-dock"); paintDock(); fold(scrollY > 40); if (subs) dockT = setTimeout(() => fold(true), 3200); };
   function paintDock() { if (!dock) return; const s = $(".kdk__s", dock), c = cur, own = c.o.nav0 && c.o.nav0.length > 1, n = nF(c) - (own ? (c.f.sub || []).length : 0), x = s.scrollLeft;
-    { const b = $(".kdk__f", dock), l = $$("b", b), own1 = c.sort !== "pop"; l[0].textContent = n ? `Фільтр ${br(n)}` : own1 ? "Фільтр" : "Фільтр і"; l[1].textContent = own1 ? ORD[c.sort][0] : "Сортування"; if (!n && !own1) l[1].textContent = "сортування"; b.classList.toggle("is-on", !!n || own1); } // two lines: what is on, and the order
+    { const b = $(".kdk__f", dock), own1 = c.sort !== "pop"; $("span", b).textContent = n ? br(n) : ""; b.classList.toggle("is-on", !!n || own1); // the icon alone, no word; black with "( 2 )" when something is on
+      b.setAttribute("aria-label", "Фільтр і сортування" + (n ? `, обрано ${n}` : "") + (own1 ? `, ${ORD[c.sort][0].toLowerCase()}` : "")); }
     if (!own) { s.innerHTML = quick(c).map(([g, v, t]) => chip(g, v, t, c.f[g]?.includes(v))).join(""); s.scrollLeft = x; return; }
     const get = GROUPS.find((g) => g[0] === "sub")[2]; $$('[data-qf^="sub|"]', s).forEach((b) => { const v = b.dataset.qf.slice(4); b.setAttribute("aria-pressed", !!c.f.sub?.includes(v)); $("em", b).textContent = br(c.goods.filter((p) => pass(p, c.f, "sub") && get(p).includes(v)).length); });
     $$('[data-qf]:not([data-qf^="sub|"])', s).forEach((b) => b.remove()); s.insertAdjacentHTML("afterbegin", Object.entries(c.f).filter(([g]) => g !== "sub").flatMap(([g, l]) => l.map((v) => chip(g, v, lbl(g, v), 1))).join("")); if (n > (dock.__n || 0)) s.scrollLeft = 0; dock.__n = n; if (n) fold(true); }
@@ -625,6 +626,24 @@
       <section class="ksec"><div class="ksec__h"><h2>З чим допомогти</h2></div><nav class="knd" aria-label="З чим допомогти">${probs().map(([k, t]) => `<a href="#problem-${k}"${NINK.includes(k) ? ' class="is-k"' : ""}><i><img src="assets/needs/${k}.webp" alt="" loading="lazy"></i><em aria-hidden="true">( ${t[0]} )</em><b>${t}</b></a>`).join("")}${quizBan().outerHTML}</nav></section>
       ${rail("Бестселери", D.bestsellers, "#best")}
       ${gloss().outerHTML}`;
+
+  // ---------- The broq swirl under every broq piece ----------
+  // One small WebGL canvas paints the swirl of the home page (main.js, __swirlOn), very slowly; the picture is copied to the
+  // canvases of the pieces on screen, so a long list costs as much as one card. Without WebGL the still wash of the CSS stays.
+  const swirls = (() => { const CUT = new Set(D.goods.filter((p) => p.jewel).map((p) => p.img.split("/").pop())), all = new Set(), W = 150, H = 200;
+    let src = null, paint = null, n = 0, on = 0, last = 0, t = 2;
+    const cut = (im) => { const u = im.getAttribute("src") || ""; return u.includes("assets/broq/") && !u.includes("/bk/") && CUT.has(u.split("/").pop()); };
+    const start = () => { src = document.createElement("canvas"); src.width = W; src.height = H; paint = window.__swirlOn && window.__swirlOn(src); };
+    const copy = (c) => { const g = c.__g; if (c.__turn) g.setTransform(-1, 0, 0, -1, W, H); g.drawImage(src, 0, 0); }; // every other one upside down: neighbours are not twins
+    const step = (now) => { all.forEach((c) => { if (!c.isConnected) { io.unobserve(c); all.delete(c); } }); const see = [...all].filter((c) => c.__see); if (!see.length) { on = 0; return; }
+      if (now - last > 45) { t += Math.min(.1, (now - last) / 1000) * .12; last = now; if (paint(t, 1)) see.forEach(copy); else { on = 0; paint = null; setTimeout(() => { start(); go(); }, 1000); return; } }
+      requestAnimationFrame(step); };
+    const go = () => { if (!on && paint && !calmOS.matches) { on = 1; requestAnimationFrame(step); } };
+    const io = new IntersectionObserver((es) => { es.forEach((e) => { e.target.__see = e.isIntersecting; }); go(); }, { rootMargin: "80px" });
+    const scan = () => $$('img[src*="assets/broq/"]').forEach((im) => { const box = im.parentElement; if (box.__sw || !cut(im) || box.closest(".collab")) return; box.__sw = 1; box.classList.add("is-swirl");
+      if (!src) start(); if (!paint) return; const c = document.createElement("canvas"); c.className = "kswirl"; c.width = W; c.height = H; c.setAttribute("aria-hidden", "true"); c.__g = c.getContext("2d", { alpha: false }); c.__turn = n++ % 2;
+      paint(t, 1); copy(c); box.prepend(c); all.add(c); io.observe(c); });
+    new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); return scan; })();
 
   // ---------- Blurred fireworks in our colours: the sale tile in the catalogue and in the menu ----------
   // Drawn on a tiny canvas and stretched, so the blur costs nothing. A shot rises, opens into soft petals, melts; about one a second.
