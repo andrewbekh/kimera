@@ -408,6 +408,12 @@ body.is-co .benefits, body.is-co .footer { display: none; }
   .kg .kg__f { left: 0; right: auto; width: 48px; height: 48px; } .kg .kg__f .kic { width: 24px; height: 24px; } .kg .kg__f .h { stroke-width: 1.34; } .kg .kg__n { left: auto; right: 12px; bottom: 14px; } .kg > * { z-index: 1; } .kg > .kg__t { z-index: 0; }
   .kg .kg__d { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; gap: 2px; pointer-events: none; } .kg__d i { width: 16px; height: 2px; background: var(--bg-canvas); } .kg__d .is-on { background: #000; }
   .kp__p { padding-top: 23px; }
+  /* small format and the set, under the price */
+  .kmi { display: flex; align-items: center; justify-content: space-between; gap: 7px; width: 100%; min-height: 44px; margin-top: 24px; padding: 0 12px 2px; background: var(--bg-accent); text-align: left; line-height: 1.16; } .kmi .kic { flex: none; } .kmi .kic:last-child { display: none; }
+  .kp__i:has(.kopt [data-mini][aria-checked="true"]) .kmi .kic { display: none; } .kp__i:has(.kopt [data-mini][aria-checked="true"]) .kmi .kic:last-child { display: block; }
+  .kinst { padding-top: 24px; } .kinst h2 { font-size: 20px; line-height: 1.1; letter-spacing: -.02em; padding-bottom: 12px; } .kinst__c { background: var(--bg-product); } .kinst__c > a { display: block; }
+  .kinst__m { display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 14px; overflow: hidden; } .kinst__m img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; transform: scale(1.3); transform-origin: 50% 80%; }
+  .kinst__t { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0 12px 14px; } .kinst__t b { font-weight: inherit; } .kinst__t > span { white-space: nowrap; } .kinst .kbar { height: 44px; }
   /* three facts */
   .kfc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 24px 0; } .kfc li { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; min-height: 112px; padding: 12px 0 12px 12px; line-height: 1.16; } .kfc .kic { margin-left: -1px; } .kcoin { display: block; flex: none; width: 20px; height: 20px; margin: -2px 0 0 -1px; }
   .kfc--ok { background: #dcefb6; } .kfc--go { background: #d4e6fa; } .kfc--coin { isolation: isolate; background: #524470 url("../assets/coins-poster.webp") center / cover; color: #fff; } .kfc__fl { position: absolute; inset: 0; z-index: -1; } .kfc__fl .loyalty__flowers { z-index: 0; }
