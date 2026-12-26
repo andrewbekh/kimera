@@ -441,7 +441,7 @@
     return K.card(p, p.n).replace(/<\/button>\s*<\/div>\s*<div class="pcard__body">[\s\S]*$/, `</button>${volume(p) ? `<span class="kc__v">${volume(p)}</span>` : ""}${p.img2 ? '<span class="kc__d" aria-hidden="true"><i></i><i></i></span>' : ""}</div>
       <div class="pcard__body"><div><p class="t-body-sm pcard__brand">${esc(p.brand)}</p><p class="t-body-sm pcard__name">${esc(p.name)}</p></div>${foot}</div></article>`); };
   // what is in the cart: the row is black and counts; a price range gives way to the price of the chosen volume
-  function syncCards() { document.querySelectorAll("#app [data-cq], #bestsellers [data-cq], .hrev [data-cq]").forEach((f) => { const n = qty(f.dataset.cq), t = f.querySelector(".kc__n"), a = f.querySelector(".kc__a"), turn = f.classList.contains("is-in") !== !!n, x0 = turn && f.__on ? a.getBoundingClientRect().left : 0;
+  function syncCards() { document.querySelectorAll("#app [data-cq], #bestsellers [data-cq]").forEach((f) => { const n = qty(f.dataset.cq), t = f.querySelector(".kc__n"), a = f.querySelector(".kc__a"), turn = f.classList.contains("is-in") !== !!n, x0 = turn && f.__on ? a.getBoundingClientRect().left : 0;
     if (n) t.textContent = n; f.classList.toggle("is-in", !!n); f.querySelector(".kc__m").tabIndex = n ? 0 : -1; const r = f.querySelector(".kc__r"); if (r) r.textContent = n ? uah(unit(inBag(f.dataset.cq).pop())) : r.dataset.r;
     if (turn && f.__on && !calm.matches) { const d = x0 - a.getBoundingClientRect().left; if (d) a.animate([{ transform: `translateX(${d}px)` }, { transform: "none" }], { duration: 420, easing: EASE }); } f.__on = 1; }); } // the plus rides to the edge together with the black
   const roll = (el, up) => { if (el && !calm.matches) el.animate([{ transform: `translateY(${up ? 60 : -60}%)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: OUT }); };
@@ -590,9 +590,13 @@
       <button type="button" class="kbar" data-act="qa" data-id="${x.id}"><span>Набір до кошика</span>${I.plus}</button></div></section>`; };
   const facts = (p, coins) => `<ul class="kfc">${p.soldOut ? "" : `<li class="kfc--ok">${I.check}<span>В наявності</span></li>`}<li class="kfc--coin">${COIN}<span>Повернемо ${coinsN(coins).replace(/ /g, "\u00a0")}</span></li><li class="kfc--go">${I.truck}<span>${p.price >= S.freeFrom ? "Доставка безкоштовна, крім\u00a0кур’єра" : shipWhen()}</span></li>${p.price >= S.giftFrom ? `<li class="kfc--w">${I.gift}<span>До замовлення додамо подарунок на вибір</span></li>` : ""}</ul>`;
   // Reviews: quote marks hang in the margin; the second paragraph starts with an indent, as in "Про нас"; the next review looks in from the right
-  const mRev = (r) => { const s = r.text.match(/[^.!?]+(?:[.!?]+|$)\s*/g) || [r.text], half = r.text.length / 2; let a = "", i = 0; do a += s[i++]; while (i < s.length - 1 && a.length + s[i].length / 2 < half);
+  const mRev = (r) => { const s = r.text.match(/[^.!?]+(?:[.!?]+|$)\s*/g) || [r.text], half = r.text.length / 2; let a = "", i = 0; do a += s[i++]; while (i < s.length - 1 && (r.text.length < 140 || a.length + s[i].length / 2 < half)); // a short review stays one paragraph
     const ps = [a, s.slice(i).join("")].map((x) => x.trim()).filter(Boolean);
     return `<li class="krev">${`<div>${r.avatar ? `<img src="${r.avatar}" alt="" loading="lazy">` : ""}<p><b>${esc(r.author)}</b><span>${esc(r.when)}${r.stars ? `, ${"★".repeat(r.stars)}` : ""}</span></p></div>`}<blockquote>${ps.map((x, k) => `<p>${k ? "" : '<span class="krev__q" aria-hidden="true">"</span>'}${esc(x)}${k === ps.length - 1 ? '"' : ""}</p>`).join("")}</blockquote></li>`; };
+  // In a row every review takes four lines, so the row keeps its height while it slides; a longer one opens by a tap
+  const foldRev = (ul) => { if (!ul) return; const fit = () => ul.querySelectorAll(".krev").forEach((li) => { const q = $("blockquote", li); if (!phone.matches || !q || li.classList.contains("is-open") || !q.clientHeight) return; const long = q.scrollHeight > q.clientHeight + 4; let b = $(".krev__more", q);
+      if (long && !b) { b = document.createElement("button"); b.type = "button"; b.className = "krev__more"; b.textContent = "Розгорнути"; b.setAttribute("aria-expanded", "false"); b.addEventListener("click", () => { const on = li.classList.toggle("is-open"); b.textContent = on ? "Згорнути" : "Розгорнути"; b.setAttribute("aria-expanded", on); }); q.append(b); } else if (!long && b) b.remove(); });
+    fit(); new ResizeObserver(fit).observe(ul); document.fonts && document.fonts.ready.then(fit); };
   const mRevs = (l) => `<ul class="krevs${l.length > 1 ? " krevs--row" : ""}">${l.slice(0, 8).map(mRev).join("")}</ul>`;
 
   // ---------- Empty cart: the quiz film and the bestsellers, two big pictures to tap ----------
@@ -792,7 +796,7 @@
     $$("#app video[data-src], .ks video[data-src], .kban video[data-src]").forEach((v) => { if (v.__io || calmOS.matches) return; v.__io = 1; new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().then(() => v.classList.add("is-on"), () => {}); } else v.pause(); }).observe(v); }); };
   const after = () => {
     B.classList.toggle("is-w", !!$(".kwarm", app) || !!pageP); B.classList.toggle("is-quiz", !!$(".kqz", app)); B.classList.toggle("is-co", /^(checkout|pay-|declined-)/.test(route) && !$(".kempty", app)); clocks(); paintList(); live();
-    mAfter(); const on = $(".kchips .is-on", app); if (on) on.parentNode.scrollLeft = on.offsetLeft - 12;
+    mAfter(); foldRev($(".krevs--row", app)); const on = $(".kchips .is-on", app); if (on) on.parentNode.scrollLeft = on.offsetLeft - 12;
     const lh = $("#loyHere"), lo = lh && document.querySelector("main .loyalty"); if (lh && lo) { loyMark = document.createComment("loyalty"); lo.replaceWith(loyMark); lh.append(lo); }
     const g = $(".kg__t"); if (g) { let c = 0; g.addEventListener("scroll", () => { const n = Math.round(g.scrollLeft / g.clientWidth) % ($$(".kg__w", g).length - 1 || 1e9); if (n === c || !phone.matches) return; const s = $("#gN"), d = n > c ? 1 : -1; c = n; s.textContent = n + 1; if (!calm.matches) s.animate([{ transform: `translateY(${d * 80}%)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: OUT }); }, { passive: true }); }
     if (pageP) { const p = pageP; barHtml = () => (justAdded ? `<a class="kbar" href="#bag"><span>До кошика (${count()})</span><b>Оформити</b></a>` : buyBtn(p)); if (!st.seen.includes(p.id)) { st.seen = [p.id, ...st.seen].slice(0, 12); store.set("st", st); } }
@@ -844,11 +848,8 @@
     homeRow(); phone.addEventListener("change", homeRow);
     // Reviews: the quotes of the product page, each with its product right under it; the block is as tall as the review on screen
     const box = node('<div class="hrev"><div class="sec-head"><h2 class="t-body-sm">Відгуки</h2></div><ul class="krevs krevs--row"></ul></div>'), ul = $(".krevs", box);
-    ul.innerHTML = D.reviews.map((r) => { const p = D.bestsellers[r.product]; return mRev(r).replace(/<\/li>$/, `<div class="hrev__p"><a href="#product-${p.id}"><span class="hrev__m"><img src="${esc(p.img)}" alt="" loading="lazy"></span><span class="hrev__t"><b>${esc(p.brand)}</b><span>${esc(p.name)}</span></span></a>${mFoot(p)}</div></li>`); }).join("");
-    $("#reviews").before(box); if (window.__nbspIn) window.__nbspIn(ul); syncCards();
-    const li = [...ul.children], fit = () => { if (!phone.matches || !ul.clientWidth) return; const x = ul.scrollLeft; let i = 0; while (i < li.length - 2 && li[i + 1].offsetLeft - 13 <= x) i++;
-      const a = i ? li[i].offsetLeft - 13 : 0, d = Math.min(li[i + 1].offsetLeft - 13, ul.scrollWidth - ul.clientWidth), k = Math.max(0, Math.min(1, (x - a) / (d - a))); ul.style.height = Math.round(li[i].offsetHeight + (li[i + 1].offsetHeight - li[i].offsetHeight) * k) + "px"; };
-    ul.addEventListener("scroll", fit, { passive: true }); const ro = new ResizeObserver(fit); li.forEach((x) => ro.observe(x)); ro.observe(box); }
+    ul.innerHTML = D.reviews.map((r) => { const p = D.bestsellers[r.product]; return mRev(r).replace(/<\/li>$/, `<div class="hrev__p"><a href="#product-${p.id}"><span class="hrev__m"><img src="${esc(p.img)}" alt="" loading="lazy"></span><span class="hrev__t"><b>${esc(p.brand)}</b><span>${esc(p.name)}</span></span></a>${mFoot(p).replace(/ data-cq="[^"]*"/, "")}</div></li>`); }).join(""); // the price looks the same in every card, the count stays in the cart
+    $("#reviews").before(box); if (window.__nbspIn) window.__nbspIn(ul); foldRev(ul); }
 
   // ---------- Links of the home page ----------
   const link = (sel, h, i = 0) => { const a = $$(sel)[i]; if (a) a.setAttribute("href", h); };
@@ -866,6 +867,7 @@
     if (ig) ig.closest("ul").insertAdjacentHTML("beforeend", '<li><a href="#contacts">Контакти</a></li><li><a href="#track">Де моє замовлення</a></li><li><a href="#returns">Повернення та обмін</a></li>'); }
   $$(".footer a").forEach((a) => { const h = FOOT[a.textContent.trim().replace(/\u00a0/g, " ")]; if (h) { a.setAttribute("href", h); if (/^http/.test(h)) { a.target = "_blank"; a.rel = "noopener"; } } });
   footPhone();
+  { const b = $(".hmore__btn"), name = () => b.setAttribute("aria-label", phone.matches ? "Меню" : "Ще"); b.insertAdjacentHTML("beforeend", I.menu); name(); phone.addEventListener("change", name); } // phones: the menu button of the other pages instead of the dots
   $$("#journal .jcard").forEach((c) => { const t = c.textContent.replace(/\u00a0/g, " "), j = D.journal.find((x) => t.includes(x.title.replace(/\u00a0/g, " "))); if (j) c.setAttribute("href", "#article-" + j.id); });
 
   // ---------- Clicks ----------

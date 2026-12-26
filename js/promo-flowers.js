@@ -131,17 +131,18 @@ void main(){
   }
 
   function measure() {
-    const w = strip.clientWidth, h = strip.clientHeight;
-    if (!at || !w || !h) return;                    // closed strip
-    const dpr = Math.min(devicePixelRatio || 1, 2), cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    one = innerWidth < 768;
+    const w = strip.clientWidth, over = one ? 24 : 0, h = strip.clientHeight + 2 * over; // phones: room for the blur (home.css)
+    if (!at || !w || !strip.clientHeight) return;   // closed strip
+    const dpr = one ? 1 : Math.min(devicePixelRatio || 1, 2), cw = Math.round(w * dpr), ch = Math.round(h * dpr);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; gl.viewport(0, 0, cw, ch); }
     W = w; H = h;
     const s = strip.getBoundingClientRect(), t = text.getBoundingClientRect(), clear = Math.min(CLEAR, w * .015);
     ends = [t.left - s.left - clear, s.right - t.right - clear];
     gl.uniform2f(at.size, w, h);
     const x = strip.querySelector(".promo__close svg"), q = x && x.getBoundingClientRect();
-    cross = q && q.width ? [s.right - q.left - q.width / 2, q.top - s.top + q.height / 2, Math.max(q.width, 14) / 2 + 1] : [0, 0, 0];
-    one = innerWidth < 768; if (one) ends = [w, 0];
+    cross = q && q.width ? [s.right - q.left - q.width / 2, q.top - s.top + q.height / 2 + over, Math.max(q.width, 14) / 2 + 1] : [0, 0, 0];
+    if (one) ends = [w, 0];
     draw();
   }
 

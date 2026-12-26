@@ -5,7 +5,7 @@ a, button, label, summary { -webkit-tap-highlight-color: transparent; }
 #app[hidden], main[hidden] { display: none !important; }
 #app h1, #app h2, .ks h2 { font-size: 20px; line-height: 1.1; letter-spacing: -.02em; }
 #app em, #app i, .ks em, .ks i { font-style: normal; }
-#app b, .ks b, .kact b { font-weight: 400; }
+#app b, .ks b, .kact b, .kban b, #bestsellers b, .hrev b { font-weight: 400; } /* the last three: shop pieces on the home page */
 #app s { text-decoration-thickness: 1px; margin-left: 5px; }
 body.is-app .flogo, body.is-app .flogo__track { display: none !important; }
 body.is-app.is-w::before { opacity: 1; }
@@ -421,7 +421,7 @@ body.is-co .benefits, body.is-co .footer { display: none; }
   .kfc--ok { background: #dcefb6; } .kfc--go { background: #d4e6fa; } .kfc--coin { isolation: isolate; background: #524470 url("../assets/coins-poster.webp") center / cover; color: #fff; } .kfc__fl { position: absolute; inset: 0; z-index: -1; } .kfc__fl .loyalty__flowers { z-index: 0; }
   .kfc .kfc--w { grid-column: 1 / -1; min-height: 44px; flex-direction: row; justify-content: flex-start; align-items: center; gap: 7px; padding: 0 12px; background: #fff; } .kfc--w span { padding-bottom: 2px; }
   /* reviews */
-  .krev div img { flex: none; } .krev > div { align-items: stretch; } .krev div p { display: flex; flex-direction: column; justify-content: space-between; gap: 0; line-height: 1; margin: -3px 0 -1px; } .krev blockquote { margin: 0; font-size: 20px; line-height: 1.1; letter-spacing: -.02em; } .krev blockquote p { position: relative; } .krev blockquote p + p { text-indent: 64px; } .krev__q { position: absolute; right: 100%; top: 0; }
+  .krev div img { flex: none; } .krev > div { align-items: stretch; } .krev div p { display: flex; flex-direction: column; justify-content: space-between; gap: 0; line-height: 1; margin: -3px 0 -1px; } .krev blockquote { margin: 0; font-size: 20px; line-height: 1.1; letter-spacing: -.02em; } .krev blockquote p { position: relative; } .krev blockquote p + p { margin-top: 12px; } .krev__q { position: absolute; right: 100%; top: 0; }
   .krevs--row { display: flex; gap: 0; margin: 0 -12px; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; } .krevs--row::-webkit-scrollbar { display: none; }
   .krevs--row .krev { flex: none; width: calc(100vw - 56px); padding: 0 20px 0 12px; scroll-snap-align: start; } .krevs--row .krev + .krev { width: calc(100vw - 32px); padding-left: 24px; border-left: 1px solid rgba(0, 0, 0, .1); scroll-margin-left: -13px; } .krevs--row .krev:last-child { width: calc(100vw + 13px); padding-right: 12px; }
   /* the quiz banner: the heading in the middle of the picture, here and on the home page (home.css) */
@@ -503,7 +503,22 @@ body.is-co .benefits, body.is-co .footer { display: none; }
 @media (max-width: 767px) {
   .loyal-row { display: block; padding-left: 12px; padding-right: 12px; } .loyal-row > .reviews { display: none; } .hrev { display: block; margin-bottom: 96px; }
   .kfoot .kacc details:first-child::before { display: none; } /* the line of the email form is right above it */
-  .hrev .krev b, .hrev__t b { font-weight: inherit; } .hrev .sec-head { padding-left: 0; padding-right: 0; } .hrev .krevs--row { align-items: flex-start; overflow-y: hidden; padding-top: 0; } .hrev .krev:first-child { width: calc(100vw - 32px); }
+  .hrev .krev b, .hrev__t b { font-weight: inherit; } .hrev .sec-head { padding-left: 0; padding-right: 0; } .hrev .krevs--row { align-items: flex-start; padding-top: 0; } .hrev .krev:first-child { width: calc(100vw - 32px); }
   .hrev__p { display: block !important; margin: 24px 0 0 !important; } .hrev__p > a { display: flex; gap: 12px; } .hrev__m { flex: none; width: 87px; height: 116px; background: var(--bg-product); overflow: hidden; } .hrev__p img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .hrev__t { min-width: 0; display: grid; align-content: start; gap: 5px; font-size: 14px; line-height: 1.16; } .hrev__p .kc__f { position: relative; margin: -44px 0 0 99px !important; } .hrev__p .kc__p { padding-left: 0; } .hrev__p .kc__f.is-in .kc__p { padding-left: 12px; } .hrev__t b { font-weight: 400; }
+}
+
+/* Home page on phones: the menu button of the other pages in place of the dots */
+.hmore__btn .kic { display: none; }
+@media (max-width: 767px) { .hmore__btn .ico { display: none; } .hmore__btn .kic { display: block; translate: 2px 0; } }
+
+/* Phones: no first-line indents, paragraphs are set apart by space */
+@media (max-width: 767px) { .kab p { text-indent: 0; } }
+
+/* Reviews in a row (phones): four lines each, the rest opens by a tap; nothing under the row moves while it slides */
+@media (max-width: 767px) {
+  .krevs--row blockquote { position: relative; } .krevs--row .krev:not(.is-open) blockquote { height: 88px; clip-path: inset(-4px 0 -3px -16px); }
+  .krevs--row .krev:not(.is-open) blockquote p { display: inline; } .krevs--row .krev:not(.is-open) blockquote p + p::before { content: " "; }
+  .krev__more { position: absolute; right: 0; bottom: 0; height: 22px; padding: 0 0 2px 32px; font-size: 14px; line-height: 1; letter-spacing: 0; background: linear-gradient(to right, transparent, var(--bg-canvas) 24px); } .krev__more::after { content: ""; position: absolute; inset: -11px 0; }
+  .is-open .krev__more { position: relative; display: block; margin-top: 12px; padding-left: 0; background: none; }
 }

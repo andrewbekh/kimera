@@ -544,21 +544,36 @@ const growInto = (o) => {
     const box = hero.querySelector(".hero__slides"), n = slides.length, S0 = 80 / 390, next = (i) => (i + 1) % n, prev = (i) => (i + n - 1) % n;
     const mkL = () => { const l = document.createElement("div"), num = document.createElement("span"); l.className = "hero__pl"; num.className = "hero__pn"; l.setAttribute("aria-hidden", "true"); num.setAttribute("aria-hidden", "true"); box.append(l, num); return { l, num, key: "" }; };
     const A = mkL(), B = mkL(), nx = document.createElement("button"); nx.type = "button"; nx.className = "hero__nx"; nx.setAttribute("aria-label", "Наступний слайд"); hero.append(nx);
+    // The slide under the growing one goes out of focus and pales, as on desktop (growInto: 12px halfway, 32px and half as strong at the
+    // end, scale 1.2). The blur is painted once, from tiny copies, and only fades in: no live filter on a big picture
+    const U = document.createElement("div"), veil = document.createElement("i"), soft = [document.createElement("canvas"), document.createElement("canvas")]; U.className = "hero__pu"; U.setAttribute("aria-hidden", "true"); U.append(...soft, veil); box.prepend(U); let softKey = "";
+    const cover = (x, src, w, h) => { const a = src.videoWidth || src.naturalWidth, b = src.videoHeight || src.naturalHeight; if (!a) return false; const k = Math.max(W / a, H / b); x.drawImage(src, (a - W / k) / 2, (b - H / k) / 2, W / k, H / k, 0, 0, w, h); return true; };
+    const size = (w, h, src) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); if (src) c.getContext("2d").drawImage(src, 0, 0, c.width, c.height); return c; };
+    const blurOf = (i) => { const v = vidOf(i), film = v && v.classList.contains("is-ready") && v.readyState > 1, src = film ? v : slideEls[i].querySelector("img"), key = i + ":" + W + "x" + H; if (!film && softKey === key) return; softKey = "";
+      const w = W * .4, h = H * .4; let c = size(w, h); if (!src || !W || !cover(c.getContext("2d"), src, c.width, c.height)) { soft.forEach((o) => (o.width = 1)); return; }
+      const steps = [20, 52].map((f) => { while (c.width > W / f * 2) c = size(c.width / 2, c.height / 2, c); return (c = size(W / f, H / f, c)); }); // 20 and 52px a dot: about 12 and 32px of blur
+      steps.forEach((s, k) => { while (s.width * 2 < w) s = size(s.width * 2, s.height * 2, s); soft[k].width = Math.round(w); soft[k].height = Math.round(h); const x = soft[k].getContext("2d"); x.drawImage(s, 0, 0, soft[k].width, soft[k].height); x.fillStyle = "rgba(0,0,0,.12)"; x.fillRect(0, 0, soft[k].width, soft[k].height); });
+      if (!film) softKey = key; };
+    const defocus = () => { const b = mode > 0 ? from : to, on = from !== to && t > 0, z = on ? `scale(${(1 + .16 * Math.min(t, .5) + .24 * Math.max(0, t - .5)).toFixed(4)})` : ""; slideEls.forEach((el, k) => (el.style.transform = k === b ? z : "")); U.style.visibility = on ? "visible" : "hidden"; U.style.transform = z;
+      soft[0].style.opacity = Math.min(1, t * 2).toFixed(3); soft[1].style.opacity = Math.max(0, t * 2 - 1).toFixed(3); veil.style.opacity = (t * .5).toFixed(3); };
+    // black or white number: by the part of the picture that shows under it in the small frame
+    const spot = new Map(), light = (i) => { if (!spot.has(i)) spot.set(i, new Promise((ok) => { const im = new Image(); im.onload = () => { try { const c = document.createElement("canvas"); c.width = 40; c.height = 64; const x = c.getContext("2d", { willReadFrequently: true }); if (!W) { W = box.clientWidth; H = box.clientHeight; } cover(x, im, 40, 64); const d = x.getImageData(3, 2, 14, 9).data; let l = 0; for (let k = 0; k < d.length; k += 4) l += .2126 * d[k] + .7152 * d[k + 1] + .0722 * d[k + 2]; ok(l / (d.length / 4) > 140); } catch { ok(false); } }; im.onerror = () => ok(false); im.src = slides[i].img; })); return spot.get(i); };
     const fill = (q, i, frame) => { const key = i + (frame ? "v" : ""); if (q.key === key && !frame) return; q.key = key; let pic = null; const v = frame && vidOf(i);
       if (v && v.videoWidth) { pic = document.createElement("canvas"); pic.width = v.videoWidth; pic.height = v.videoHeight; pic.getContext("2d").drawImage(v, 0, 0); } // a film goes away as the frame it stopped on
       else { pic = new Image(); pic.alt = ""; pic.src = slides[i].img; }
-      q.l.replaceChildren(pic); q.num.textContent = `(\u00a0${i + 1}\u00a0)`; q.num.classList.remove("is-light"); tone(slides[i].img).then((light) => { if (q.key === key) q.num.classList.toggle("is-light", light); }); };
+      q.l.replaceChildren(pic); q.num.textContent = `(\u00a0${i + 1}\u00a0)`; q.num.classList.remove("is-light"); light(i).then((is) => { if (q.key === key) q.num.classList.toggle("is-light", is); }); };
     const words = [$("#heroTitle"), $("#heroDesc"), $("#heroCta"), $("#heroCur")]; let said = 0, t = 0, from = 0, to = 0, mode = 1, raf = 0, done = null, W = 0, H = 0;
     const say = (i) => { if (said === i) return; said = i; const s = slides[i]; words[0].textContent = s.title; words[1].textContent = s.text; words[2].textContent = s.cta; words[3].innerHTML = `<span class="hero__num-i" data-i="${i}">${heroLabel(i)}</span>`; };
     const draw = () => { const s = S0 + (1 - S0) * t, v = Math.max(0, (t - .25) / .75), w = W * S0, y = H / 2 - H * S0 / 2;
       A.l.style.transform = t >= 1 ? "none" : `scale(${s.toFixed(4)})`; A.num.style.transform = `translate(${(W - W * s + 6).toFixed(1)}px, ${(H / 2 - H * s / 2 + 5).toFixed(1)}px)`; A.num.style.opacity = Math.max(0, 1 - t * 4);
       B.l.style.visibility = B.num.style.visibility = v ? "visible" : "hidden"; B.l.style.transform = `translateX(${(w * (1 - v)).toFixed(1)}px) scale(${S0})`; B.num.style.transform = `translate(${(W - w * v + 6).toFixed(1)}px, ${(y + 5).toFixed(1)}px)`;
       // the words go out and the new ones come in with the picture, on their places
-      const a = mode > 0 ? from : to, b = mode > 0 ? to : from; say(t < .5 ? a : b); const o = from === to ? 1 : Math.min(1, Math.max(0, Math.abs(t - .5) - .08) / .3); words.forEach((e) => (e.style.opacity = o === 1 ? "" : o.toFixed(3))); };
+      const a = mode > 0 ? from : to, b = mode > 0 ? to : from; say(t < .5 ? a : b); const o = from === to ? 1 : Math.min(1, Math.max(0, Math.abs(t - .5) - .08) / .3); words.forEach((e) => (e.style.opacity = o === 1 ? "" : o.toFixed(3)));
+      xt.style.opacity = from === to ? "" : vidOf(said) ? Math.max(0, 1 - 6 * Math.min(t, 1 - t)).toFixed(3) : 0; defocus(); }; // the time stands over the small picture and leaves before it grows there
     const base = (i) => { slideEls.forEach((el, k) => { el.classList.toggle("is-active", k === i); el.setAttribute("aria-hidden", k !== i); }); shown = i; };
-    const rest = () => { if (desk.matches) return; W = box.clientWidth; H = box.clientHeight; from = to = cur; mode = 1; t = 0; base(cur); fill(A, next(cur)); fill(B, next(next(cur))); draw(); };
+    const rest = () => { if (desk.matches) return; W = box.clientWidth; H = box.clientHeight; from = to = cur; mode = 1; t = 0; base(cur); if (!vidOf(cur)) { const i = cur, im = slideEls[i].querySelector("img"); im.decode && im.decode().then(() => cur === i && from === to && blurOf(i), () => {}); } fill(A, next(cur)); fill(B, next(next(cur))); draw(); };
     // dir 1: the small picture grows over the slide; dir -1: the slide shrinks back into the small picture and shows the one before
-    const open = (dir) => { W = box.clientWidth; H = box.clientHeight; mode = dir; from = cur; if (dir > 0) { to = next(cur); base(cur); fill(A, to); fill(B, next(to)); t = 0; } else { to = prev(cur); fill(A, cur, true); fill(B, next(cur)); t = 1; draw(); base(to); } draw(); };
+    const open = (dir) => { W = box.clientWidth; H = box.clientHeight; mode = dir; from = cur; if (dir > 0) { to = next(cur); blurOf(cur); base(cur); fill(A, to); fill(B, next(to)); t = 0; } else { to = prev(cur); blurOf(to); fill(A, cur, true); fill(B, next(cur)); t = 1; draw(); base(to); } draw(); };
     const run = (goal, ms, ease, end) => { const t0 = performance.now(), a = t; cancelAnimationFrame(raf); done = end;
       const step = (now) => { const k = ms ? Math.min(1, Math.max(0, now - t0) / ms) : 1; t = a + (goal - a) * ease(k); draw(); if (k < 1) raf = requestAnimationFrame(step); else finish(); }; done.goal = goal; raf = requestAnimationFrame(step); };
     const finish = () => { if (!done) return; cancelAnimationFrame(raf); raf = 0; const d = done; done = null; t = d.goal; draw(); d(); };
@@ -1964,7 +1979,7 @@ const growInto = (o) => {
 
     // Phones: every 7 to 15 seconds a drop of a random shape runs through the small logo of the top bar once, from K to a; then the logo rests.
     // The mask of the drop is taken off between the runs, so the resting letters are drawn as usual.
-    const phoneMQ = matchMedia("(max-width: 767px)"), RUN = 3400;
+    const phoneMQ = matchMedia("(max-width: 767px)"), RUN = 1700;
     // outline in units of the drop's radius, softness (blur: small = sharp corners), stretch, turns on the way, how it travels up and down
     const FIGS = [
       { d: "M1 0A1 1 0 1 1-1 0A1 1 0 1 1 1 0Z", blur: 8.5 }, // soft drop
@@ -2268,7 +2283,7 @@ document.addEventListener("pointerleave", (e) => { const v = e.target.closest &&
       list.forEach(([i, t], n) => { const k = ks[n]; if (!k) return; const b = i.getBoundingClientRect(), x = xMid(t); if (!x || !b.width) return;
         const line = x.mid + H / 2 + (k.point ? .5 : 0);
         let dy = line - (b.top + k.inkBottom); // the lowest ink stands on the line, anything extra sticks up
-        if (i.closest(".benefits")) dy = x.capMid - (b.top + (k.inkTop + k.inkBottom) / 2); // the drawn icon's middle on the capitals' middle
+        if (i.closest(".benefits") || (i.closest(".promo") && innerWidth < 768)) dy = x.capMid - (b.top + (k.inkTop + k.inkBottom) / 2); // the drawn icon's middle on the capitals' middle
         // in the menu bar: no font metrics at all (fonts differ between machines): the middle of the whole visible icon
         // goes on the middle of the bar row, which is also the middle of the capitals
         if (i.closest(".header .seg")) { const tr = t.getBoundingClientRect(); dy = (tr.top + tr.height / 2) - (b.top + (k.inkTop + k.inkBottom) / 2); } // tied to its own word, not to the row (the intro stretches the row)
