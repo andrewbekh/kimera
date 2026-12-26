@@ -1126,14 +1126,14 @@ const growInto = (o) => {
   const BAKED = new Set(D.collab.flatMap((c) => (c.images || [{ src: c.img }]).filter((m) => m.cutout !== false).map((m) => m.src)));
   const MD = (u) => BAKED.has(u) ? String(u).replace("assets/broq/", "assets/broq/bk/md/").replace(/\.webp$/, ".jpg") : String(u).replace("assets/broq/", "assets/broq/md/"), SM = (u) => BAKED.has(u) ? String(u).replace("assets/broq/", "assets/broq/bk/sm/").replace(/\.webp$/, ".jpg") : String(u).replace("assets/broq/", "assets/broq/sm/");
   const mainSrc = D.collab.map((c) => (c.images && c.images[0]) || { src: c.img, cutout: true });
-  prev.innerHTML = mainSrc.map((m, i) => `<img class="collab__ph${m.cutout === false ? " is-cover" : ""}" data-c="${i}" src="${esc(MD(m.src))}" alt="${esc(D.collab[i].name)}" decoding="async">`).join("");
+  prev.innerHTML = mainSrc.map((m, i) => `<img class="collab__ph${m.cutout === false ? " is-cover" : ""}" data-c="${i}" src="${esc(MD(m.src))}" alt="${esc(D.collab[i].name)}" decoding="async"${innerWidth < 768 ? ' loading="lazy"' : ""}>`).join("");
   prev.insertAdjacentHTML("beforeend", '<span class="cnum" aria-hidden="true">(\u00a01\u00a0)</span>');
   const inkOn = (el, src) => { const m = D.collab.flatMap((c) => c.images || []).find((x) => x.src === src); if (!m || m.cutout !== false) { el && el.classList.remove("is-dark"); return Promise.resolve(); } return tone(src).then((light) => el.classList.toggle("is-dark", !light)).catch(() => {}); };
   { // fetch and decode every photo of every piece ahead, as soon as the block is near, so nothing shows half-loaded
     const all = [...new Set(D.collab.flatMap((c) => (c.images || []).map((m) => SM(m.src)).concat((c.images || []).slice(0, 1).map((m) => MD(m.src)))))]; // tiles + first photos only; the rest decode when their piece is picked
     const io = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect();
       all.forEach((src) => { const im = new Image(); im.decoding = "async"; im.src = src; im.decode && im.decode().catch(() => {}); }); }, { rootMargin: "1600px 0px" });
-    io.observe(coll); }
+    if (innerWidth > 767) io.observe(coll); } // phones have their own broq screen (app.js, broqHome)
   let lastPick = -1, ccur = 0, zTop = 1, lastShown = -1, pchg = null;
   const optSel = {}; // chosen size / variant per piece
   const drawOpt = (i) => {
@@ -1439,7 +1439,7 @@ const growInto = (o) => {
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitList); addEventListener("resize", fitList);
   { const io = new IntersectionObserver((es, o) => { if (!es.some((e) => e.isIntersecting)) return; o.disconnect();
       $$(".collab__ph", prev).forEach((im) => { im.loading = "eager"; im.decode && im.decode().catch(() => {}); }); }, { rootMargin: "1600px 0px" });
-    io.observe(coll); }
+    if (innerWidth > 767) io.observe(coll); } // phones have their own broq screen (app.js, broqHome)
   }
 
   // broq mark rises into the photo once, when the photo comes on screen

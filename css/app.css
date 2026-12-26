@@ -522,3 +522,21 @@ body.is-co .benefits, body.is-co .footer { display: none; }
   .krev__more { position: absolute; right: 0; bottom: 0; height: 22px; padding: 0 0 2px 32px; font-size: 14px; line-height: 1; letter-spacing: 0; background: linear-gradient(to right, transparent, var(--bg-canvas) 24px); } .krev__more::after { content: ""; position: absolute; inset: -11px 0; }
   .is-open .krev__more { position: relative; display: block; margin-top: 12px; padding-left: 0; background: none; }
 }
+
+/* broq on the phone home page: one full screen, the scroll goes through the pieces (app.js, broqHome) */
+.bq { display: none; }
+@media (max-width: 767px) {
+  .collab { display: block; height: auto !important; padding: 96px 0 0 !important; margin-bottom: 0 !important; } .collab__stage { display: none; } .bq { display: block; position: relative; }
+  /* as tall as the screen without its bars; the lower things stand on the tab bar also while the browser's own bar slides away */
+  .bq__s { position: sticky; top: 48px; height: calc(100vh - 48px); height: calc(100lvh - 48px); overflow: hidden; background: linear-gradient(160deg, #e4eae6, #cbd9e0 40%, #bdbfcf 70%, #e0d0d6); --b: calc(var(--tabs) + env(safe-area-inset-bottom) + 12px); }
+  @supports (height: 100dvh) { .bq__s { --b: calc(100lvh - 100dvh + var(--tabs) + env(safe-area-inset-bottom) + 12px); } }
+  .bq.is-free .bq__s { position: relative; top: 0; height: 600px; --b: 12px; }
+  .bq__s canvas { position: absolute; display: block; max-width: none; } .bq__p { position: absolute; z-index: 2; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; transform-origin: 0 0; will-change: transform; } .bq__p[hidden], .bq__n[hidden] { display: none; } .bq__p + .bq__p { z-index: 3; }
+  .bq__n { position: absolute; z-index: 4; left: 0; top: 0; font-size: 14px; line-height: 1.16; white-space: nowrap; pointer-events: none; }
+  .bq__d { position: absolute; left: 12px; right: 12px; bottom: calc(var(--b) + 56px); font-size: 14px; line-height: 1.3; } .bq__d p { margin: 0; text-wrap: balance; }
+  .bq__h { position: absolute; z-index: 5; left: 12px; top: 12px; margin: 0; font-size: 14px; line-height: 16px; font-weight: 400; }
+  .bq__l { position: absolute; z-index: 5; left: 6px; top: 40px; margin: 0; padding: 0; list-style: none; font-size: 20px; line-height: 18px; letter-spacing: -.02em; } .bq__l button { display: block; height: 22px; padding: 0 6px 4px; margin: 0; font: inherit; letter-spacing: inherit; color: #000; background: none; border: 0; white-space: nowrap; }
+  .bq__l--k { pointer-events: none; width: max-content; background: #000; clip-path: inset(0 100% 100% 0); } .bq__l--k button { color: #fff; }
+  .bq__go { position: absolute; z-index: 4; } .bq__nx { position: absolute; z-index: 5; background: none; border: 0; padding: 0; }
+  .bq__b { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: var(--b); width: auto; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: #000; text-align: left; }
+}
