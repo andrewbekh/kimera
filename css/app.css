@@ -540,3 +540,7 @@ body.is-co .benefits, body.is-co .footer { display: none; }
   .bq__go { position: absolute; z-index: 4; } .bq__nx { position: absolute; z-index: 5; background: none; border: 0; padding: 0; }
   .bq__b { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: var(--b); width: auto; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: #000; text-align: left; }
 }
+
+/* the catalogue icon on the button of the phone home page: drawn squares 12px from the edge, 7px from the words, on the middle of the letters */
+.cpi { display: none; }
+@media (max-width: 767px) { .cpi { display: block; flex: none; width: 16px; height: 16px; margin: 0 4px 0 -2px; translate: 0 -1px; } .catalog-promo a.btn { justify-content: flex-start !important; gap: 0; } }

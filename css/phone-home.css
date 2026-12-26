@@ -1901,7 +1901,7 @@ html.m-still .benefits__track { width: 100%; overflow: auto hidden; scrollbar-wi
   .hero__count { top: 251.4px; } .hero__title { top: 285.4px; } .hero__cta { bottom: 12px; } .hero__desc { right: 12px; bottom: 68px; text-wrap: balance; } /* both numbers on one baseline; 12px around the button */
   .hero__pl { position: absolute; z-index: 2; inset: 0; overflow: hidden; transform-origin: 100% 50%; will-change: transform; pointer-events: none; } .hero__pl::after { content: ""; position: absolute; inset: 0; background: var(--scrim-12); } .hero__pl > * { display: block; width: 100%; height: 100%; object-fit: cover; }
   .hero__pu { position: absolute; z-index: 1; inset: 0; pointer-events: none; will-change: transform; } .hero__pu > * { position: absolute; inset: 0; width: 100%; height: 100%; } .hero__pu i { background: var(--bg-canvas); } .hero__slides { overflow: hidden; }
-  .hero__xtime { left: calc(100% - 20.513vw + 18px); top: -30px; translate: none; } /* on the left edge of the next number, 12px over the small picture */
+  .hero__xtime { display: none !important; } /* no timer on phones */
   .hero__pn { position: absolute; z-index: 3; left: 0; top: 0; color: #fff; font-size: 14px; line-height: 1.16; white-space: nowrap; pointer-events: none; } .hero__pn.is-light { color: #000; }
   .hero__pt { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; } .hero__pt--new { z-index: 2; transform-origin: 100% 50%; } .hero__pt * { animation: none !important; transition: none !important; } /* the words of both slides during a move (main.js, copy) */
   .hero__nx { position: absolute; z-index: 5; right: 0; top: 50%; width: 80px; height: 128px; margin-top: -64px; }

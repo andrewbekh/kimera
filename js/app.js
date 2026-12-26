@@ -904,7 +904,8 @@
   $("#header").insertAdjacentHTML("afterbegin", `<a href="#" class="seg seg--home" aria-label="Kimera, на головну">${logo}</a>`);
   const HERO = ["#catalog", "#product-" + D.bundle.id, "#brand-sense-education", "#product-sense-education-bath-jelly-smereka", "#new", "#cat-oblychchia"];
   $$(".link-u").forEach((a) => a.setAttribute("href", { "Усі товари": "#best", "Усі набори": "#cat-volossia-nabory", Архів: "#articles" }[a.textContent.trim().replace(/\u00a0/g, " ")] || "#catalog"));
-  link(".catalog-promo a.btn", "#catalog"); $$("#categories .ccard").forEach((c) => { const t = $(".ccard__t", c).textContent.replace(/\u00a0/g, " "), q = D.cats.find((x) => x.name === t); q && c.setAttribute("href", "#cat-" + q.slug); });
+  link(".catalog-promo a.btn", "#catalog"); { const i = $('.tabbar a[href="#catalog"] svg'), c = i && i.cloneNode(true); if (c) { c.setAttribute("class", "cpi"); c.setAttribute("aria-hidden", "true"); $(".catalog-promo a.btn").prepend(c); } } // the icon of the tab bar
+  $$("#categories .ccard").forEach((c) => { const t = $(".ccard__t", c).textContent.replace(/\u00a0/g, " "), q = D.cats.find((x) => x.name === t); q && c.setAttribute("href", "#cat-" + q.slug); });
   link(".qb--go", "#quiz"); link(".about__content a.btn", "#about-us"); link(".loyalty a.btn", "#bonuses");
   const FOOT = { Обличчя: "#cat-oblychchia", Волосся: "#cat-volossia", Тіло: "#cat-tilo", Косметика: "#cat-kosmetyka", Парфумерія: "#cat-parfumeria", Аксесуари: "#cat-aksesuary", Прикраси: "#cat-prykrasy", Мініатюри: "#mini", "Про нас": "#about-us", Бренди: "#brands", Вакансії: "#jobs", "Поширені запитання": "#faq", "Доставка та Оплата": "#shipping", "Договір оферти": "#offer", "Політика конфіденційності": "#policy", "Політикою конфіденційності": "#policy", Instagram: S.instagram };
   { const ig = $$(".footer__cols a").find((a) => a.textContent.trim() === "Instagram"), tt = $$(".footer__cols a").find((a) => a.textContent.trim() === "TikTok");

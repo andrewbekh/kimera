@@ -566,15 +566,16 @@ const growInto = (o) => {
     // The words belong to their picture: for the time of a move the real ones step aside for two copies. T.old lies on the covered
     // slide (goes out of focus and fades with it), T.new inside the growing picture (scaled and cut by the same box)
     const real = hero.querySelector(".hero__text"), T = { old: null, new: null };
-    const copy = (i, name) => { const c = real.cloneNode(true), s = slides[i]; c.querySelector(".hero__logo").remove(); if (name === "new") c.querySelector(".hero__count").remove(); else c.querySelector("#heroCur").textContent = i + 1; // the new number is the one of the small picture
-      c.querySelector("#heroTitle").textContent = s.title; c.querySelector("#heroDesc").textContent = s.text; c.querySelector("#heroCta").textContent = s.cta; c.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id")); c.querySelectorAll("[style]").forEach((e) => (e.style.opacity = ""));
+    const copy = (i, name) => { const c = real.cloneNode(true), s = slides[i]; c.querySelector(".hero__logo").remove(); c.querySelector(".hero__cta").remove(); if (name === "new") c.querySelector(".hero__count").remove(); else c.querySelector("#heroCur").textContent = i + 1; // the new number is the one of the small picture
+      c.querySelector("#heroTitle").textContent = s.title; c.querySelector("#heroDesc").textContent = s.text; c.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id")); c.querySelectorAll("[style]").forEach((e) => (e.style.opacity = ""));
       if (window.__nbspIn) window.__nbspIn(c); const w = document.createElement("div"); w.className = "hero__pt hero__pt--" + name; w.setAttribute("aria-hidden", "true"); w.inert = true; w.append(c); T[name] && T[name].remove(); T[name] = w; box.append(w); };
-    const words = [$("#heroTitle"), $("#heroDesc"), hero.querySelector(".hero__text .hero__cta"), hero.querySelector(".hero__text .hero__count")]; let said = 0, t = 0, from = 0, to = 0, mode = 1, raf = 0, done = null, W = 0, H = 0;
+    const words = [$("#heroTitle"), $("#heroDesc"), hero.querySelector(".hero__text .hero__count")], label = $("#heroCta"); // the white button stays where it is, only its words change
+    let said = 0, t = 0, from = 0, to = 0, mode = 1, raf = 0, done = null, W = 0, H = 0;
     const say = (i) => { if (said === i) return; said = i; const s = slides[i]; words[0].textContent = s.title; words[1].textContent = s.text; $("#heroCta").textContent = s.cta; $("#heroCur").innerHTML = `<span class="hero__num-i" data-i="${i}">${heroLabel(i)}</span>`; };
     const draw = () => { const s = S0 + (1 - S0) * t, v = Math.max(0, (t - .25) / .75), w = W * S0, y = H / 2 - H * S0 / 2;
       A.l.style.transform = t >= 1 ? "none" : `scale(${s.toFixed(4)})`; A.num.style.transform = `translate(${(W - W * s + 6 + 6 * t).toFixed(1)}px, ${(y + 5).toFixed(1)}px)`; A.num.style.color = t > 0 && A.num.classList.contains("is-light") ? `rgb(${Array(3).fill(Math.round(255 * Math.min(1, t * 2.5)))})` : ""; // the number rides along its line to its place
       B.l.style.visibility = B.num.style.visibility = v ? "visible" : "hidden"; B.l.style.transform = `translateX(${(w * (1 - v)).toFixed(1)}px) scale(${S0})`; B.num.style.transform = `translate(${(W - w * v + 6).toFixed(1)}px, ${(y + 5).toFixed(1)}px)`;
-      const a = mode > 0 ? from : to, b = mode > 0 ? to : from; on = from !== to; words.forEach((e) => (e.style.opacity = on ? 0 : "")); if (!on) { say(cur); for (const k in T) if (T[k]) { T[k].remove(); T[k] = null; } }
+      const a = mode > 0 ? from : to, b = mode > 0 ? to : from; on = from !== to; words.forEach((e) => (e.style.opacity = on ? 0 : "")); say(!on ? cur : t < .5 ? a : b); label.style.opacity = on ? Math.min(1, Math.max(0, Math.abs(t - .5) - .05) / .2).toFixed(3) : ""; if (!on) { for (const k in T) if (T[k]) { T[k].remove(); T[k] = null; } }
       else { const g = Math.min(1, t / .55), O = T.old.style, N = T.new.style; O.visibility = g < 1 ? "visible" : "hidden"; O.opacity = (1 - g).toFixed(3); O.filter = g > 0 && g < 1 ? `blur(${(12 * g).toFixed(2)}px)` : "none"; O.transform = zoom(t);
         N.opacity = Math.min(1, Math.max(0, t - .03) / .3).toFixed(3); N.transform = A.l.style.transform; }
       xt.style.opacity = !on ? "" : vidOf(t < .5 ? a : b) ? Math.max(0, 1 - 6 * Math.min(t, 1 - t)).toFixed(3) : 0; defocus(); }; // the time stands over the small picture and leaves before it grows there
@@ -601,7 +602,7 @@ const growInto = (o) => {
       if (d > .3 || fast) return land(Math.max(260, 620 * (1 - d)), out); run(mode > 0 ? 0 : 1, 300, out, () => { rest(); restart(); }); };
     hero.addEventListener("touchend", up); hero.addEventListener("touchcancel", up);
     new ResizeObserver(() => { if (desk.matches) return; W = box.clientWidth; H = box.clientHeight; draw(); }).observe(box);
-    desk.addEventListener("change", () => { finish(); if (desk.matches) { pos = cur; words.forEach((e) => (e.style.opacity = "")); base(cur); conveyor(thumbsFor(pos), true); } else rest(); });
+    desk.addEventListener("change", () => { finish(); if (desk.matches) { pos = cur; [...words, label].forEach((e) => (e.style.opacity = "")); base(cur); conveyor(thumbsFor(pos), true); } else rest(); });
     return { go, rest };
   })();
   render(0, true); pull.rest();
