@@ -1897,12 +1897,13 @@ html.m-still .benefits__track { width: 100%; overflow: auto hidden; scrollbar-wi
   .promo__t { translate: 0 -2px; } .gift { width: 15px; height: 15px; } .promo__close svg { width: 13px; height: 13px; } .promo__close svg path { stroke-width: 1.35; }
   .promo__close { right: 5.5px; translate: 0 calc(-50% - 1px) !important; }
   /* hero: the next slide waits small at the right edge, as on the product page (main.js, pull) */
-  .hero { touch-action: pan-y; } .hero__total { display: none; } .hero__title { width: calc(100% - 104px); }
-  .hero__count { top: 251.4px; } .hero__title { top: 285.4px; } .hero__cta { bottom: 12px; } .hero__desc { bottom: 68px; } /* both numbers on one baseline; 12px around the button */
+  .hero { touch-action: pan-y; } .hero__total { display: none; } .hero__title { width: calc(100% - 104px); text-wrap: balance; }
+  .hero__count { top: 251.4px; } .hero__title { top: 285.4px; } .hero__cta { bottom: 12px; } .hero__desc { right: 12px; bottom: 68px; text-wrap: balance; } /* both numbers on one baseline; 12px around the button */
   .hero__pl { position: absolute; z-index: 2; inset: 0; overflow: hidden; transform-origin: 100% 50%; will-change: transform; pointer-events: none; } .hero__pl::after { content: ""; position: absolute; inset: 0; background: var(--scrim-12); } .hero__pl > * { display: block; width: 100%; height: 100%; object-fit: cover; }
   .hero__pu { position: absolute; z-index: 1; inset: 0; pointer-events: none; will-change: transform; } .hero__pu > * { position: absolute; inset: 0; width: 100%; height: 100%; } .hero__pu i { background: var(--bg-canvas); } .hero__slides { overflow: hidden; }
   .hero__xtime { left: calc(100% - 20.513vw + 18px); top: -30px; translate: none; } /* on the left edge of the next number, 12px over the small picture */
   .hero__pn { position: absolute; z-index: 3; left: 0; top: 0; color: #fff; font-size: 14px; line-height: 1.16; white-space: nowrap; pointer-events: none; } .hero__pn.is-light { color: #000; }
+  .hero__pt { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; } .hero__pt--new { z-index: 2; transform-origin: 100% 50%; } .hero__pt * { animation: none !important; transition: none !important; } /* the words of both slides during a move (main.js, copy) */
   .hero__nx { position: absolute; z-index: 5; right: 0; top: 50%; width: 80px; height: 128px; margin-top: -64px; }
   .ccard .btn, .ccard .btn:hover, .ccard:hover .btn { background: #000 !important; color: #fff !important; }
   .quiz__title { font-size: 14px !important; line-height: 1.3 !important; letter-spacing: 0 !important; } .quiz__btn.btn { background: transparent !important; } .quiz__btn .qb { padding-left: 12px; padding-right: 12px; } /* one text size in the whole banner, the bar as in the set banner */
