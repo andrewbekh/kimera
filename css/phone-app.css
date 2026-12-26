@@ -163,7 +163,7 @@ html.ks-on { overflow: hidden; }
 .kcode input { width: 176px; height: 56px; border: 0; background: repeating-linear-gradient(90deg, #fff 0 42px, transparent 42px 44px); font: 400 20px/56px ui-monospace, monospace; letter-spacing: calc(44px - 1ch); padding: 0 0 0 calc(21px - .5ch); outline: none; border-radius: 0; color: #000; margin-right: 0; width: calc(176px + 1ch); clip-path: inset(0 calc(1ch + 2px) 0 0); }
 
 /* ---- waiting: the moon goes through its phases ---- */
-.kwait { min-height: 70svh; display: grid; place-content: center; justify-items: center; gap: 24px; } .kmoon, .kph i { border-radius: 50%; position: relative; overflow: hidden; background: #fff; } .kmoon { width: 40px; height: 40px; } .kmoon::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #000; animation: kmoon 1.5s cubic-bezier(.65,0,.35,1) infinite; } @keyframes kmoon { from { transform: translateX(-101%); } to { transform: translateX(101%); } }
+.kwait { min-height: 70svh; display: grid; place-content: center; justify-items: center; gap: 24px; } .kmoon { border-radius: 50%; position: relative; overflow: hidden; background: #fff; } .kmoon { width: 40px; height: 40px; } .kmoon::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #000; animation: kmoon 1.5s cubic-bezier(.65,0,.35,1) infinite; } @keyframes kmoon { from { transform: translateX(-101%); } to { transform: translateX(101%); } }
 .kthx { padding-top: 48px; } .kthx .kempty__o { font-size: 20px; } .kthx .khd { padding-top: 12px; }
 .kstat { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; } .kstat li { border-top: 2px solid #fff; padding-top: 10px; overflow-wrap: anywhere; hyphens: auto; } .kstat .is-on { border-color: #000; }
 .klns--ro { margin-bottom: 24px; }
@@ -189,7 +189,7 @@ html.ks-on { overflow: hidden; }
 .kqz { position: relative; height: calc(100svh - 80px - env(safe-area-inset-bottom)); min-height: 520px; overflow: hidden; } .kqz video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .kqz__in { position: relative; height: 100%; display: flex; flex-direction: column; padding: 0 12px 12px; } .kqz__top { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; margin: 0 -12px; }
 .kqz h1 { padding-top: 24px; max-width: 280px; } .kqz__o { margin-top: auto; display: grid; gap: 2px; justify-items: start; } .kqz__o button { background: #fff; height: 40px; padding: 0 16px 2.5px 12px; animation: kup 480ms cubic-bezier(.22,1,.36,1) backwards; } .kqz__o button:nth-child(2) { animation-delay: 50ms; } .kqz__o button:nth-child(3) { animation-delay: 90ms; } .kqz__o button:nth-child(4) { animation-delay: 120ms; } .kqz__o button:nth-child(n+5) { animation-delay: 145ms; } .kqz__o button.is-on { background: #000; color: #fff; }
-.kph { display: flex; gap: 7px; justify-content: center; } .kph i { width: 12px; height: 12px; } .kph i::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #000; transform: translateX(-101%); transition: transform 700ms; } .kph .is-on::before { transform: translateX(-45%); } .kph .is-done::before { transform: none; }
+.kph { text-align: center; font-size: 14px; } @media (max-width: 767px) { .kph { color: #fff; } }
 body.is-quiz .benefits, body.is-quiz .footer { display: none; } body.is-quiz #app { padding: 0; }
 
 /* ---- journal ---- */
@@ -273,7 +273,7 @@ body.is-quiz .benefits, body.is-quiz .footer { display: none; } body.is-quiz #ap
 
 /* small spacing repairs after the full walk-through */
 .kstat ~ .kearn { margin: 12px 0; }
-.kpts li { padding-top: 10px; padding-bottom: 12px; }
+.kpts li, .kpts li:last-child { padding-top: 10px; padding-bottom: 12px; }
 .kqz h1 { margin-top: auto; padding: 0 0 12px; } .kqz h1 + .kqz__o { margin-top: 0; } .kqz__in::before { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(rgb(238 241 237 / 0), #eef1ed 78%); pointer-events: none; } .kqz__in > * { position: relative; }
 @media (min-width: 768px) { .kqz { height: calc(100svh - 64px); min-height: 480px; } .kqz h1 { padding-top: 0; } .kqz__in::before { inset: 30% 0 0; } }
 @media (min-width: 768px) { .khint { display: none; } }
@@ -288,7 +288,7 @@ body.is-co .benefits, body.is-co .footer { display: none; }
 .kwhy { padding: 24px 0 0; line-height: 1.24; }
 .know { display: grid; gap: 12px; padding-bottom: 24px; } .know > p { line-height: 1.3; max-width: 560px; } .know .krow { padding: 12px 0 0; } .know .kform { padding-top: 12px; } .know .kstat { margin: 0; }
 .kret { background: #fff; margin: 0 -12px 24px; padding: 12px; } .kret .kf input { background: var(--bg-canvas); } .kret .kstat li { border-color: var(--bg-canvas); } .kret .kstat .is-on { border-color: #000; } .kret dd { overflow-wrap: anywhere; } .kret .klink { margin-top: 12px; }
-.kfs--0 { padding-top: 0; } .kck--row { min-height: 48px; } .kerr:empty, #trE:empty { display: none; } .kerr { padding-top: 7px; } #rW { padding-top: 7px; } .kr--no { cursor: default; }
+.kfs--0 { padding-top: 0; } [data-form="return"] .kfs { padding-top: 0; } [data-form="return"] .kfs + .kfs { margin-top: 24px; } /* a fieldset puts its own padding under the heading, not above it */ .kck--row { min-height: 48px; } .kerr:empty, #trE:empty { display: none; } .kerr { padding-top: 7px; } #rW { padding-top: 7px; } .kr--no { cursor: default; }
 .kfile { position: relative; display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 12px 2px; background: #fff; cursor: pointer; } .kfile input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; } .kfile:has(:focus-visible) { outline: 2px solid #000; outline-offset: -2px; } .kphs { display: flex; gap: 2px; padding: 2px 0; } .kphs:empty { padding: 0; } .kphs img { width: 72px; height: 96px; object-fit: cover; } .kphs + .knote { padding-top: 7px; }
 .kwarn { background: #ffe9e4; margin: 0 -12px 24px; padding: 12px; } #reS:disabled { cursor: default; }
 .kown { display: flex; flex-wrap: wrap; gap: 2px; } .kown button { height: 40px; padding: 0 12px 2px; background: #fff; } .kown button:active { background: #000; color: #fff; } .kst__s { padding-top: 48px !important; }
@@ -442,7 +442,7 @@ body.is-co .benefits, body.is-co .footer { display: none; }
   .kfg :checked + span { color: #fff; } .kfg :checked + span::before { clip-path: inset(0); } .kfg :focus-visible + span { outline: 2px solid #000; outline-offset: -2px; } .kfg label:has(:disabled) { cursor: default; } .kfg :disabled + span { background: none; }
   /* needs: a row of cards moved with the finger, photo, letter and a black bar with the name */
   .knd { display: flex; gap: 2px; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; } .knd::-webkit-scrollbar { display: none; } .knd a { position: relative; flex: none; width: 43vw; color: #fff; }
-  .knd i { display: block; aspect-ratio: 3 / 4; overflow: hidden; background: #8a8c88; } .knd :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; } .knd em { position: absolute; left: 12px; top: 12px; font-size: 12px; line-height: 1.16; } .knd .is-k em { color: #000; }
+  .knd i { display: block; aspect-ratio: 3 / 4; overflow: hidden; background: #8a8c88; } .knd :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; } .knd em { position: absolute; left: 12px; top: 12px; font-size: 14px; line-height: 1.16; } .knd .is-k em { color: #000; }
   .knd b { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px 2px; background: #000; font-size: 14px; white-space: nowrap; } .knd a.quiz__banner { width: 72vw; min-height: 0; height: auto; } .knd .quiz__media { position: absolute; } /* the last one is the shared quiz banner, as tall as the row */
   .ks__f .kbar:disabled { background: #fff; }
   /* menu: the whole screen, on our pink */
@@ -547,3 +547,12 @@ body.is-co .benefits, body.is-co .footer { display: none; }
 
 /* Phone home page: gaps between the blocks (first screen, stories, bestsellers, catalogue words, ... benefits) */
 @media (max-width: 767px) { main .stories { padding-top: 24px; } main .catalog-promo { padding-top: 88px; } main .loyal-row { padding-top: 88px; } main .loyal-row .hrev { margin-bottom: 112px; } main .journal { padding-bottom: 112px; } }
+
+/* Phones: the black price bar stands 2px off the screen edge; two cards in a row fill it to the edge;
+   the first product of the quiz takes the whole row; the thank-you text is centred like the empty pages */
+@media (max-width: 767px) {
+  .kc__f.is-l::before, .krail > .pcard:first-child .kc__f::before { left: 2px; } .kc__f.is-r::before { right: 2px; }
+  #app .krail > .pcard:first-child:nth-last-child(2), #app .krail > .pcard:first-child:nth-last-child(2) + .pcard { width: calc(50vw - 1px) !important; }
+  #app .kgrid--3 > .pcard:first-child { grid-column: 1 / -1; }
+  .kthx > .kempty__o, .kthx > .khd { text-align: center; } .kthx > .khd { justify-items: center; }
+}
