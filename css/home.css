@@ -1890,6 +1890,7 @@ html.m-still .benefits__track { width: 100%; overflow: auto hidden; scrollbar-wi
 
 /* ---------- Phones: home page, Dec 26 ---------- */
 @media (max-width: 767px) {
+  .promo { padding-top: 7px; padding-bottom: 7px; } /* 32px high */
   .promo__wash { display: none; } /* one sprig lies along the whole strip instead, blurred; its canvas is 24px taller on each side, so the blur has no pale rim (promo-flowers.js) */
   .promo__flowers { overflow: visible; } .promo__flowers canvas { position: absolute; left: 0; top: -24px; width: 100%; height: calc(100% + 48px) !important; filter: blur(8px) saturate(1.6); }
   /* to the eye, measured on the drawn letters: the text a pixel up (small letters hang low), the gift stands on their line, the cross is as tall as a capital */
