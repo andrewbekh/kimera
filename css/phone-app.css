@@ -544,3 +544,6 @@ body.is-co .benefits, body.is-co .footer { display: none; }
 /* the catalogue icon on the button of the phone home page: drawn squares 12px from the edge, 7px from the words, on the middle of the letters */
 .cpi { display: none; }
 @media (max-width: 767px) { .cpi { display: block; flex: none; width: 16px; height: 16px; margin: 0 4px 0 -2px; translate: 0 -1px; } .catalog-promo a.btn { justify-content: flex-start !important; gap: 0; } }
+
+/* Phone home page: gaps between the blocks (first screen, stories, bestsellers, catalogue words, ... benefits) */
+@media (max-width: 767px) { main .stories { padding-top: 24px; } main .catalog-promo { padding-top: 88px; } main .loyal-row { padding-top: 88px; } main .loyal-row .hrev { margin-bottom: 112px; } main .journal { padding-bottom: 112px; } }
