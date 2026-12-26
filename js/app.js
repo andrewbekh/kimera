@@ -199,7 +199,7 @@
       ${p.how && !p.jewel ? "" : ""}${rail("Пасує до цього", same, "#cat-" + c.slug)}
       <section class="ksec kwrap"><div class="ksec__h"><h2>Відгуки (${rev.length})</h2><a href="#review-${p.id}">Написати відгук</a></div>${rev.length ? phone.matches ? mRevs(rev) : `<ul class="krevs">${rev.slice(0, 2).map(revHtml).join("")}</ul>` : `<p class="kwrap__p">Поки що тут тихо. За перший відгук нарахуємо 50 coins, з фото 100</p>`}</section>
       <a class="kquiz" href="#quiz"><img src="assets/quiz-poster2.webp" alt="" loading="lazy"><span>Не впевнена, що це твоє? Пройди тест на 1 хвилину${I.next}</span></a>`.replace("Не впевнена, що це твоє?", "Вагаєшся, чи це твоє?").replace(/<a class="kquiz"[^]*$/, (x) => (phone.matches ? `<div class="kbanw">${banner("quiz").outerHTML}</div>` : x)); };
-  const badge = (p) => (p.old ? `<span class="pbadge">${phone.matches ? TILE.sale.replace(/class="[^"]*"/, 'class="pbadge__tag"') : ""}Знижка (${Math.round(disc(p) * 100)}%)</span>` : p.isNew ? '<span class="pbadge pbadge--new">✶ Новинка</span>' : "");
+  const badge = (p) => (p.old ? `<span class="pbadge">Знижка (${Math.round(disc(p) * 100)}%)</span>` : p.isNew ? '<span class="pbadge pbadge--new">✶ Новинка</span>' : "");
   const buyBtn = (p) => p.soldOut ? (st.subs.includes(p.id) ? '<button type="button" class="kbar" disabled>Напишемо, щойно з’явиться</button>' : '<button type="button" class="kbar" data-act="notify"><span>Повідомити про наявність</span></button>')
     : picked(p) ? `<button type="button" class="kbar" data-act="buy"><span>До кошика</span><b>${swapUnit(uah(picked(p).price))}</b></button>` : '<button type="button" class="kbar" data-act="needsize"><span>Обери розмір</span></button>';
 
@@ -433,15 +433,15 @@
   const inBag = (id) => bag.filter((x) => x.id === id), qty = (id) => inBag(id).reduce((n, x) => n + x.q, 0);
   const priceRange = (p) => { const a = (p.variants || [p]).map((v) => v.price), lo = Math.min(...a), hi = Math.max(...a); return lo === hi ? uah(lo) : `${uah(lo).replace(/\s?₴/, "")} — ${uah(hi)}`; };
   const volume = (p) => (p.sizes ? `${p.sizes.length} ${plural(p.sizes.length, "розмір", "розміри", "розмірів")}` : p.variants ? `${p.variants.length} ${p.jewel ? "варіанти" : "об’єми"}` : p.vol || "");
-  const mCard = (p) => {
-    const foot = p.soldOut ? `<div class="kc__f"><span class="kc__p">Немає в наявності</span></div>`
+  const mFoot = (p) => p.soldOut ? `<div class="kc__f"><span class="kc__p">Немає в наявності</span></div>`
       : `<div class="kc__f" data-cq="${p.id}"><span class="kc__p"><span class="kc__r" data-r="${priceRange(p).replace(/ /g, "\u00a0")}">${priceRange(p).replace(/ /g, "\u00a0")}</span>${p.old && !p.variants ? ` <s>${uah(p.old).replace(/\s?₴/, "")}</s>` : ""}</span>
           <button type="button" class="kc__b kc__m" data-act="qm" data-id="${p.id}" aria-label="Прибрати один">${I.minus}</button><b class="kc__n" aria-live="polite"></b>
           <button type="button" class="kc__b kc__a" data-act="qa" data-id="${p.id}" aria-label="${p.sizes || p.variants ? "Обрати" : "До кошика"}: ${esc(p.name)}"><i>${I.plus}</i></button></div>`;
+  const mCard = (p) => { const foot = mFoot(p);
     return K.card(p, p.n).replace(/<\/button>\s*<\/div>\s*<div class="pcard__body">[\s\S]*$/, `</button>${volume(p) ? `<span class="kc__v">${volume(p)}</span>` : ""}${p.img2 ? '<span class="kc__d" aria-hidden="true"><i></i><i></i></span>' : ""}</div>
       <div class="pcard__body"><div><p class="t-body-sm pcard__brand">${esc(p.brand)}</p><p class="t-body-sm pcard__name">${esc(p.name)}</p></div>${foot}</div></article>`); };
   // what is in the cart: the row is black and counts; a price range gives way to the price of the chosen volume
-  function syncCards() { document.querySelectorAll("#app [data-cq]").forEach((f) => { const n = qty(f.dataset.cq), t = f.querySelector(".kc__n"), a = f.querySelector(".kc__a"), turn = f.classList.contains("is-in") !== !!n, x0 = turn && f.__on ? a.getBoundingClientRect().left : 0;
+  function syncCards() { document.querySelectorAll("#app [data-cq], #bestsellers [data-cq], .hrev [data-cq]").forEach((f) => { const n = qty(f.dataset.cq), t = f.querySelector(".kc__n"), a = f.querySelector(".kc__a"), turn = f.classList.contains("is-in") !== !!n, x0 = turn && f.__on ? a.getBoundingClientRect().left : 0;
     if (n) t.textContent = n; f.classList.toggle("is-in", !!n); f.querySelector(".kc__m").tabIndex = n ? 0 : -1; const r = f.querySelector(".kc__r"); if (r) r.textContent = n ? uah(unit(inBag(f.dataset.cq).pop())) : r.dataset.r;
     if (turn && f.__on && !calm.matches) { const d = x0 - a.getBoundingClientRect().left; if (d) a.animate([{ transform: `translateX(${d}px)` }, { transform: "none" }], { duration: 420, easing: EASE }); } f.__on = 1; }); } // the plus rides to the edge together with the black
   const roll = (el, up) => { if (el && !calm.matches) el.animate([{ transform: `translateY(${up ? 60 : -60}%)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: OUT }); };
@@ -480,7 +480,7 @@
   const QUIZ = document.querySelector(".quiz__banner").cloneNode(true), CLOCK = $(".qclock", QUIZ).outerHTML;
   const quizBan = () => { const a = document.createElement("a"); a.className = "quiz__banner kban--quiz"; a.href = "#quiz"; a.innerHTML = `<video class="quiz__media" data-src="assets/quiz.mp4" poster="assets/quiz-poster2.webp" muted loop playsinline preload="none" aria-hidden="true"></video>${$(".quiz__content", QUIZ).outerHTML.replace(/<a [^>]*qb--go[^>]*>([^<]*)<\/a>/, '<span class="qb qb--go">$1</span>')}`; $$("[style]", a).forEach((e) => e.removeAttribute("style")); return a; };
   const banner = (k) => { if (k === "gloss") return gloss(); if (k === "quiz") return quizBan(); const [h, img, t, go, note, film, g] = BAN[k], a = document.createElement("a"); a.className = "kban kban--" + k; a.href = h;
-    a.innerHTML = `${film ? `<video data-src="${film}" poster="${img}" muted loop playsinline preload="none" aria-hidden="true"></video>` : `<img src="${img}" alt="" loading="lazy">`}${g ? `<span class="kban__g" data-gl='${JSON.stringify(g)}' aria-hidden="true"></span>` : ""}${t ? `<b class="kban__t">${t}</b>` : '<img class="kban__l" src="assets/collab-logo.webp" alt="broq">'}${k === "set" ? `<span class="kduo"><span class="kduo__r">${D.bundle.items.map((n, i) => `<span class="kduo__c"><i><img src="${D.bundle.thumbs[i]}" alt=""></i><span>${n}</span></span>`).join("")}</span><span class="kduo__d" aria-hidden="true">${D.bundle.items.map((_, i) => `<i${i ? "" : ' class="is-on"'}></i>`).join("")}</span></span>` : ""}<span class="kban__b"><span>${go}</span><span>${k === "set" ? TILE.sale : ""}${typeof note === "function" ? note() : note}</span></span>`;
+    a.innerHTML = `${film ? `<video data-src="${film}" poster="${img}" muted loop playsinline preload="none" aria-hidden="true"></video>` : `<img src="${img}" alt="" loading="lazy">`}${g ? `<span class="kban__g" data-gl='${JSON.stringify(g)}' aria-hidden="true"></span>` : ""}${t ? `<b class="kban__t">${t}</b>` : '<img class="kban__l" src="assets/collab-logo.webp" alt="broq">'}${k === "set" ? `<span class="kduo"><span class="kduo__r">${D.bundle.items.map((n, i) => `<span class="kduo__c"><i><img src="${D.bundle.thumbs[i]}" alt=""></i><span>${n}</span></span>`).join("")}</span><span class="kduo__d" aria-hidden="true">${D.bundle.items.map((_, i) => `<i${i ? "" : ' class="is-on"'}></i>`).join("")}</span></span>` : ""}<span class="kban__b"><span>${go}</span><span>${typeof note === "function" ? note() : note}</span></span>`;
     const r = $(".kduo__r", a); if (r) r.addEventListener("scroll", () => { const n = Math.round(r.scrollLeft / r.clientWidth); $$(".kduo__d i", a).forEach((d, i) => d.classList.toggle("is-on", i === n)); }, { passive: true }); // the set, one product at a time: the finger moves them
     return a; };
   const bansFor = (c) => c.route.startsWith("cat-volossia") ? ["quiz", "set"] : c.route.startsWith("cat-tilo") ? ["sense"] : c.route.startsWith("cat-prykrasy") ? ["broq"] : c.route.startsWith("brand-") ? [] : ["gloss", "quiz"];
@@ -623,7 +623,6 @@
     new: [[{ transform: "scale(1) rotate(0)" }, { transform: "scale(.5) rotate(45deg)" }, { transform: "scale(1) rotate(90deg)" }], 900], choice: [[{ transform: "rotate(0)" }, { transform: "rotate(45deg)" }], 900], brands: [[{ transform: "none" }, { transform: "translateY(-2px)" }, { transform: "none" }], 700], mini: [[{ transform: "scale(1)" }, { transform: "scale(.8)" }, { transform: "scale(1)" }], 700] };
   const tilePlay = (a) => { const k = a && a.getAttribute("href").slice(1), s = a && $("svg", a), m = TPLAY[k]; if (m && window.__iconPlay) window.__iconPlay(k === "gifts" ? $(".lid", s) : k === "new" ? $(".tw", s) : s, m[0], { duration: m[1] }); };
   document.addEventListener("pointerdown", (e) => tilePlay(e.target.closest && e.target.closest(".ktl a")), { passive: true });
-  setInterval(() => { if (document.hidden) return; if (!phone.matches || !window.__iconPlay) return; document.querySelectorAll(".kban .ktl__i--sale, .pbadge__tag").forEach((s) => { const r = s.getBoundingClientRect(); if (r.width && r.bottom < innerHeight && r.top > 0 && r.left > -r.width && r.left < innerWidth) window.__iconPlay(s, TPLAY.sale[0], { duration: TPLAY.sale[1] }); }); }, 4000); // only the sale tag swings by itself, now and then
 
   const TOP = () => [["Новинки", "#new"], ["Акції", "#sale"], ["Вибір Кімера", "#choice"], ["Бренди", "#brands"], ["Подарунки", "#gifts"]];
   const NINK = ["suhist", "obiem", "pukhnastist", "kucheri"]; // light photos: a black letter
@@ -789,8 +788,8 @@
   const phases = { io: null };
   const live = () => { // phones: the card in the middle of the screen plays its colour wave; videos start when seen
     phases.io ||= new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-wave", e.isIntersecting && !matchMedia("(hover: hover)").matches)), { rootMargin: "-42% 0px -42% 0px" });
-    $$("#app .pcard").forEach((c) => { if (!c.__io) { c.__io = 1; phases.io.observe(c); } });
-    $$("#app video[data-src], .ks video[data-src]").forEach((v) => { if (v.__io || calmOS.matches) return; v.__io = 1; new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().then(() => v.classList.add("is-on"), () => {}); } else v.pause(); }).observe(v); }); };
+    $$("#app .pcard, #bestsellers.krail .pcard").forEach((c) => { if (!c.__io) { c.__io = 1; phases.io.observe(c); } });
+    $$("#app video[data-src], .ks video[data-src], .kban video[data-src]").forEach((v) => { if (v.__io || calmOS.matches) return; v.__io = 1; new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().then(() => v.classList.add("is-on"), () => {}); } else v.pause(); }).observe(v); }); };
   const after = () => {
     B.classList.toggle("is-w", !!$(".kwarm", app) || !!pageP); B.classList.toggle("is-quiz", !!$(".kqz", app)); B.classList.toggle("is-co", /^(checkout|pay-|declined-)/.test(route) && !$(".kempty", app)); clocks(); paintList(); live();
     mAfter(); const on = $(".kchips .is-on", app); if (on) on.parentNode.scrollLeft = on.offsetLeft - 12;
@@ -836,6 +835,20 @@
   document.addEventListener("pointermove", (e) => { const at = e.screenX + ":" + e.screenY, moved = mx !== at && (mx !== null || !e.isTrusted || e.movementX || e.movementY); mx = at; if (!moved || !catSeg.contains(e.target) || e.pointerType === "touch" || phone.matches || H.classList.contains("is-intro") || mega.classList.contains("is-open")) return; clearTimeout(mgT); mgT = setTimeout(() => mega.classList.add("is-open"), 90); }); catSeg.addEventListener("pointerleave", () => closeMega());
   mega.addEventListener("pointerenter", () => clearTimeout(mgT)); mega.addEventListener("pointerleave", () => closeMega());
   mega.addEventListener("pointerover", (e) => { const a = e.target.closest("[data-m]"); if (a) megaCat(+a.dataset.m); }); mega.addEventListener("focusin", (e) => { const a = e.target.closest("[data-m]"); if (a) megaCat(+a.dataset.m); });
+
+  // ---------- Home page on phones: the catalogue's own card and set banner, no copies: a change there shows here too ----------
+  { const row = $("#bestsellers"), wide = D.bestsellers.map((p, i) => row.querySelector(`.pcard:not(.is-clone):nth-child(${D.bestsellers.length + i + 1})`)), set = $("#bundle");
+    const node = (h) => { const t = document.createElement("template"); t.innerHTML = h; return t.content.firstElementChild; }; let small = null, ban = null;
+    const homeRow = () => { const on = phone.matches; if (on === row.classList.contains("krail")) return; row.classList.toggle("krail", on);
+      row.__refill(on ? small ||= D.bestsellers.map((p) => node(mCard(p))) : wide); if (on && !ban) set.after(ban = banner("set")); if (ban) ban.hidden = !on; syncCards(); live(); };
+    homeRow(); phone.addEventListener("change", homeRow);
+    // Reviews: the quotes of the product page, each with its product right under it; the block is as tall as the review on screen
+    const box = node('<div class="hrev"><div class="sec-head"><h2 class="t-body-sm">Відгуки</h2></div><ul class="krevs krevs--row"></ul></div>'), ul = $(".krevs", box);
+    ul.innerHTML = D.reviews.map((r) => { const p = D.bestsellers[r.product]; return mRev(r).replace(/<\/li>$/, `<div class="hrev__p"><a href="#product-${p.id}"><span class="hrev__m"><img src="${esc(p.img)}" alt="" loading="lazy"></span><span class="hrev__t"><b>${esc(p.brand)}</b><span>${esc(p.name)}</span></span></a>${mFoot(p)}</div></li>`); }).join("");
+    $("#reviews").before(box); if (window.__nbspIn) window.__nbspIn(ul); syncCards();
+    const li = [...ul.children], fit = () => { if (!phone.matches || !ul.clientWidth) return; const x = ul.scrollLeft; let i = 0; while (i < li.length - 2 && li[i + 1].offsetLeft - 13 <= x) i++;
+      const a = i ? li[i].offsetLeft - 13 : 0, d = Math.min(li[i + 1].offsetLeft - 13, ul.scrollWidth - ul.clientWidth), k = Math.max(0, Math.min(1, (x - a) / (d - a))); ul.style.height = Math.round(li[i].offsetHeight + (li[i + 1].offsetHeight - li[i].offsetHeight) * k) + "px"; };
+    ul.addEventListener("scroll", fit, { passive: true }); const ro = new ResizeObserver(fit); li.forEach((x) => ro.observe(x)); ro.observe(box); }
 
   // ---------- Links of the home page ----------
   const link = (sel, h, i = 0) => { const a = $$(sel)[i]; if (a) a.setAttribute("href", h); };

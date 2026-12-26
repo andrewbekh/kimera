@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#eef1ed">
 <style>html, body { background: #eef1ed; } /* page colour from the very first paint, before any CSS file arrives (no white flash) */</style>
 <title>Kimera: магазин брендової косметики</title>
-<script src="js/phone.js?v=1798106378"></script>
+<script src="js/phone.js?v=1798292880"></script>
 <meta name="description" content="Kimera, простір краси на Паньківській і магазин брендової косметики: догляд за обличчям, волоссям і тілом, парфумерія, аксесуари та прикраси">
 <script>
 /* Intro state before the first paint: the page opens on the empty background, always from the top
@@ -42,13 +42,13 @@ html.pre-intro body { opacity: 0; }
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=1798106378">
-<link rel="stylesheet" href="css/base.css?v=1798106378">
-<link rel="stylesheet" href="css/home.css?v=1798106378">
-<link rel="stylesheet" href="css/promo-flowers.css?v=1798106378">
-<link rel="stylesheet" href="css/search.css?v=1798106378">
-<link rel="stylesheet" href="css/coins.css?v=1798106378">
-<link rel="stylesheet" href="css/app.css?v=1798106378">
+<link rel="stylesheet" href="css/tokens.css?v=1798292880">
+<link rel="stylesheet" href="css/base.css?v=1798292880">
+<link rel="stylesheet" href="css/home.css?v=1798292880">
+<link rel="stylesheet" href="css/promo-flowers.css?v=1798292880">
+<link rel="stylesheet" href="css/search.css?v=1798292880">
+<link rel="stylesheet" href="css/coins.css?v=1798292880">
+<link rel="stylesheet" href="css/app.css?v=1798292880">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta property="og:type" content="website">
@@ -66,7 +66,7 @@ html.pre-intro body { opacity: 0; }
 <!-- Navigation / Promo bar -->
 <div class="promo" id="promo"><span class="promo__wash promo__wash--l" aria-hidden="true"><i></i></span><span class="promo__wash promo__wash--r" aria-hidden="true"><i></i></span>
   <p class="promo__t"><svg class="gift" viewBox="0 0 16 16" fill="none" aria-hidden="true"><g class="gift__box"><rect x="2.5" y="9" width="5" height="5.5" fill="currentColor"/><rect x="8.5" y="9" width="5" height="5.5" fill="currentColor"/></g><g class="gift__lid"><rect x="1.5" y="5.5" width="6" height="2.5" fill="currentColor"/><rect x="8.5" y="5.5" width="6" height="2.5" fill="currentColor"/><path d="M7.5 5C6.2 2.6 3.9 2.7 4.4 4.3 4.7 5 6.2 5 7.5 5ZM8.5 5c1.3-2.4 3.6-2.3 3.1-.7-.3.7-1.8.7-3.1.7Z" fill="currentColor"/></g></svg><span>Подарунок на&nbsp;вибір при&nbsp;покупці від&nbsp;3&nbsp;500&nbsp;₴</span></p>
-  <button class="promo__close" aria-label="Закрити"><img src="assets/icon-close.svg" alt=""></button>
+  <button class="promo__close" aria-label="Закрити"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m2 2 12 12M14 2 2 14" stroke="#000"/></svg></button>
 </div>
 
 <!-- Navigation / Header -->
@@ -117,7 +117,6 @@ html.pre-intro body { opacity: 0; }
     <div class="hero__count t-body-xs"><span>( <span class="hero__num" id="heroCur">1</span> )</span><span class="hero__total" id="heroTotal">( 6 )</span></div>
     <div class="hero__copy">
     <h1 class="hero__title" id="heroTitle"></h1>
-    <div class="hero__dots" id="heroDots" role="tablist"></div>
     <p class="hero__desc t-body-md" id="heroDesc"></p>
     <a href="#" class="btn btn--inverse btn--sm btn--fit hero__cta"><span class="hero__cta-t" id="heroCta"></span></a>
     </div>
@@ -245,7 +244,7 @@ html.pre-intro body { opacity: 0; }
 <!-- Row / Loyalty + Reviews -->
 <section class="loyal-row">
   <div class="reviews" id="reviews"></div>
-  <div class="loyalty">
+  <div class="loyalty" data-live>
     <img src="assets/coin.svg?v=1797957011" alt="" class="loyalty__coin">
     <p class="loyalty__label">beauty coins</p>
     <p class="t-display-md loyalty__text">Отримуй від 3 до 10% кешбеку beauty coins з кожної покупки й плати ними за наступні замовлення ₊˚౨ৎ˚₊</p>
@@ -323,13 +322,13 @@ html.pre-intro body { opacity: 0; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=1798106378"></script>
-<script src="js/shop-data.js?v=1798106378"></script>
-<script src="js/legal.js?v=1798106378"></script>
-<script src="js/main.js?v=1798106378"></script>
-<script src="js/app.js?v=1798106378"></script>
-<script src="js/promo-flowers.js?v=1798106378"></script>
-<script src="js/search.js?v=1798106378"></script>
-<script src="js/coins.js?v=1798106378"></script>
+<script src="js/data.js?v=1798292880"></script>
+<script src="js/shop-data.js?v=1798292880"></script>
+<script src="js/legal.js?v=1798292880"></script>
+<script src="js/main.js?v=1798292880"></script>
+<script src="js/app.js?v=1798292880"></script>
+<script src="js/promo-flowers.js?v=1798292880"></script>
+<script src="js/search.js?v=1798292880"></script>
+<script src="js/coins.js?v=1798292880"></script>
 </body>
 </html>

@@ -75,13 +75,13 @@ window.KIMERA = {
 
   reviews: [ /* ALL are samples (two long ones on purpose) for the layout (texts, names, dates); product = index in bestsellers, so price and rating match the cards */
     { text: "Чудовий шампунь! Волосся після нього неймовірно м'яке та блискуче. Користуюся третій місяць",
-      when: "1 міс. тому", author: "Ліза", avatar: "assets/reviews/avatar-liza.webp", product: 1 },
+      when: "1 міс. тому", author: "Ліза", avatar: "assets/reviews/avatar-liza.webp", product: 2 },
     { text: "Мені 34, волосся довге й тонке, після фарбування кінчики стали як солома. Наношу дві краплі на вологі кінчики й ще одну на суху довжину ввечері. Через місяць майже перестала підрізати сухі кінці, і волосся нарешті лежить, а не пушиться. Одне але: якщо переборщити, коріння виглядає брудним, тож тільки на довжину", sample: true,
       when: "2 тиж. тому", author: "Оксана", avatar: "assets/reviews/avatar-blonde.webp", product: 0 },
     { text: "У мене кучеряве пористе волосся, і взимку воно завжди перетворювалося на хмару. Тримаю маску п’ять хвилин під шапочкою раз на тиждень, і кучері лягають пружинами, а не плутаються. Банки вистачає місяці на три. Порада: наносьте на мокре відтиснуте волосся, на зовсім мокре вона просто стікає", sample: true,
-      when: "5 дн. тому", author: "Марта", avatar: "assets/reviews/avatar-curly.webp", product: 2 },
+      when: "5 дн. тому", author: "Марта", avatar: "assets/reviews/avatar-curly.webp", product: 4 },
     { text: "Купив дружині, а користуємось удвох. Волосся м'яке, легко розчісується", sample: true,
-      when: "3 тиж. тому", author: "Тарас", avatar: "assets/reviews/avatar-man.webp", product: 3 },
+      when: "3 тиж. тому", author: "Тарас", avatar: "assets/reviews/avatar-man.webp", product: 6 },
   ],
 
   journal: [ /* titles are samples */

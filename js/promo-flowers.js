@@ -103,9 +103,10 @@ void main(){
   if (!gl) return;
   strip.insertBefore(box, text);                    // above the washes, below the text
 
+  let one = false; // phones: a single livelier sprig along the whole strip, behind the words
   let at = null, time = START, last = 0, raf = 0, seen = false, W = 0, H = 0, ends = [0, 0], cross = [0, 0, 0];
   const leaf = new Float32Array(N * 4), fan = new Float32Array(N * 4);
-  const MQ = matchMedia("(prefers-reduced-motion: reduce)"), reduce = { get matches() { return MQ.matches || document.documentElement.classList.contains("m-still"); } }; // also still on phones while index.html says so
+  const MQ = matchMedia("(prefers-reduced-motion: reduce)"), reduce = MQ;
 
   function setup() {
     const prog = gl.createProgram();
@@ -138,16 +139,17 @@ void main(){
     const s = strip.getBoundingClientRect(), t = text.getBoundingClientRect(), clear = Math.min(CLEAR, w * .015);
     ends = [t.left - s.left - clear, s.right - t.right - clear];
     gl.uniform2f(at.size, w, h);
-    const x = strip.querySelector(".promo__close img"), q = x && x.getBoundingClientRect();
-    cross = q && q.width ? [s.right - q.left - q.width / 2, q.top - s.top + q.height / 2, q.width / 2 + 1] : [0, 0, 0];
+    const x = strip.querySelector(".promo__close svg"), q = x && x.getBoundingClientRect();
+    cross = q && q.width ? [s.right - q.left - q.width / 2, q.top - s.top + q.height / 2, Math.max(q.width, 14) / 2 + 1] : [0, 0, 0];
+    one = innerWidth < 768; if (one) ends = [w, 0];
     draw();
   }
 
   function sprig(right) {
-    const clean = ends[right], t = time + right * 2.7;
-    const long = Math.min(clean - 25 * SCALE, Math.max(REACH[1], Math.min(REACH[2], W * REACH[0])) - 8 * SCALE); // the end leaf comes on top
+    const clean = ends[right], t = (one ? time * 1.7 : time) + right * 2.7;
+    const long = one ? W - cross[0] - cross[2] - 16 : Math.min(clean - 25 * SCALE, Math.max(REACH[1], Math.min(REACH[2], W * REACH[0])) - 8 * SCALE); // the end leaf comes on top
     const swing = Math.max(long, 60), wave = Math.PI * 2 / (230 * SCALE);
-    const high = 2.6, sway = 1.4, phase = t * .7;
+    const high = 2.6, sway = one ? 2.4 : 1.4, phase = t * .7;
     const stemY = (x) => H / 2 + high * (Math.sin(x * wave + .6) + .45 * Math.sin(x * wave * 2.3 + 2)) + sway * (x / swing) * Math.sin(phase - x * .016);
     fan.fill(0);
     let x = -14 * SCALE;
@@ -172,11 +174,11 @@ void main(){
     gl.uniform4fv(at.leaf, leaf);
     gl.uniform4fv(at.fan, fan);
     // Only the sprig's own end is painted, the empty middle costs nothing
-    const part = Math.min(cv.width >> 1, Math.ceil((Math.max(long, 0) + 50 * SCALE) * cv.width / W));
+    const part = Math.min(one ? cv.width : cv.width >> 1, Math.ceil((Math.max(long, 0) + 50 * SCALE) * cv.width / W));
     gl.scissor(right ? cv.width - part : 0, 0, part, cv.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  const draw = () => { sprig(0); sprig(1); };
+  const draw = () => { sprig(0); if (!one) sprig(1); };
 
   function frame(now) {
     raf = requestAnimationFrame(frame);

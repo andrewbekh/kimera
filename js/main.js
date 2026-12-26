@@ -219,9 +219,6 @@ const growInto = (o) => {
   const hero = $("#hero");
   $("#heroSlides").innerHTML = slides.map((s, i) =>
     `<div class="hero__slide${i ? "" : " is-active"}" aria-hidden="${i ? "true" : "false"}"><img src="${esc(s.img)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>${s.video ? `<video class="hero__vid" src="${esc(s.video)}" poster="${esc(s.img)}" muted playsinline preload="auto" aria-hidden="true"></video><span class="hero__time t-body-xs" aria-hidden="true"></span>` : ""}</div>`).join("");
-  // Moon-phase paginator (from Home (Mobile) new hero)
-  $("#heroDots").innerHTML = slides.map((s, i) =>
-    `<button class="dot" role="tab" aria-label="Слайд ${i + 1}" aria-selected="${!i}" data-i="${i}"><i></i></button>`).join("");
   $("#heroTotal").textContent = pad(slides.length);
   const slideEls = $$(".hero__slide");
   let cur = 0, timer, shown = 0, heroLabel = (i) => String(i + 1);
@@ -395,27 +392,17 @@ const growInto = (o) => {
     const from = !first && !reduced && desk.matches && $$(".thumb", tbox).find((el) => +el.dataset.p === pos && !el.classList.contains("is-gone"));
     if (from) rise(from, i);
     else if (!keepPhoto) swapPhoto(i, first);
-    $$(".dot").forEach((d, k) => {
-      const wasOn = d.getAttribute("aria-selected") === "true";
-      d.setAttribute("aria-selected", k === i);
-      const before = k < i;
-      if (d.classList.contains("is-before") === before) return;
-      if (wasOn || k === i || first || reduced) { d.classList.toggle("is-before", before); return; }
-      d.classList.add("is-flip");
-      setTimeout(() => { d.classList.toggle("is-before", before); d.classList.remove("is-flip"); }, 180);
-    });
     // Desktop: next three slides as numbered thumbnails (Home (Desktop) 2635:3830), swapped with a staggered fade
     if (!from) conveyor(thumbsFor(pos), first || reduced);
   };
   const go = (p, dir) => {
+    if (!desk.matches) return pull.go(dir < 0 ? -1 : 1);
     hero.style.setProperty("--dx", dir || 1);
     const was = cur; pos = ((p % L) + L) % L; cur = cyc[pos]; render(cur);
     if (was !== cur) stopVid(was);
     if (!(rising && vidOf(cur))) startVid(cur); else { const v = vidOf(cur); v.pause(); v.currentTime = 0; } // (a rising clip starts when it lands)
     restart();
   };
-  // A dot names a slide, not a place in the loop: take the nearest place ahead that shows it
-  const goSlide = (i) => { for (let k = 0; k < L; k++) if (cyc[(pos + k) % L] === i) return go(pos + k, i < cur ? -1 : 1); };
   // Video slides: the clip plays from its start whenever its slide comes in, and the next change starts
   // exactly RISE_MS before the clip ends (length read from the file), so the clip is still moving during the
   // change and finishes with it. A clip that hasn't loaded or won't play leaves the slide on the photo timer.
@@ -520,8 +507,6 @@ const growInto = (o) => {
   hero.addEventListener("click", (e) => {
     const t = e.target.closest(".thumb");
     if (t) return go(+t.dataset.p, 1);
-    const b = e.target.closest(".dot[data-i]");
-    if (b) goSlide(+b.dataset.i);
   });
   // the cursor on the banner holds the slide; the clip never freezes: it loops from its start (seamless clip) and its
   // time left starts again with it; off the banner the slide changes as usual
@@ -551,8 +536,52 @@ const growInto = (o) => {
   }, { passive: false });
   let sx = null;
   hero.addEventListener("pointerdown", (e) => { sx = e.clientX; });
-  hero.addEventListener("pointerup", (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 40) go(pos + (e.clientX < sx ? 1 : -1), e.clientX < sx ? 1 : -1); sx = null; });
-  render(0, true);
+  hero.addEventListener("pointerup", (e) => { if (desk.matches && sx !== null && Math.abs(e.clientX - sx) > 40) go(pos + (e.clientX < sx ? 1 : -1), e.clientX < sx ? 1 : -1); sx = null; });
+  // ---------- Phones: the next slide stands small at the right edge with its number and grows into the whole picture ----------
+  // The same move as the photos of the product page (app.js, gal/pull): t = 0 the small picture, t = 1 the whole one; the one
+  // after it slides in during the last three quarters. It runs by itself, by a tap on the small picture, or under the finger.
+  const pull = (() => {
+    const box = hero.querySelector(".hero__slides"), n = slides.length, S0 = 80 / 390, next = (i) => (i + 1) % n, prev = (i) => (i + n - 1) % n;
+    const mkL = () => { const l = document.createElement("div"), num = document.createElement("span"); l.className = "hero__pl"; num.className = "hero__pn"; l.setAttribute("aria-hidden", "true"); num.setAttribute("aria-hidden", "true"); box.append(l, num); return { l, num, key: "" }; };
+    const A = mkL(), B = mkL(), nx = document.createElement("button"); nx.type = "button"; nx.className = "hero__nx"; nx.setAttribute("aria-label", "Наступний слайд"); hero.append(nx);
+    const fill = (q, i, frame) => { const key = i + (frame ? "v" : ""); if (q.key === key && !frame) return; q.key = key; let pic = null; const v = frame && vidOf(i);
+      if (v && v.videoWidth) { pic = document.createElement("canvas"); pic.width = v.videoWidth; pic.height = v.videoHeight; pic.getContext("2d").drawImage(v, 0, 0); } // a film goes away as the frame it stopped on
+      else { pic = new Image(); pic.alt = ""; pic.src = slides[i].img; }
+      q.l.replaceChildren(pic); q.num.textContent = `(\u00a0${i + 1}\u00a0)`; q.num.classList.remove("is-light"); tone(slides[i].img).then((light) => { if (q.key === key) q.num.classList.toggle("is-light", light); }); };
+    const words = [$("#heroTitle"), $("#heroDesc"), $("#heroCta"), $("#heroCur")]; let said = 0, t = 0, from = 0, to = 0, mode = 1, raf = 0, done = null, W = 0, H = 0;
+    const say = (i) => { if (said === i) return; said = i; const s = slides[i]; words[0].textContent = s.title; words[1].textContent = s.text; words[2].textContent = s.cta; words[3].innerHTML = `<span class="hero__num-i" data-i="${i}">${heroLabel(i)}</span>`; };
+    const draw = () => { const s = S0 + (1 - S0) * t, v = Math.max(0, (t - .25) / .75), w = W * S0, y = H / 2 - H * S0 / 2;
+      A.l.style.transform = t >= 1 ? "none" : `scale(${s.toFixed(4)})`; A.num.style.transform = `translate(${(W - W * s + 6).toFixed(1)}px, ${(H / 2 - H * s / 2 + 5).toFixed(1)}px)`; A.num.style.opacity = Math.max(0, 1 - t * 4);
+      B.l.style.visibility = B.num.style.visibility = v ? "visible" : "hidden"; B.l.style.transform = `translateX(${(w * (1 - v)).toFixed(1)}px) scale(${S0})`; B.num.style.transform = `translate(${(W - w * v + 6).toFixed(1)}px, ${(y + 5).toFixed(1)}px)`;
+      // the words go out and the new ones come in with the picture, on their places
+      const a = mode > 0 ? from : to, b = mode > 0 ? to : from; say(t < .5 ? a : b); const o = from === to ? 1 : Math.min(1, Math.max(0, Math.abs(t - .5) - .08) / .3); words.forEach((e) => (e.style.opacity = o === 1 ? "" : o.toFixed(3))); };
+    const base = (i) => { slideEls.forEach((el, k) => { el.classList.toggle("is-active", k === i); el.setAttribute("aria-hidden", k !== i); }); shown = i; };
+    const rest = () => { if (desk.matches) return; W = box.clientWidth; H = box.clientHeight; from = to = cur; mode = 1; t = 0; base(cur); fill(A, next(cur)); fill(B, next(next(cur))); draw(); };
+    // dir 1: the small picture grows over the slide; dir -1: the slide shrinks back into the small picture and shows the one before
+    const open = (dir) => { W = box.clientWidth; H = box.clientHeight; mode = dir; from = cur; if (dir > 0) { to = next(cur); base(cur); fill(A, to); fill(B, next(to)); t = 0; } else { to = prev(cur); fill(A, cur, true); fill(B, next(cur)); t = 1; draw(); base(to); } draw(); };
+    const run = (goal, ms, ease, end) => { const t0 = performance.now(), a = t; cancelAnimationFrame(raf); done = end;
+      const step = (now) => { const k = ms ? Math.min(1, Math.max(0, now - t0) / ms) : 1; t = a + (goal - a) * ease(k); draw(); if (k < 1) raf = requestAnimationFrame(step); else finish(); }; done.goal = goal; raf = requestAnimationFrame(step); };
+    const finish = () => { if (!done) return; cancelAnimationFrame(raf); raf = 0; const d = done; done = null; t = d.goal; draw(); d(); };
+    const inOut = (k) => (k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2), out = (k) => 1 - (1 - k) ** 3;
+    const land = (ms, ease) => { const dir = mode, was = cur; clearInterval(timer); clearTimeout(timer); cur = pos = to; stopVid(was); if (dir < 0) startVid(cur); else { const v = vidOf(cur); if (v) { v.pause(); v.currentTime = 0; } }
+      run(dir > 0 ? 1 : 0, calmOS ? 0 : ms, ease, () => { base(cur); if (dir > 0) startVid(cur); restart(); const i = cur, im = slideEls[i].querySelector("img"); // the picture under the grown one is painted before that one goes
+        const off = () => { if (cur === i && !done && !drag) rest(); }; im.complete && !im.decode ? off() : im.decode().then(off, off); }); };
+    let drag = null;
+    const go = (dir) => { if (drag) return; finish(); open(dir); land(900, inOut); };
+    nx.addEventListener("click", () => go(1));
+    hero.addEventListener("touchstart", (e) => { if (desk.matches || e.touches.length > 1) return; const p = e.touches[0]; drag = null; hero.__t = { x: p.clientX, y: p.clientY, at: performance.now(), v: 0, lx: p.clientX }; }, { passive: true });
+    hero.addEventListener("touchmove", (e) => { const s = hero.__t; if (!s || desk.matches) return; const p = e.touches[0], dx = p.clientX - s.x, dy = p.clientY - s.y;
+      if (!drag) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; if (Math.abs(dy) >= Math.abs(dx)) { hero.__t = null; return; } finish(); clearInterval(timer); clearTimeout(timer); drag = { dir: 0 }; }
+      if (e.cancelable) e.preventDefault(); const dir = dx < 0 ? 1 : -1, now = performance.now(); if (dir !== drag.dir) { drag.dir = dir; open(dir); }
+      s.v = .7 * (p.clientX - s.lx) / Math.max(1, now - s.at) + .3 * s.v; s.at = now; s.lx = p.clientX; const d = Math.min(1, Math.abs(dx) / (W * .8)); t = dir > 0 ? d : 1 - d; draw(); }, { passive: false });
+    const up = () => { hero.__t && (hero.__t.end = performance.now()); const s = hero.__t; hero.__t = null; if (!drag) return; drag = null; const d = mode > 0 ? t : 1 - t, fast = s && s.end - s.at < 80 && -s.v * mode > .3;
+      if (d > .3 || fast) return land(Math.max(260, 620 * (1 - d)), out); run(mode > 0 ? 0 : 1, 300, out, () => { rest(); restart(); }); };
+    hero.addEventListener("touchend", up); hero.addEventListener("touchcancel", up);
+    new ResizeObserver(() => { if (desk.matches) return; W = box.clientWidth; H = box.clientHeight; draw(); }).observe(box);
+    desk.addEventListener("change", () => { finish(); if (desk.matches) { pos = cur; words.forEach((e) => (e.style.opacity = "")); base(cur); conveyor(thumbsFor(pos), true); } else rest(); });
+    return { go, rest };
+  })();
+  render(0, true); pull.rest();
   fitHero();
   // ---------- First-visit intro (desktop, Figma 2692:5811) ----------
   // The page opens as a tall white menu with a huge wordmark under it. The wordmark shrinks into its
@@ -914,7 +943,7 @@ const growInto = (o) => {
     const id = p.id || "p" + i;
     return `<article class="pcard">
       <div class="pcard__media${p.instant ? " is-instant" : ""}${p.cover ? " is-cover" : ""}">
-        <img class="prod${p.img2 ? " has-alt" : ""}" src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">${p.img2 ? `<img class="prod prod--alt" src="${esc(p.img2)}" alt="" decoding="sync">` : ""}${p.old ? `<span class="pbadge"><svg class="pbadge__tag" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1 1H8.5L15.5 8 8 15.5 1 8.5ZM4.5 3.25a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"/><path d="M6 9.5 9.5 6" stroke="#ffcba4" stroke-width="1.4" fill="none"/></svg>Знижка (${Math.round((p.old - p.price) / p.old * 100)}%)</span>` : p.tag === "new" ? `<span class="pbadge pbadge--new"><svg class="pbadge__i" viewBox="0 0 10 10" aria-hidden="true"><path d="M5.00 0.00 L6.05 3.18 L9.33 2.50 L7.10 5.00 L9.33 7.50 L6.05 6.82 L5.00 10.00 L3.95 6.82 L0.67 7.50 L2.90 5.00 L0.67 2.50 L3.95 3.18Z"/></svg>Новинка</span>` : p.tag === "best" ? `<span class="pbadge pbadge--best"><svg class="pbadge__i" viewBox="0 0 10 10" aria-hidden="true"><path d="M6.2 0 1 5.9h3.7L3.6 10 9 3.9H5.3Z"/></svg>Бестселер</span>` : ""}
+        <img class="prod${p.img2 ? " has-alt" : ""}" src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">${p.img2 ? `<img class="prod prod--alt" src="${esc(p.img2)}" alt="" decoding="sync">` : ""}${p.old ? `<span class="pbadge">Знижка (${Math.round((p.old - p.price) / p.old * 100)}%)</span>` : p.tag === "new" ? `<span class="pbadge pbadge--new"><svg class="pbadge__i" viewBox="0 0 10 10" aria-hidden="true"><path d="M5.00 0.00 L6.05 3.18 L9.33 2.50 L7.10 5.00 L9.33 7.50 L6.05 6.82 L5.00 10.00 L3.95 6.82 L0.67 7.50 L2.90 5.00 L0.67 2.50 L3.95 3.18Z"/></svg>Новинка</span>` : p.tag === "best" ? `<span class="pbadge pbadge--best"><svg class="pbadge__i" viewBox="0 0 10 10" aria-hidden="true"><path d="M6.2 0 1 5.9h3.7L3.6 10 9 3.9H5.3Z"/></svg>Бестселер</span>` : ""}
         <button class="fav" data-fav="${id}" aria-pressed="${favs.has(id)}" aria-label="До обраного">${heart}</button>
       </div>
       <div class="pcard__body">
@@ -1572,14 +1601,16 @@ const growInto = (o) => {
     const step = () => Math.max(rail.clientWidth * 0.8, 300);
     // endless (every row with arrows goes round in a circle): a copy of the row on each side; when the scroll
     // settles outside the middle set it jumps by one set width, which shows exactly the same picture
-    const items = [...rail.children]; let W = 0;
-    if (items.length > 1) {
+    let items = [...rail.children], W = 0;
+    const loopCopies = () => { if (items.length < 2) return;
       const copy = (el) => { const c = el.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.classList.add("is-clone"); c.removeAttribute("id");
         [c, ...$$(".jcard__media, .jcard__body", c)].forEach((x) => { x.style.transform = ""; x.style.opacity = ""; x.style.clipPath = ""; }); // copies show the final look
         $$("[id]", c).forEach((x) => x.removeAttribute("id")); $$("a, button, input, [tabindex]", c).forEach((x) => x.setAttribute("tabindex", "-1"));
         if (c.matches("a")) c.setAttribute("tabindex", "-1");
         $$("video[data-src]", c).forEach((v) => { v.src = v.dataset.src; v.autoplay = true; }); return c; };
-      rail.prepend(...items.map(copy)); rail.append(...items.map(copy)); }
+      rail.prepend(...items.map(copy)); rail.append(...items.map(copy)); };
+    loopCopies();
+    rail.__refill = (nodes) => { rail.replaceChildren(...nodes); items = [...nodes]; loopCopies(); cut(); home(); sync(); }; // other cards in the same endless row
     const measure = () => { if (items.length < 2) return; W = rail.children[items.length * 2].offsetLeft - items[0].offsetLeft; };
     const home = () => { measure(); if (W) { const sb = rail.style.scrollBehavior; rail.style.scrollBehavior = "auto"; rail.scrollLeft += 0; rail.scrollLeft = W + (rail.scrollLeft % W || 0) * 0; rail.style.scrollBehavior = sb; } };
     const wrap = () => { if (!W) return; const x = rail.scrollLeft; let d = 0; if (x < W * .5) d = W; else if (x > W * 1.5) d = -W; if (!d) return;
@@ -1888,7 +1919,7 @@ const growInto = (o) => {
       const defs = mk("defs", {}, svg);
       const f = mk("filter", { id: id + "f", x: "-20%", y: "-40%", width: "140%", height: "180%", "color-interpolation-filters": "sRGB" }, defs);
       mk("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "8.5", result: "b" }, f);
-      mk("feColorMatrix", { in: "b", type: "matrix", values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 17 -7.9", result: "g" }, f); /* a soft threshold: round drops with a slightly blurred edge, counters stay open */
+      mk("feColorMatrix", { in: "b", type: "matrix", values: "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 17 -7.9", result: "g" }, f); /* a soft threshold: round drops with a slightly blurred edge, counters stay open */
       const rg = mk("radialGradient", { id: id + "r" }, defs); mk("stop", { offset: "0%", "stop-color": "#fff" }, rg); mk("stop", { offset: "62%", "stop-color": "#fff" }, rg); mk("stop", { offset: "100%", "stop-color": "#fff", "stop-opacity": "0" }, rg);
       const rk = mk("radialGradient", { id: id + "k" }, defs); mk("stop", { offset: "0%", "stop-color": "#000" }, rk); mk("stop", { offset: "30%", "stop-color": "#000" }, rk); mk("stop", { offset: "58%", "stop-color": "#000", "stop-opacity": "0" }, rk); /* fades back in only where the liquid is still fully drawn: no grey overlap */
       /* the drawn logo fades out where the liquid fades in: no hard circle, no sharp corners of the plain letters under the drop */
@@ -1901,14 +1932,16 @@ const growInto = (o) => {
       const inner = mk("g", { filter: `url(#${id}f)` }, outer);
       mk("use", { href: "#kimeraLogo" }, inner);
       const blob = mk("circle", { cx: 0, cy: 0, r: 0, fill: "currentColor" }, inner);
-      return (n.goo = { outer, mc, ic, base, svg, defs, blob, x: 0, y: 0, tx: 0, ty: 0, r: 0, tr: 0, on: false }); };
+      const fig = mk("path", { fill: "currentColor" }, inner); fig.style.display = "none"; // phones: the drop takes another shape on every run
+      return (n.goo = { outer, mc, ic, base, svg, defs, blob, fig, blur: f.firstChild, shape: null, x: 0, y: 0, tx: 0, ty: 0, r: 0, tr: 0, on: false }); };
     let gRaf = 0, gLast = 0, gHot = null;
     const gTick = (now) => { gRaf = 0; const dt = Math.min(48, now - (gLast || now)); gLast = now; let busy = false;
       instances.forEach((n) => { const g = n.goo; if (!g || (!g.on && g.r === 0)) return;
         const kp = 1 - Math.exp(-dt / 110), kr = 1 - Math.exp(-dt / (g.tr > g.r ? 160 : 190)); // the drop trails the cursor
         g.x += (g.tx - g.x) * kp; g.y += (g.ty - g.y) * kp; g.r += (g.tr - g.r) * kr; if (g.tr === 0 && g.r < .15) g.r = 0;
         const cy = Math.min(g.y, BASE + 2.5 - g.r * .62); // the drop barely dips under the baseline (2-3px)
-        g.blob.setAttribute("cx", g.x.toFixed(2)); g.blob.setAttribute("cy", cy.toFixed(2)); g.blob.setAttribute("r", (g.r * .62).toFixed(2));
+        if (g.shape) { const q = g.shape, R = g.r * .62, a = q.turn * (g.x - q.x0) / (q.x1 - q.x0); g.fig.setAttribute("transform", `translate(${g.x.toFixed(2)} ${cy.toFixed(2)}) rotate(${a.toFixed(1)}) scale(${(R * q.w).toFixed(3)} ${(R * q.h).toFixed(3)})`); }
+        g.blob.setAttribute("cx", g.x.toFixed(2)); g.blob.setAttribute("cy", cy.toFixed(2)); g.blob.setAttribute("r", g.shape ? 0 : (g.r * .62).toFixed(2));
         g.mc.setAttribute("cx", g.x.toFixed(2)); g.mc.setAttribute("cy", cy.toFixed(2)); g.mc.setAttribute("r", (g.r * 3.2).toFixed(2));
         g.ic.setAttribute("cx", g.x.toFixed(2)); g.ic.setAttribute("cy", cy.toFixed(2)); g.ic.setAttribute("r", (g.r * 3.2).toFixed(2));
         [...g.svg.childNodes].forEach((c) => { if (c !== g.defs && c !== g.base && c !== g.outer) g.base.appendChild(c); });
@@ -1929,20 +1962,33 @@ const growInto = (o) => {
 
     document.addEventListener("pointerleave", () => { if (hot) { hot.target = 0; hot = null; wake(); } });
 
-    // Phones: every 5 seconds the same drop runs through the small logo of the top bar once, from K to a; then the logo rests.
+    // Phones: every 7 to 15 seconds a drop of a random shape runs through the small logo of the top bar once, from K to a; then the logo rests.
     // The mask of the drop is taken off between the runs, so the resting letters are drawn as usual.
-    const phoneMQ = matchMedia("(max-width: 767px)"), RUN = 1700;
+    const phoneMQ = matchMedia("(max-width: 767px)"), RUN = 3400;
+    // outline in units of the drop's radius, softness (blur: small = sharp corners), stretch, turns on the way, how it travels up and down
+    const FIGS = [
+      { d: "M1 0A1 1 0 1 1-1 0A1 1 0 1 1 1 0Z", blur: 8.5 }, // soft drop
+      { d: "M-.95-.95H.95V.95H-.95Z", blur: 2.4, turn: 180 }, // square
+      { d: "M0-1.35 .32-.32 1.35 0 .32 .32 0 1.35-.32 .32-1.35 0-.32-.32Z", blur: 1.6, turn: 270, k: 1.25 }, // sharp star
+      { d: "M0-1.2 1.1 .8H-1.1Z", blur: 2, turn: 360 }, // triangle
+      { d: "M1 0A1 1 0 1 1-1 0A1 1 0 1 1 1 0Z", blur: 6, w: 1.7, h: .6, turn: 180 }, // long drop
+      { d: "M-.2-.55A.6 .6 0 1 1-1.4-.55A.6 .6 0 1 1-.2-.55ZM1.4 .5A.7 .7 0 1 1 0 .5A.7 .7 0 1 1 1.4 .5Z", blur: 5, turn: 360 }, // two drops around each other
+      { d: "M-1.3-.35H-.35V-1.3H.35V-.35H1.3V.35H.35V1.3H-.35V.35H-1.3Z", blur: 3, turn: 180 }]; // cross
+    let lastFig = 0; const rnd = (a, b) => a + Math.random() * (b - a);
     const runLogo = () => {
       if (!phoneMQ.matches || document.hidden || document.documentElement.classList.contains("ks-on") || document.body.classList.contains("is-named")) return;
       const svg = [...document.querySelectorAll(".ktop__l svg.logo, .header__logo svg.logo")].find((x) => { const r = x.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; }); if (!svg) return;
       let n = instances.find((x) => x.svg === svg); if (!n) { const letters = sets.get(document.querySelector("#kimeraLogo")); if (!letters) return; instances.push(n = { svg, letters }); }
       const g = gooOf(n), vb = svg.viewBox.baseVal, L = n.letters, x0 = L[0].x0 - 14, x1 = L[L.length - 1].x1 + 6, t1 = performance.now(); let on = null;
-      g.base.setAttribute("mask", g.maskOn ||= g.base.getAttribute("mask")); g.x = g.tx = x0; g.y = g.ty = vb.y + vb.height * .5; g.on = true; g.tr = 17; // a smaller drop than under the cursor: the letters here are four times smaller and must stay readable
-      const step = (now) => { const k = Math.min(1, Math.max(0, (now - t1) / RUN)), e = .5 - .5 * Math.cos(Math.PI * k), x = g.tx = x0 + (x1 - x0) * e;
-        const l = k < 1 ? L.find((q) => x >= q.lo && x <= q.hi) || null : null; if (l !== on) { if (on) on.target = 0; if (l) { l.target = .6; if (l.amp === 0) l.ph = [0, 0, 0, 0].map(() => Math.random() * 6.28); } on = l; wake(); }
-        gWake(); if (k < 1) return requestAnimationFrame(step); g.on = false; g.tr = 0; setTimeout(() => { if (!g.on && g.r === 0) g.base.removeAttribute("mask"); }, 1600); };
+      g.base.setAttribute("mask", g.maskOn ||= g.base.getAttribute("mask")); g.x = g.tx = x0; g.y = g.ty = vb.y + vb.height * .5; g.on = true; g.tr = 25.5;
+      { const i = (lastFig + 1 + Math.floor(Math.random() * (FIGS.length - 1))) % FIGS.length, q = FIGS[i], k = (q.k || 1) * rnd(.9, 1.1); lastFig = i; // never the same shape twice in a row
+        g.shape = { w: (q.w || 1) * k, h: (q.h || 1) * k, turn: (q.turn || 0) * (Math.random() < .5 ? -1 : 1), x0, x1 }; g.fig.setAttribute("d", q.d); g.fig.style.display = ""; g.blur.setAttribute("stdDeviation", q.blur); }
+      const mid = vb.y + vb.height * .5, sway = rnd(8, 24) * (Math.random() < .5 ? -1 : 1), waves = rnd(.5, 1.8), lag = rnd(-.12, .12); // its own way through the word // a smaller drop than under the cursor: the letters here are four times smaller and must stay readable
+      const step = (now) => { const k = Math.min(1, Math.max(0, (now - t1) / RUN)), e = .5 - .5 * Math.cos(Math.PI * k) + lag * Math.sin(2 * Math.PI * k), x = g.tx = x0 + (x1 - x0) * e; g.ty = mid + sway * Math.sin(Math.PI * 2 * waves * k);
+        const l = k < 1 ? L.find((q) => x >= q.lo && x <= q.hi) || null : null; if (l !== on) { if (on) on.target = 0; if (l) { l.target = .9; if (l.amp === 0) l.ph = [0, 0, 0, 0].map(() => Math.random() * 6.28); } on = l; wake(); }
+        gWake(); if (k < 1) return requestAnimationFrame(step); g.on = false; g.tr = 0; setTimeout(() => { if (!g.on && g.r === 0) { g.base.removeAttribute("mask"); g.shape = null; g.fig.style.display = "none"; g.blur.setAttribute("stdDeviation", "8.5"); } }, 1600); };
       requestAnimationFrame(step); };
-    if (phoneMQ.matches) setTimeout(() => { runLogo(); setInterval(runLogo, 5000); }, 2500);
+    if (phoneMQ.matches) { const loop = () => { runLogo(); setTimeout(loop, rnd(7000, 15000)); }; setTimeout(loop, 2500); }
   }
 
   // Catalog promo uses the bestseller cards above as its grid: the sentence starts where the text of the
@@ -2084,7 +2130,7 @@ document.addEventListener("pointerleave", (e) => { const v = e.target.closest &&
     el.addEventListener("focusin", () => { if (el.matches(":focus-visible") || el.querySelector(":focus-visible")) go(); });
   }));
   // Gift in the pink strip: the lid lifts and tilts a little, stays open a moment, settles back; long rest; again.
-  if (lid && !RM.matches) { const loop = () => { openGift(); setTimeout(loop, 5600); }; setTimeout(loop, 1800); }
+  if (lid && !RM.matches) { const loop = () => { openGift(); setTimeout(loop, innerWidth < 768 ? 3850 : 5600); }; /* phones: a pause of 3s after each opening */ setTimeout(loop, 1800); }
 }
 
 // About: the copy starts on the photo's top edge; when the travelling wordmark comes down over it, the copy is pushed

@@ -9,7 +9,7 @@
   font-size: var(--font-size-label); line-height: 1.24; letter-spacing: 0; text-align: center;
 }
 .promo__close { position: absolute; right: var(--space-3); top: 50%; translate: 0 -50%; width: 24px; height: 24px; display: grid; place-items: center; }
-.promo__close img { width: 14px; height: 14px; }
+.promo__close svg { width: 9px; height: 9px; }
 .promo.is-hidden { display: none; }
 
 /* ---------- Navigation / Header (overlays the hero) ---------- */
@@ -95,28 +95,6 @@
 .hero__count { display: flex; justify-content: space-between; }
 .hero__total { display: none; opacity: .4; }
 .hero__title { font-size: var(--font-size-display-lg-desktop); line-height: 1; min-height: 2em; }
-.hero__dots { display: flex; gap: 0; margin: 2px 0 2px -5px; }
-/* Moon-cycle paginator: ((0))). Each ring lies "under" its neighbour, so the part covered by
-   the neighbour is cut away. Rings before the selected one read as "(", rings after as ")",
-   the selected one is a full circle. Switching shrinks/grows the cut-out like a moon phase:
-   --mx (which side the cut is on) jumps instantly, only --r (its size) animates. */
-@property --mx { syntax: "<length>"; inherits: false; initial-value: 1.5px; }
-@property --r { syntax: "<length>"; inherits: false; initial-value: 4.6px; }
-.dot { position: relative; width: 16px; height: 20px; display: grid; place-items: center; }
-.dot i {
-  display: block; width: 9px; height: 9px; border-radius: 50%;
-  border: 1px solid currentColor; opacity: .45;
-  --mx: 1.5px; --r: 4.6px;
-  -webkit-mask: radial-gradient(circle var(--r) at var(--mx) 50%, transparent 97%, #000 100%);
-          mask: radial-gradient(circle var(--r) at var(--mx) 50%, transparent 97%, #000 100%);
-  transition: --r 420ms var(--ease-out), opacity 300ms var(--ease-out);
-}
-.dot.is-before i { --mx: 7.5px; }
-.dot[aria-selected="true"] i { --r: 0px; opacity: 1; }
-/* Hover a crescent: it becomes a full, solid white circle */
-.dot i { background: transparent; transition: --r 420ms var(--ease-out), opacity 300ms var(--ease-out), background 200ms var(--ease-out); }
-.dot.is-flip i { --r: 0px; transition-duration: 180ms; }
-.dot:active i { --r: 0px; opacity: 1; background: currentColor; transition-duration: 250ms; }
 .hero__desc { margin-top: var(--space-2); }
 .hero__cta { margin-top: var(--space-2); }
 /* Text swap: old copy lifts out, new copy rises in, staggered */
@@ -137,7 +115,6 @@
 .hero__text > * { animation: rise 900ms var(--ease-out) backwards; }
 .hero__count { animation-delay: 250ms !important; }
 .hero__title { animation-delay: 350ms !important; }
-.hero__dots { animation-delay: 450ms !important; }
 .hero__copy { display: contents; animation: none !important; }
 .hero__copy > * { animation: rise 900ms var(--ease-out) backwards; }
 .hero__desc { animation-delay: 520ms !important; }
@@ -386,7 +363,6 @@
   .hero__count { position: absolute; left: var(--space-3); right: var(--space-3); top: 203px; }
   .hero__total { display: block; }
   .hero__title { position: absolute; left: var(--space-3); top: 237px; width: 290px; font-size: var(--font-size-display-lg); }
-  .hero__dots { position: absolute; left: 7px; top: 318px; margin: 0; }
   .hero__desc { position: absolute; left: var(--space-3); right: 106px; bottom: 76px; margin: 0; }
   .hero__cta { position: absolute; left: var(--space-3); right: var(--space-3); bottom: 20px; width: auto; height: 40px; margin: 0; }
   .hero__thumbs { display: none; }
@@ -515,7 +491,6 @@
   .hero__copy { display: flex; flex-direction: column; align-items: flex-start; top: calc(50% - 50px); width: 100%; } /* title starts 50px above the photo's centre (Figma) */
   .hero__copy > * { position: static !important; }
   .hero__count { top: 0; left: 0; font-size: var(--font-size-body-xs); line-height: 1.16; letter-spacing: -.01em; }
-  .hero__dots { display: none; }
   .hero__title { width: 100%; min-height: 0 !important; font-size: var(--font-size-display-md); line-height: 1.1; letter-spacing: -.02em; }
   .hero__desc { margin-top: 12px !important; width: 100%; min-height: 0 !important; font-size: var(--font-size-body-xs); line-height: 1.3; letter-spacing: -.01em; }
   .hero__cta { margin-top: 40px !important; height: 24px; padding: 0 10px; font-size: var(--font-size-body-xs); background: var(--bg-black); color: var(--text-inverse); }
@@ -1325,7 +1300,7 @@ html, body { overflow-x: clip; }
 /* Living icons: every moving part turns around its own centre */
 .ic-sq, .ic-dot { transform-box: fill-box; transform-origin: 50% 50%; }
 .gift__lid { transform-box: fill-box; transform-origin: 8% 100%; }
-.header .ico, .tabbar svg, .promo__close img { transform-origin: 50% 50%; }
+.header .ico, .tabbar svg, .promo__close svg { transform-origin: 50% 50%; }
 /* the gift sits before the promo text, centred together; 2px apart */
 .promo__t { display: inline-flex; align-items: center; gap: 2px; }
 .gift { width: 16px; height: 16px; flex: none; overflow: visible; color: var(--text-primary); }
@@ -1369,7 +1344,7 @@ html, body { overflow-x: clip; }
 /* gift: filled like the menu's heart and bag, ribbon and lid line read as 1px gaps; same 7px gap as the menu icons */
 .promo__t { gap: 7px !important; }
 .gift__lid { transform-origin: 6% 100% !important; }
-.gift, .header .ico, .tabbar svg, .promo__close img { will-change: transform; backface-visibility: hidden; }
+.gift, .header .ico, .tabbar svg, .promo__close svg { will-change: transform; backface-visibility: hidden; }
 .buy.is-pop .buy__ok path { animation-duration: 700ms !important; animation-timing-function: cubic-bezier(.45,0,.55,1) !important; }
 
 /* Volume picker v3: literally the same bar as every card. The face IS a price bar: same black layer with its white
@@ -1888,23 +1863,21 @@ body.is-warm .hero { background-color: #f5efed !important; }
    with its black box and its turn into the search field, and the logo in the top bar (js). */
 html.m-still { scroll-behavior: auto; }
 html.m-still *:not(.tabbar, .tabbar *, .sf, .sf__row, .sf__glass, .sf__in, .kic) { transition: none !important; }
-html.m-still *:not(.promo__wash i, .qclock *, .kmoon, .tabbar *, .hot *, .dc, .kstar) { animation: none !important; }
+html.m-still *:not(.promo__wash i, .qclock *, .kmoon, .tabbar *, .hot *, .dc, .kstar, .ants *) { animation: none !important; }
 html.m-still *::before, html.m-still *::after, html.m-still *::details-content { transition: none !important; }
-html.m-still *:not(.pcard__media, .story, .kmoon)::before, html.m-still *:not(.pcard__media, .kmoon)::after { animation: none !important; }
+html.m-still *:not(.pcard__media, .story, .kmoon, details, li, tr, summary, .kml a)::before, html.m-still *:not(.pcard__media, .kmoon, details, li, .kml a)::after { animation: none !important; }
 /* the page warms softly by the products: it is a gradient too */
 html.m-still body::before { transition: opacity 900ms cubic-bezier(.65,0,.35,1) !important; } html.m-still :is(#bestsellers, #app .krail, .tabbar, .kdk) { transition: --bg-canvas 900ms cubic-bezier(.65,0,.35,1) !important; } html.m-still .hero { transition: background-color 900ms cubic-bezier(.65,0,.35,1) !important; }
 html.m-still .buy.is-pop .buy__ok path { stroke-dashoffset: 0; }
 /* the strip of benefits no longer runs by itself: it is moved with a finger */
 html.m-still .benefits__track { width: 100%; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; } html.m-still .benefits__track > * { flex: none; } html.m-still .benefits__track::-webkit-scrollbar { display: none; }
 
-/* the price tag of the discount badge: phones only */
-.pbadge__tag { display: none; } @media (max-width: 767px) { .pbadge__tag { display: block; flex: none; width: 12px; height: 12px; margin-right: 4px; position: relative; top: var(--pbi-y, 0px); } }
 /* ---------- Phones: whatever you tap is at least 44px tall ---------- */
 @media (max-width: 767px) {
   .btn.btn--sm:not(:where(.ccard .btn)), .btn.btn--sm.btn--primary:not(:where(.ccard .btn)), .btn.btn--sm.btn--fit, .hero .hero__cta { height: 44px !important; min-height: 44px; padding-inline: 12px !important; }
   .quiz__btn.btn { height: 44px; padding-inline: 0 !important; } .quiz__banner { padding-top: 12px !important; } .quiz__title { margin-block: auto; } /* the heading in the middle of the picture */
-  .promo__close::after, .header__logo::after, .hmore__btn::after, .sec-head__right .link-u::after, .hero__dots .dot::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
-  .header__logo, .hmore__btn, .sec-head__right .link-u, .hero__dots .dot { position: relative; } .hero__dots .dot::before { width: 100%; }
+  .promo__close::after, .header__logo::after, .hmore__btn::after, .sec-head__right .link-u::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+  .header__logo, .hmore__btn, .sec-head__right .link-u { position: relative; }
   .pcard .fav { width: 44px; height: 44px; }
   .vp, .vp__face, .vp__row { height: 44px; } .vp__list { top: 44px !important; }
   /* newsletter: both bars are as tall as any other, words 12px from their left edge and in the middle.
@@ -1914,3 +1887,23 @@ html.m-still .benefits__track { width: 100%; overflow: auto hidden; scrollbar-wi
   .newsletter__form .btn::after { content: none; }
   .newsletter__form { padding-bottom: 14px !important; }
 }
+
+/* ---------- Phones: home page, Dec 26 ---------- */
+@media (max-width: 767px) {
+  .promo__close svg { width: 16px; height: 16px; } .promo__wash { display: none; } /* one sprig lies along the whole strip instead */
+  /* hero: the next slide waits small at the right edge, as on the product page (main.js, pull) */
+  .hero { touch-action: pan-y; } .hero__total { display: none; } .hero__title { width: calc(100% - 104px); }
+  .hero__pl { position: absolute; z-index: 2; inset: 0; overflow: hidden; transform-origin: 100% 50%; will-change: transform; pointer-events: none; } .hero__pl::after { content: ""; position: absolute; inset: 0; background: var(--scrim-12); } .hero__pl > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hero__pn { position: absolute; z-index: 3; left: 0; top: 0; color: #fff; font-size: 14px; line-height: 1.16; white-space: nowrap; pointer-events: none; } .hero__pn.is-light { color: #000; }
+  .hero__nx { position: absolute; z-index: 5; right: 0; top: 50%; width: 80px; height: 128px; margin-top: -64px; }
+  .ccard .btn, .ccard .btn:active, .ccard:active .btn { background: #000 !important; color: #fff !important; }
+  .quiz__title { font-size: 14px !important; line-height: 1.3 !important; letter-spacing: -.01em !important; } /* the small text style */
+  .bundle { display: none; } /* the set banner of the catalogue stands here (app.js) */
+  /* about: the photo from edge to edge, the text without indents, 20px between its parts */
+  .about { padding-right: 0; gap: 24px; } .about__media { width: 100% !important; margin: 0 !important; } .about__panel { padding: 0 12px !important; } .about__content { width: 100%; padding: 0; gap: 20px; margin-top: 0 !important; } .about__stats { transform: none !important; justify-content: space-between; }
+  .about__mid { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; } .about__text { text-indent: 0; text-wrap: wrap; } .about__mid .about__text + .about__text { margin-top: 0 !important; } .about__mid .btn { margin-top: 4px !important; }
+  .hmore__btn::after { left: auto !important; right: -4px; transform: translateY(-50%) !important; } /* its tap area must not make the page wider than the screen */
+  .collab__desc { margin-left: -12px; }
+  .jcard__body { padding: 20px 0 5px; } /* no hover bar on phones: the caption stands on the line of the heading */
+}
+@media (min-width: 768px) { .hero__pl, .hero__pn, .hero__nx { display: none; } }
